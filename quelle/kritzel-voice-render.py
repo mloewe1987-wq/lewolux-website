@@ -9,7 +9,9 @@ Ergebnis:
   spiele-dateien/kritzelheld/voice/<id>.mp3   (id = sha1("v3|" + Text)[:10], Text genau wie im Spiel, z. B. "Spielen!")
   VOICE_MAP in spiele-dateien/kritzelheld/index.html wird neu eingetragen.
 Vorhandene Dateien werden übersprungen, nicht mehr gebrauchte gelöscht.
-Umgebung: KRITZEL_BITRATE (Standard 24k), KRITZEL_RATE (Standard 16000 Hz, das Modell hat 16 kHz), KRITZEL_MODEL.
+Umgebung: KRITZEL_BITRATE (Standard 48k), KRITZEL_RATE (Standard 44100 Hz), KRITZEL_MODEL.
+Stand 4.12.: Einstellungen an die vorhandenen v4-Aufnahmen angepasst (Tonhöhe ×1,2, length_scale 2,0).
+Modell: github.com/rhasspy/piper/releases/download/v0.0.2/voice-de-kerstin-low.tar.gz
 """
 import hashlib, json, os, re, subprocess, sys, tempfile, wave
 from piper import PiperVoice
@@ -21,16 +23,16 @@ GAME = os.path.join(HERE, "spiele-dateien", "kritzelheld")
 OUT = os.path.join(GAME, "voice")
 HTML = os.path.join(GAME, "index.html")
 MODEL = os.environ.get("KRITZEL_MODEL", "/home/claude/tts/de-kerstin-low/de-kerstin-low.onnx")
-BITRATE = os.environ.get("KRITZEL_BITRATE", "24k")
+BITRATE = os.environ.get("KRITZEL_BITRATE", "48k")
 FILTER = ("silenceremove=start_periods=1:start_threshold=-60dB,areverse,"
           "silenceremove=start_periods=1:start_threshold=-60dB,areverse,"
-          "asetrate=16000*1.10,aresample=44100,atempo=0.909,highpass=f=90,loudnorm=I=-13:TP=-1,"
+          "asetrate=16000*1.20,aresample=44100,atempo=0.8333,highpass=f=90,loudnorm=I=-13:TP=-1,"
           "apad=pad_dur=0.12")  # höher (niedlich), aber nicht schneller; 120 ms Luft am Ende
 
 src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "kritzel-voice-phrases.json")
 lines = json.load(open(src, encoding="utf-8"))
 lines = [x for x in lines if re.search(r"[0-9A-Za-zÄÖÜäöüß]", x["t"])]  # nur Sprechbares
-ident = lambda t: hashlib.sha1(("v3|" + t).encode("utf-8")).hexdigest()[:10]  # v3: neue Namen, damit Handys keine alten Aufnahmen aus dem Zwischenspeicher spielen
+ident = lambda t: hashlib.sha1(("v4|" + t).encode("utf-8")).hexdigest()[:10]  # v3: neue Namen, damit Handys keine alten Aufnahmen aus dem Zwischenspeicher spielen
 os.makedirs(OUT, exist_ok=True)
 want = {ident(x["t"]): x for x in lines}
 
@@ -51,7 +53,7 @@ for t, phs in missing.items():
     print("FEHLENDE LAUTE", sorted(phs), "in:", t)
 if missing:
     sys.exit("Bitte diese Texte umschreiben (Feld s in der Phrasenliste).")
-cfg = SynthesisConfig(length_scale=1.3, noise_scale=0.5, noise_w_scale=0.6)  # langsam und deutlich
+cfg = SynthesisConfig(length_scale=2.0, noise_scale=0.5, noise_w_scale=0.6)  # langsam und deutlich
 done = 0
 for h, x in want.items():
     dst = os.path.join(OUT, h + ".mp3")
@@ -63,7 +65,7 @@ for h, x in want.items():
         with wave.open(tmp.name, "wb") as w:
             voice.synthesize_wav(x.get("s") or x["t"], w, syn_config=cfg)
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp.name, "-af", FILTER,
-                        "-ar", os.environ.get("KRITZEL_RATE", "16000"), "-ac", "1", "-b:a", BITRATE, dst], check=True)
+                        "-ar", os.environ.get("KRITZEL_RATE", "44100"), "-ac", "1", "-b:a", BITRATE, dst], check=True)
     done += 1
     if done % 100 == 0:
         print(done, "neu …", flush=True)
