@@ -858,6 +858,100 @@ html.kz-big .newprof>#ddel{grid-column:2;grid-row:7}
 /* Ergebnis-Karten nicht höher als der Bildschirm */
 html.kz-big .overlay .card{max-height:calc(100% - 8px);overflow-y:auto}
 /*@@CSS-END*/
+
+/* ===== Malatelier ===== */
+.atl{flex:1;align-self:stretch;display:flex;flex-direction:column;gap:8px;min-height:0}
+.atools,.astamps{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:none;padding:2px 2px 4px}
+.atools::-webkit-scrollbar,.astamps::-webkit-scrollbar{display:none}
+.atool{border:4px solid transparent;background:var(--card);border-radius:18px;min-width:64px;padding:4px 4px 2px;display:flex;flex-direction:column;align-items:center;gap:0;flex:none;color:var(--ink);box-shadow:0 3px 0 rgba(38,49,90,.12)}
+.atool span{font-size:28px;line-height:1.15}
+.atool small{font-size:11px;font-weight:800;white-space:nowrap}
+.atool[aria-pressed="true"]{border-color:var(--lilac);transform:translateY(-2px);background:color-mix(in srgb,var(--lilac) 14%,var(--card))}
+.apaper{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--sandDeep) 35%,transparent);border-radius:22px;padding:4px}
+.acv{display:block;background:#fff;border-radius:10px;box-shadow:0 6px 18px rgba(38,49,90,.25);touch-action:none;cursor:crosshair}
+.aopts{flex:none;min-height:50px;display:flex;align-items:center;gap:10px;overflow:hidden}
+.asizes{display:flex;gap:8px;flex:none}
+.asize{width:50px;height:50px;border-radius:50%;border:4px solid transparent;background:var(--card);display:grid;place-items:center;padding:0}
+.asize i{display:block;border-radius:50%;box-shadow:0 0 0 2px rgba(38,49,90,.25)}
+.asize[aria-pressed="true"]{border-color:var(--lilac)}
+.astamps{flex:1;min-width:0}
+.astamp{width:48px;height:48px;border-radius:14px;border:4px solid transparent;background:var(--card);font-size:26px;line-height:1;padding:0;flex:none}
+.astamp[aria-pressed="true"]{border-color:var(--lilac)}
+.ahint{font-size:17px;font-weight:800;color:var(--inkSoft)}
+.acolors{display:grid;grid-template-columns:repeat(8,minmax(0,40px));justify-content:center;gap:6px 8px;flex:none}
+.acol{--c:#fff;width:100%;aspect-ratio:1;height:auto;border-radius:50%;border:4px solid var(--card);background:var(--c);flex:none;padding:0;box-shadow:0 0 0 2px rgba(38,49,90,.18)}
+.acol[aria-pressed="true"]{transform:scale(1.16);box-shadow:0 0 0 3px var(--lilac),0 4px 10px rgba(38,49,90,.3)}
+.aacts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:none}
+.aact{border:0;border-radius:18px;background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;padding:4px 2px 2px;box-shadow:0 4px 0 rgba(38,49,90,.14)}
+.aact span{font-size:24px;line-height:1.2}
+.aact small{font-size:12px;font-weight:800;white-space:nowrap}
+.aact.save{background:var(--meadow);color:#fff;box-shadow:0 4px 0 #23794F}
+.aact:active{transform:translateY(3px);box-shadow:none}
+.asteps{display:flex;gap:10px;margin:8px 0}
+.asteps>div{flex:1;background:var(--sky);border-radius:18px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:14px;text-align:center}
+.asteps b{background:var(--lilac);color:#fff;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:14px}
+.asteps span{font-size:30px}
+.asaved .asavedimg{width:140px;border-radius:10px;box-shadow:0 0 0 6px #C98A00,0 8px 16px rgba(38,49,90,.3);margin:8px 0 10px}
+.big.asm{font-size:16px;min-height:44px;padding:6px 16px 2px}
+.agrid .acard img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:#fff}
+.agrid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+.aempty{flex:1;align-self:stretch;display:flex;align-items:center}
+.aview{max-width:460px}
+.aview .abig{max-height:52vh;max-width:100%;border-radius:8px;box-shadow:0 0 0 8px #C98A00,0 0 0 12px #8A5E00,0 10px 24px rgba(0,0,0,.3);margin:12px 0 10px;background:#fff}
+.apick{max-height:calc(100% - 8px)}
+.apick .agrid{max-height:52vh;width:100%}
+html.kz-big .atl{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:minmax(0,1fr) auto auto;column-gap:14px}
+html.kz-big .atools{grid-column:1;grid-row:1/4;flex-direction:column;overflow-y:auto}
+html.kz-big .apaper{grid-column:2;grid-row:1}
+html.kz-big .aopts{grid-column:2;grid-row:2;justify-content:center}
+html.kz-big .acolors{grid-column:3;grid-row:1/4;display:grid;grid-template-columns:repeat(2,44px);align-content:start;gap:10px;overflow:visible}
+html.kz-big .aacts{grid-column:2;grid-row:3}
+
+/* ===== Kritzels Galerie ===== */
+.galroom{background:#2C2350}
+.galroom .bar h1{color:#FFF}
+.gscene{flex:1;align-self:stretch;position:relative;overflow:hidden;min-height:0;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+  background:linear-gradient(#EDE5FF 0,#E2D7FF 62%,#8A6BFF 62%,#8A6BFF 64.5%,#C9B8FF 64.5%,#C9B8FF 70%,#7A4E28 70%,#7A4E28 71%,#C98F55 71%)}
+.gscene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:29%;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 118px,rgba(110,68,32,.35) 118px 121px),linear-gradient(rgba(255,255,255,.12),rgba(0,0,0,.18))}
+.gstrip{position:absolute;left:0;top:0;bottom:0;will-change:transform}
+.gframe{position:absolute;top:13%;width:var(--fw);height:var(--fh);padding:0;border:0;border-radius:6px;background:#fff;
+  box-shadow:0 0 0 calc(var(--fw) * .05) #C98A00,0 0 0 calc(var(--fw) * .07) #8A5E00,0 14px 24px rgba(38,49,90,.35);transition:transform .2s}
+.gframe img{width:100%;height:100%;object-fit:cover;border-radius:4px;display:block;pointer-events:none}
+.gframe.near{transform:scale(1.04);box-shadow:0 0 0 calc(var(--fw) * .05) #FFC83D,0 0 0 calc(var(--fw) * .07) #C98A00,0 0 30px 10px rgba(255,200,61,.55)}
+.gframe.gadd{background:rgba(255,255,255,.35);box-shadow:none;border:5px dashed #8A6BFF;color:#6B4FD8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.gframe.gadd span{font-size:calc(var(--fw) * .35);line-height:1;font-weight:800}
+.gframe.gadd small{font-size:15px;font-weight:800}
+.gframe.gadd.near{border-color:#FFC83D;background:rgba(255,255,255,.6)}
+.glight{position:absolute;top:0;width:var(--fw);height:calc(13% + var(--fh) * 1.05);pointer-events:none;opacity:.0;
+  background:linear-gradient(rgba(255,240,190,.75),rgba(255,240,190,0));clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
+.glight.on{opacity:.55}
+.glight::before{content:"";position:absolute;left:41%;top:0;width:18%;height:10px;border-radius:0 0 8px 8px;background:#26315A}
+.gplate{position:absolute;top:calc(13% + var(--fh) + 18px);width:var(--fw);text-align:center;font-size:13px;font-weight:800;color:#26315A}
+.gplate::before{content:"";display:inline-block}
+.gplate{background:#FFF4D0;border-radius:8px;padding:2px 4px 0;box-shadow:0 2px 0 #C98A00;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gdeco{position:absolute;pointer-events:none}
+.gdeco.bench{bottom:22%;width:112px}
+.gdeco.plant{bottom:24%;width:44px}
+.gdeco svg,.gdoor svg{display:block;width:100%;height:auto}
+.gdoor{position:absolute;bottom:29%}
+.gsign{position:absolute;top:3%;background:#8A6BFF;color:#fff;font-weight:800;font-size:15px;padding:4px 14px 2px;border-radius:12px;box-shadow:0 3px 0 #6B4FD8;white-space:nowrap}
+.gowl{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 8px 6px rgba(0,0,0,.25))}
+.gflip,.gbob{display:block}
+.gbob>svg{display:block}
+.gowl.left .gflip{transform:scaleX(-1)}
+.gowl.walking .gbob{animation:gwalk .32s ease-in-out infinite}
+@keyframes gwalk{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+.gtip{position:absolute;left:50%;bottom:30%;transform:translateX(-50%);pointer-events:none}
+.gctl{align-self:stretch;display:flex;gap:12px;align-items:center;padding:10px max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left));flex:none}
+.gctl .gwalk{width:72px;height:64px;border-radius:22px;font-size:28px;color:#26315A;--c:#FFC83D;touch-action:none;user-select:none;-webkit-user-select:none}
+.gctl .gopen{flex:1;font-size:22px;min-height:62px}
+@media (prefers-reduced-motion: reduce){.gowl.walking .gbob{animation:none}}
+
+.aopts .astamps+.asizes .asize{width:42px;height:42px}
+.gctl .gopen{white-space:nowrap;font-size:clamp(17px,5vw,22px);padding-left:8px;padding-right:8px}
+html.kz-big .atools{display:grid;grid-template-columns:repeat(2,92px);grid-auto-rows:min-content;align-content:start;gap:8px;overflow:visible}
+html.kz-big .atool{min-width:0}
 </style>
 </head>
 <body>
@@ -2025,7 +2119,7 @@ function go(r) {
 function render() {
   backFn = null;
   if (!profile()) { renderWelcome(); Sound.mood('home'); return; }
-  const screens = { home: renderHome, hub: renderHub, map: renderMap, awards: renderAwards, draw: () => renderDraw(route.char), shop: renderShop, house: renderHouse, settings: renderSettings, game: () => GAMES[route.game].start(),
+  const screens = { home: renderHome, hub: renderHub, map: renderMap, awards: renderAwards, draw: () => renderDraw(route.char), shop: renderShop, house: renderHouse, settings: renderSettings, gallery: renderGalleryRoom, game: () => GAMES[route.game].start(),
     world: renderWorld, area: () => renderArea(route.area), design: () => renderDesign(route.area) };
   (screens[route.name] || renderHome)();
   Sound.mood(route.name === 'area' || route.name === 'world' || route.name === 'design' ? 'house' : route.name);
@@ -7017,6 +7111,7 @@ function renderWorld() {
         <span class="wtitle">${a.icon} ${a.name}</span><span class="wprog"><i style="width:${Math.round((pr.cur / Math.max(1, pr.max)) * 100)}%"></i></span><span class="wsub">${pr.txt}</span></button>`;
     }).join('')}
       <button class="wtile" id="wshop" style="--c:#7C5CFF"><span class="wthumb wshopthumb">${owl(p, 90)}</span><span class="wtitle">👗 Eulen-Shop</span><span class="wsub">Kleider für Kritzel</span></button>
+      <button class="wtile" id="wgal" style="--c:#E8505B"><span class="wthumb">${galleryThumbSvg(p)}</span><span class="wtitle">🖼️ Galerie</span><span class="wsub">Deine gemalten Bilder</span></button>
     </div>
   </div>`;
   bindBack(() => go({ name: 'home' }));
@@ -7027,6 +7122,7 @@ function renderWorld() {
     else { areaMode = 'view'; areaSel = null; go({ name: 'area', area: id }); }
   }));
   $('#wshop').onclick = () => go({ name: 'shop' });
+  $('#wgal').onclick = () => go({ name: 'gallery' });
 }
 
 /* =================== Bereichs-Bildschirme =================== */
@@ -9484,14 +9580,15 @@ window.LXPAD_INIT = function (P) {
     } else st.gear = 0;
     const ov = overlay();
     // Zeichnen (Buchstaben/Zahlen) und Malen nach Zahlen
-    const cv = route.name === 'draw' && D ? D.cv : G && G.mode === 'paint' && G.cv ? G.cv : null;
+    const cv = route.name === 'draw' && D ? D.cv : G && (G.mode === 'paint' || G.mode === 'atelier') && G.cv ? G.cv : null;
     if (cv && !ov) {
       const draw = route.name === 'draw';
       if (st.pen !== cv) {
         const s0 = draw && D.strokes[0] && D.strokes[0][0];
         penReset(cv, s0 ? s0.x / VS : 0.5, s0 ? s0.y / VS : 0.5);
       }
-      const keys = draw ? '🎮 Stick = Stift · A halten = malen · X = radieren · Y = Knöpfe' : '🎮 Stick = Pinsel · A = malen · LB/RB = Farbe · Y = Knöpfe';
+      const atl = G && G.mode === 'atelier';
+      const keys = draw ? '🎮 Stick = Stift · A halten = malen · X = radieren · Y = Knöpfe' : atl ? '🎮 Stick = Stift · A halten = malen · LB/RB = Farbe · X = rückgängig · Y = Knöpfe' : '🎮 Stick = Pinsel · A = malen · LB/RB = Farbe · Y = Knöpfe';
       if (toggle(p, cv, keys)) return true;
       if (st.mode === 'nav') {
         if (P.focused === cv && p.hit('a')) { st.mode = 'game'; P.focused = null; return true; }
@@ -9501,7 +9598,8 @@ window.LXPAD_INIT = function (P) {
       hint(cv, keys);
       return penGame(p, cv, (q) => {
         if (draw && q.hit('x')) erase();
-        if (!draw && (q.hit('lb') || q.hit('rb'))) {
+        if (atl) { if (q.hit('lb') || q.hit('rb')) G.pickColorStep(q.hit('rb') ? 1 : -1); if (q.hit('x')) G.undoStep(); }
+        else if (!draw && (q.hit('lb') || q.hit('rb'))) {
           const cs = G.colors.filter((c) => c.left > 0); const i = cs.findIndex((c) => c.num === G.cur);
           if (cs.length) pickPaint(cs[(i + (q.hit('rb') ? 1 : cs.length - 1)) % cs.length].num);
         }
@@ -9509,6 +9607,16 @@ window.LXPAD_INIT = function (P) {
       });
     }
     if (st.pen && (!cv || ov)) { penUp(st.pen); hideCur(); if (!cv) st.pen = null; }
+    // Galerie: Stick/Steuerkreuz = laufen, A = Bild anschauen
+    if (route.name === 'gallery' && G && G.mode === 'gallery') {
+      if (ov) { G.pad = 0; return false; }
+      hint('gallery', '🎮 Stick = laufen · A = Bild anschauen · B = zurück');
+      const lx = p.lx || 0;
+      G.pad = Math.abs(lx) > 0.25 ? lx : p.down('right') ? 1 : p.down('left') ? -1 : 0;
+      if (p.hit('a')) G.openNear();
+      if (p.hit('b')) back();
+      return true;
+    }
     // Schach
     if (G && G.mode === 'chess' && !ov && !G.over) {
       if (st.cv !== G.cv) { st.cv = G.cv; st.mode = 'game'; st.sq = 52; }
@@ -9552,6 +9660,637 @@ window.LXPAD_INIT = function (P) {
   };
   P.pause = () => false;
 };
+/* =====================================================================
+ * MALATELIER (freies Malen) + KRITZELS GALERIE (Bilder aufhängen, durchlaufen)
+ * Bilder liegen in IndexedDB („kh-art“), nicht im Spielstand – der bleibt klein.
+ * ===================================================================== */
+const ART_W = 720, ART_H = 960, ART_MAX = 60, ART_UNDO = 10, ART_DAY_PAID = 3, ART_REWARD = 5;
+const ART_COLORS = [['#26315A', 'Dunkelblau'], ['#222222', 'Schwarz'], ['#FFFFFF', 'Weiß'], ['#FF5E5B', 'Rot'], ['#FF8C42', 'Orange'], ['#FFC83D', 'Gelb'],
+  ['#3CCB7F', 'Grün'], ['#1E8E50', 'Dunkelgrün'], ['#7FE0FF', 'Hellblau'], ['#2FA8FF', 'Blau'], ['#8A6BFF', 'Lila'], ['#E86AA6', 'Pink'],
+  ['#FFB3C7', 'Rosa'], ['#8B5A2B', 'Braun'], ['#F5C9A0', 'Pfirsich'], ['#9AA4C4', 'Grau']];
+const ART_TOOLS = [
+  { id: 'pen', icon: '✏️', name: 'Stift', sizes: [6, 12, 22] },
+  { id: 'brush', icon: '🖌️', name: 'Pinsel', sizes: [18, 32, 54] },
+  { id: 'crayon', icon: '🖍️', name: 'Wachsmaler', sizes: [12, 20, 32] },
+  { id: 'spray', icon: '💨', name: 'Sprühdose', sizes: [22, 38, 60] },
+  { id: 'rainbow', icon: '🌈', name: 'Regenbogen', sizes: [10, 18, 30] },
+  { id: 'stamp', icon: '⭐', name: 'Stempel', sizes: [56, 90, 130] },
+  { id: 'fill', icon: '🪣', name: 'Farbeimer', sizes: [0, 0, 0] },
+  { id: 'eraser', icon: '🧽', name: 'Radiergummi', sizes: [22, 44, 76] },
+];
+const ART_STAMPS = ['⭐', '❤️', '🌸', '🦉', '☀️', '🐞', '🦋', '🌈', '🎈', '🐶', '🐱', '🚗', '🍎', '🌳', '🏠', '⚽'];
+
+/* ---------- Speicher (IndexedDB) ---------- */
+const ArtDB = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res) => {
+    try {
+      const r = indexedDB.open('kh-art', 1);
+      r.onupgradeneeded = () => { const s = r.result.createObjectStore('pics', { keyPath: 'id' }); s.createIndex('pid', 'pid'); };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => res(null);
+    } catch (e) { res(null); }
+  }));
+  const tx = async (mode, fn) => {
+    const db = await open();
+    if (!db) throw new Error('no-db');
+    return new Promise((res, rej) => {
+      const t = db.transaction('pics', mode), s = t.objectStore('pics');
+      const out = fn(s);
+      t.oncomplete = () => res(out && out.result !== undefined ? out.result : out);
+      t.onerror = () => rej(t.error);
+    });
+  };
+  return {
+    async list(pid) {
+      try {
+        const all = await tx('readonly', (s) => s.index('pid').getAll(pid));
+        return (all || []).filter((r) => !r.draft).sort((a, b) => a.t - b.t);
+      } catch (e) { return []; }
+    },
+    get: (id) => tx('readonly', (s) => s.get(id)).catch(() => null),
+    put: (rec) => tx('readwrite', (s) => s.put(rec)),
+    del: (id) => tx('readwrite', (s) => s.delete(id)),
+    ok: async () => !!(await open()),
+  };
+})();
+const artDraftId = () => 'draft-' + store.activeProfileId;
+const artDate = (t) => new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
+function artThumb(cv, w = 180) {
+  const t = document.createElement('canvas');
+  t.width = w; t.height = Math.round(w * ART_H / ART_W);
+  t.getContext('2d').drawImage(cv, 0, 0, t.width, t.height);
+  return t.toDataURL('image/jpeg', 0.8);
+}
+const artImg = (src, cls = '') => `<img class="${cls}" src="${src}" alt="" draggable="false">`;
+
+/* ---------- Malatelier ---------- */
+let artTool = 'pen', artColor = '#FF5E5B', artSize = 1, artStamp = '⭐';
+function startAtelier() {
+  const p = profile();
+  const tool = ART_TOOLS.find((t) => t.id === artTool);
+  gameShell('Malatelier', `<div class="atl">
+    <div class="atools" id="atools">${ART_TOOLS.map((t) => `<button class="atool" data-tool="${t.id}" aria-pressed="${t.id === artTool}" data-say="${t.name}"><span>${t.id === 'stamp' ? artStamp : t.icon}</span><small>${t.name}</small></button>`).join('')}</div>
+    <div class="apaper" id="apw"><canvas id="acv" class="acv" width="${ART_W}" height="${ART_H}" aria-label="Malblatt"></canvas></div>
+    <div class="aopts" id="aopts"></div>
+    <div class="acolors" id="acols">${ART_COLORS.map(([c, n]) => `<button class="acol" data-c="${c}" style="--c:${c}" aria-pressed="${c === artColor}" aria-label="${n}" data-say="${n}"></button>`).join('')}</div>
+    <div class="aacts">
+      <button class="aact" id="aundo" data-say="Rückgängig"><span>↩️</span><small>Zurück</small></button>
+      <button class="aact" id="anew" data-say="Neues Blatt"><span>📄</span><small>Neu</small></button>
+      <button class="aact" id="aalbum" data-say="Meine Bilder"><span>📚</span><small>Meine Bilder</small></button>
+      <button class="aact save" id="asave" data-say="Speichern"><span>💾</span><small>Speichern</small></button>
+    </div>
+  </div>`);
+  const cv = $('#acv'), ctx = cv.getContext('2d', { willReadFrequently: true });
+  G = { mode: 'atelier', cv, ctx, undo: [], down: false, last: null, hue: 0, editId: null, dirty: false, raf: 0, sprayAt: 0 };
+  const me = G;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, ART_W, ART_H);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+  // Entwurf (z. B. nach „Meine Bilder“ oder Zurück) wiederherstellen
+  ArtDB.get(artDraftId()).then((d) => {
+    if (G !== me || !d || !d.data) return;
+    const im = new Image();
+    im.onload = () => { if (G !== me) return; ctx.drawImage(im, 0, 0, ART_W, ART_H); G.editId = d.editId || null; G.dirty = !!d.dirty; };
+    im.src = d.data;
+  });
+
+  const fit = () => {
+    const wrap = $('#apw'); if (!wrap) return;
+    const zf = kzZoom(), r0 = wrap.getBoundingClientRect(), w = r0.width / zf, h = r0.height / zf;
+    const s = Math.min((w - 8) / ART_W, (h - 8) / ART_H);
+    if (s <= 0) return;
+    cv.style.width = Math.floor(ART_W * s) + 'px';
+    cv.style.height = Math.floor(ART_H * s) + 'px';
+  };
+  fit();
+  const ro = window.ResizeObserver ? new ResizeObserver(fit) : null;
+  if (ro) ro.observe($('#apw'));
+  G.stop = () => {
+    if (ro) ro.disconnect();
+    // Unfertiges Bild merken, damit nichts verloren geht
+    if (me.dirty) ArtDB.put({ id: artDraftId(), pid: store.activeProfileId, draft: true, data: me.cv.toDataURL('image/jpeg', 0.9), editId: me.editId, dirty: true, t: Date.now() }).catch(() => {});
+  };
+
+  /* Werkzeuge, Farben, Größen */
+  const renderOpts = () => {
+    const t = ART_TOOLS.find((x) => x.id === artTool);
+    const o = $('#aopts'); if (!o) return;
+    if (artTool === 'stamp') o.innerHTML = `<div class="astamps">${ART_STAMPS.map((s) => `<button class="astamp" data-s="${s}" aria-pressed="${s === artStamp}">${s}</button>`).join('')}</div>${sizeBtns()}`;
+    else if (artTool === 'fill') o.innerHTML = `<div class="ahint">🪣 Tippe in eine Fläche – sie wird bunt!</div>`;
+    else o.innerHTML = sizeBtns();
+    o.querySelectorAll('.asize').forEach((b) => (b.onclick = () => { artSize = +b.dataset.sz; buzz('tap'); renderOpts(); }));
+    o.querySelectorAll('.astamp').forEach((b) => (b.onclick = () => {
+      artStamp = b.dataset.s; buzz('tap');
+      const ti = $app.querySelector('.atool[data-tool="stamp"] span'); if (ti) ti.textContent = artStamp;
+      renderOpts();
+    }));
+    function sizeBtns() {
+      const names = ['Dünn', 'Mittel', 'Dick'];
+      return `<div class="asizes">${[0, 1, 2].map((i) => `<button class="asize" data-sz="${i}" aria-pressed="${i === artSize}" data-say="${names[i]}" aria-label="${names[i]}"><i style="width:${[10, 18, 28][i]}px;height:${[10, 18, 28][i]}px;background:${artTool === 'eraser' ? '#FFFFFF' : artTool === 'rainbow' ? 'conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)' : artColor}"></i></button>`).join('')}</div>`;
+    }
+  };
+  const pickTool = (id) => {
+    artTool = id;
+    $app.querySelectorAll('.atool').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === id)));
+    renderOpts();
+  };
+  const pickColor = (c) => {
+    artColor = c;
+    $app.querySelectorAll('.acol').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.c === c)));
+    if (artTool === 'eraser') pickTool('pen');
+    renderOpts();
+  };
+  G.pickColorStep = (d) => { const i = ART_COLORS.findIndex(([c]) => c === artColor); pickColor(ART_COLORS[(i + d + ART_COLORS.length) % ART_COLORS.length][0]); Speak.say(ART_COLORS[(i + d + ART_COLORS.length) % ART_COLORS.length][1]); };
+  $app.querySelectorAll('.atool').forEach((b) => (b.onclick = () => { buzz('tap'); pickTool(b.dataset.tool); }));
+  $app.querySelectorAll('.acol').forEach((b) => (b.onclick = () => { buzz('tap'); pickColor(b.dataset.c); }));
+  renderOpts();
+
+  /* Malen */
+  const pos = (e) => {
+    const r = cv.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * ART_W, y: ((e.clientY - r.top) / r.height) * ART_H };
+  };
+  const size = () => ART_TOOLS.find((t) => t.id === artTool).sizes[artSize];
+  const pushUndo = () => {
+    G.undo.push(ctx.getImageData(0, 0, ART_W, ART_H));
+    if (G.undo.length > ART_UNDO) G.undo.shift();
+  };
+  G.undoStep = () => {
+    if (!G.undo.length) { buzz('error'); return; }
+    ctx.putImageData(G.undo.pop(), 0, 0);
+    G.dirty = true; buzz('tap');
+  };
+  const seg = (a, b) => {
+    const s = size();
+    ctx.save();
+    if (artTool === 'pen' || artTool === 'eraser') {
+      ctx.strokeStyle = artTool === 'eraser' ? '#FFFFFF' : artColor; ctx.lineWidth = s;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    } else if (artTool === 'brush') {
+      ctx.strokeStyle = artColor; ctx.lineWidth = s * 0.8; ctx.globalAlpha = 0.85;
+      ctx.shadowColor = artColor; ctx.shadowBlur = s * 0.35;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    } else if (artTool === 'rainbow') {
+      const d = Math.hypot(b.x - a.x, b.y - a.y);
+      G.hue = (G.hue + d * 0.5) % 360;
+      ctx.strokeStyle = `hsl(${G.hue},95%,55%)`; ctx.lineWidth = s;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    } else if (artTool === 'crayon') {
+      const d = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(d / 2));
+      ctx.fillStyle = artColor;
+      for (let i = 0; i <= n; i++) {
+        const x = a.x + ((b.x - a.x) * i) / n, y = a.y + ((b.y - a.y) * i) / n;
+        for (let k = 0; k < s * 0.9; k++) {
+          const ang = Math.random() * 6.283, rr = Math.sqrt(Math.random()) * s / 2;
+          ctx.globalAlpha = 0.25 + Math.random() * 0.45;
+          ctx.fillRect(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr, 2, 2);
+        }
+      }
+    } else if (artTool === 'spray') spray(b, 1);
+    ctx.restore();
+  };
+  const spray = (p, amount) => {
+    const s = size();
+    ctx.save(); ctx.fillStyle = artColor;
+    const n = Math.round(s * 1.6 * amount);
+    for (let k = 0; k < n; k++) {
+      const ang = Math.random() * 6.283, rr = Math.random() * s / 2 * Math.sqrt(Math.random());
+      ctx.globalAlpha = 0.6;
+      ctx.fillRect(p.x + Math.cos(ang) * rr, p.y + Math.sin(ang) * rr, 1.6, 1.6);
+    }
+    ctx.restore();
+  };
+  const stamp = (p) => {
+    const s = size();
+    ctx.save();
+    ctx.font = `${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(artStamp, p.x, p.y);
+    ctx.restore();
+    Sound.sfx('pop');
+  };
+  const fill = (p) => {
+    const x0 = Math.floor(p.x), y0 = Math.floor(p.y);
+    if (x0 < 0 || y0 < 0 || x0 >= ART_W || y0 >= ART_H) return;
+    const img = ctx.getImageData(0, 0, ART_W, ART_H), d = img.data;
+    const i0 = (y0 * ART_W + x0) * 4, tr = d[i0], tg = d[i0 + 1], tb = d[i0 + 2];
+    const [fr, fg, fb] = hexRgb(artColor);
+    if (Math.abs(tr - fr) + Math.abs(tg - fg) + Math.abs(tb - fb) < 12) return;
+    const tol = 110, seen = new Uint8Array(ART_W * ART_H), stack = [x0, y0];
+    const same = (i) => Math.abs(d[i] - tr) + Math.abs(d[i + 1] - tg) + Math.abs(d[i + 2] - tb) <= tol;
+    while (stack.length) {
+      const y = stack.pop(); let x = stack.pop();
+      let j = y * ART_W + x;
+      while (x >= 0 && !seen[j] && same(j * 4)) { x--; j--; }
+      x++; j++;
+      let up = false, dn = false;
+      while (x < ART_W && !seen[j] && same(j * 4)) {
+        seen[j] = 1;
+        const k = j * 4; d[k] = fr; d[k + 1] = fg; d[k + 2] = fb; d[k + 3] = 255;
+        if (y > 0) { const u = j - ART_W; if (!seen[u] && same(u * 4)) { if (!up) { stack.push(x, y - 1); up = true; } } else up = false; }
+        if (y < ART_H - 1) { const v = j + ART_W; if (!seen[v] && same(v * 4)) { if (!dn) { stack.push(x, y + 1); dn = true; } } else dn = false; }
+        x++; j++;
+      }
+    }
+    // Kanten-Pixel (Kantenglättung) mitfärben, damit keine weißen Säume bleiben
+    for (let y = 1; y < ART_H - 1; y++) for (let x = 1; x < ART_W - 1; x++) {
+      const j = y * ART_W + x;
+      if (seen[j]) continue;
+      if (seen[j - 1] || seen[j + 1] || seen[j - ART_W] || seen[j + ART_W]) {
+        const k = j * 4, a = (Math.abs(d[k] - tr) + Math.abs(d[k + 1] - tg) + Math.abs(d[k + 2] - tb)) / 765;
+        if (a < 0.55) { const m = 0.6; d[k] = d[k] * (1 - m) + fr * m; d[k + 1] = d[k + 1] * (1 - m) + fg * m; d[k + 2] = d[k + 2] * (1 - m) + fb * m; }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    Sound.sfx('pop');
+  };
+  cv.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    hideIntro();
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    const p = pos(e);
+    pushUndo();
+    G.dirty = true;
+    if (artTool === 'fill') { fill(p); return; }
+    if (artTool === 'stamp') { stamp(p); return; }
+    G.down = true; G.last = p; G.cur = p;
+    seg(p, { x: p.x + 0.01, y: p.y + 0.01 });
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (!G || !G.down) return;
+    const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    (list.length ? list : [e]).forEach((ev) => { const p = pos(ev); seg(G.last, p); G.last = p; G.cur = p; });
+  });
+  const up = () => { if (G) { G.down = false; G.last = null; } };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => cv.addEventListener(ev, up));
+  // Sprühdose sprüht auch beim Stillhalten weiter
+  let lastT = performance.now();
+  const loop = (t) => {
+    if (G !== me) return;
+    const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
+    if (G.down && artTool === 'spray' && G.cur) spray(G.cur, dt * 14);
+    G.raf = requestAnimationFrame(loop);
+  };
+  G.raf = requestAnimationFrame(loop);
+
+  /* Knöpfe */
+  $('#aundo').onclick = () => G.undoStep();
+  $('#anew').onclick = () => {
+    const clear = () => {
+      pushUndo();
+      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, ART_W, ART_H);
+      G.editId = null; G.dirty = false;
+      ArtDB.del(artDraftId()).catch(() => {});
+      Speak.say('Neues Blatt!');
+    };
+    if (G.dirty) { Speak.say('Neues Blatt? Dein Bild ist noch nicht gespeichert.'); confirmDialog('Neues Blatt?<br><small style="font-size:18px">Dein Bild ist noch nicht gespeichert.</small>', 'Ja, neu', clear); }
+    else clear();
+  };
+  $('#aalbum').onclick = () => { cleanup(); startArtAlbum(); };
+  $('#asave').onclick = () => saveArt();
+
+  /* Kurze Erklärung beim ersten Mal */
+  const st = p.stats || (p.stats = {});
+  function hideIntro() { const o = $app.querySelector('.aintro'); if (o) o.remove(); }
+  if (!st.atelierIntro) {
+    const o = document.createElement('div');
+    o.className = 'overlay aintro';
+    o.innerHTML = `<div class="card">${owl(p, 96, true)}<h2>Malatelier</h2>
+      <div class="asteps"><div><b>1</b><span>✏️</span>Stift wählen</div><div><b>2</b><span>🎨</span>Farbe wählen</div><div><b>3</b><span>👆</span>Malen!</div></div>
+      <p>Mit 💾 speicherst du dein Bild. Dann kannst du es in Kritzels Galerie aufhängen!</p>
+      <button class="big" id="aigo" style="--c:var(--meadow)">Los geht's!</button></div>`;
+    $app.appendChild(o);
+    o.querySelector('#aigo').onclick = () => { st.atelierIntro = 1; save(); o.remove(); };
+    later(() => Speak.say('Hier kannst du malen, was du willst! Wähle einen Stift und eine Farbe. Mit dem Speicher-Knopf kommt dein Bild in dein Album.'), 400);
+  }
+}
+
+async function saveArt() {
+  const g = G;
+  if (!g || g.mode !== 'atelier') return;
+  const p = profile();
+  if (!(await ArtDB.ok())) { Speak.say('Speichern geht hier leider nicht.'); return toastMsg('Speichern geht in diesem Browser leider nicht.'); }
+  const list = await ArtDB.list(store.activeProfileId);
+  if (!g.editId && list.length >= ART_MAX) {
+    Speak.say('Dein Album ist voll. Lösche zuerst ein altes Bild.');
+    return toastMsg(`Album voll (${ART_MAX} Bilder). Lösche zuerst ein altes Bild.`);
+  }
+  const old = g.editId ? list.find((r) => r.id === g.editId) : null;
+  const rec = {
+    id: old ? old.id : 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    pid: store.activeProfileId, t: old ? old.t : Date.now(), edited: Date.now(),
+    hung: old ? old.hung : 0,
+    data: g.cv.toDataURL('image/jpeg', 0.88), thumb: artThumb(g.cv),
+  };
+  try { await ArtDB.put(rec); } catch (e) { Speak.say('Speichern hat nicht geklappt.'); return toastMsg('Speichern hat nicht geklappt. Ist der Speicher voll?'); }
+  ArtDB.del(artDraftId()).catch(() => {});
+  if (G !== g) return;
+  g.editId = rec.id; g.dirty = false;
+  // Federn: die ersten 3 neuen Bilder pro Tag
+  let earned = 0;
+  if (!old) {
+    const today = new Date().toDateString();
+    if (!p.artDay || p.artDay.d !== today) p.artDay = { d: today, n: 0 };
+    if (p.artDay.n < ART_DAY_PAID) { p.artDay.n++; earned = award(ART_REWARD); }
+    bumpStat('artSaved');
+    save();
+  }
+  const o = document.createElement('div');
+  o.className = 'overlay dismissable';
+  o.innerHTML = `<div class="card asaved">${artImg(rec.thumb, 'asavedimg')}<h2>${old ? 'Gespeichert!' : 'Super Bild!'}</h2>
+    <p>${old ? 'Dein Bild ist auf dem neuesten Stand.' : 'Es ist jetzt in deinem Album.'}</p>
+    ${earned ? `<div class="reward">${FEATHER(30)}<span>+${earned} Federn</span></div>` : ''}
+    ${rec.hung ? '' : '<button class="big" id="shang" style="--c:var(--lilac)">In die Galerie hängen</button>'}
+    <button class="big" id="sgo" style="--c:var(--meadow)">Weiter malen</button>
+    <button class="linkbtn" id="snew">Neues Bild anfangen</button></div>`;
+  $app.appendChild(o);
+  confetti(); buzz('success');
+  if (earned) later(() => Sound.sfx('feather'), 700);
+  Speak.say([old ? 'Gespeichert!' : 'Super Bild!', earned ? 'Du bekommst Federn!' : '']);
+  const hb = o.querySelector('#shang');
+  if (hb) hb.onclick = async () => { o.remove(); await artHang(rec.id); cleanup(); go({ name: 'gallery', focus: rec.id, from: 'atelier' }); };
+  o.querySelector('#sgo').onclick = () => o.remove();
+  o.querySelector('#snew').onclick = () => {
+    o.remove();
+    if (G !== g) return;
+    g.undo.push(g.ctx.getImageData(0, 0, ART_W, ART_H));
+    g.ctx.fillStyle = '#FFFFFF'; g.ctx.fillRect(0, 0, ART_W, ART_H);
+    g.editId = null; g.dirty = false;
+    Speak.say('Neues Blatt!');
+  };
+}
+function toastMsg(text) {
+  let box = document.getElementById('toasts');
+  if (!box) { box = document.createElement('div'); box.id = 'toasts'; document.body.appendChild(box); }
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `<span class="ti">🦉</span><span>${esc(text)}</span>`;
+  box.appendChild(t);
+  setTimeout(() => t.remove(), 3800);
+}
+async function artHang(id, on = true) {
+  const r = await ArtDB.get(id);
+  if (!r) return;
+  r.hung = on ? Date.now() : 0;
+  await ArtDB.put(r).catch(() => {});
+  if (on) {
+    const n = (await ArtDB.list(store.activeProfileId)).filter((x) => x.hung).length;
+    bumpStat('artHung', n, 'max');
+    save();
+    checkAchievements();
+  }
+}
+
+/* ---------- Meine Bilder (Album) ---------- */
+async function startArtAlbum() {
+  gameShell('Meine Bilder', `<div class="hud"><span id="alcount">…</span><button class="big asm" id="algal" style="--c:var(--lilac)">Zur Galerie 🖼️</button></div>
+    <div class="gallery agrid" id="algrid"></div>
+    <div class="actionbar"><button class="big" id="alpaint" style="--c:var(--meadow)">Malen 🖌️</button></div>`);
+  backTo(startAtelier);
+  G = { mode: 'album' };
+  const me = G;
+  $('#algal').onclick = () => go({ name: 'gallery', from: 'atelier' });
+  $('#alpaint').onclick = () => { cleanup(); startAtelier(); };
+  const list = await ArtDB.list(store.activeProfileId);
+  if (G !== me) return;
+  $('#alcount').textContent = list.length ? `${list.length} ${list.length === 1 ? 'Bild' : 'Bilder'}` : 'Noch keine Bilder';
+  const grid = $('#algrid');
+  if (!list.length) {
+    grid.outerHTML = `<div class="aempty">${owlSays('Hier kommen deine Bilder hin. Mal etwas Schönes und drück auf 💾!')}</div>`;
+    Speak.say('Hier kommen deine Bilder hin. Mal etwas Schönes und drück auf Speichern!');
+    return;
+  }
+  grid.innerHTML = list.slice().reverse().map((r) => `<button class="galcard acard ${r.hung ? 'done' : ''}" data-id="${r.id}" aria-label="Bild vom ${artDate(r.t)}">
+    ${artImg(r.thumb)}<span>${artDate(r.t)}</span><em>${r.hung ? '🖼️ hängt' : ' '}</em></button>`).join('');
+  grid.querySelectorAll('.acard').forEach((b) => (b.onclick = () => artViewer(list.find((r) => r.id === b.dataset.id), 'album')));
+}
+
+/** Großansicht eines Bildes mit Knöpfen (Album oder Galerie). */
+function artViewer(r, where) {
+  if (!r) return;
+  const o = document.createElement('div');
+  o.className = 'overlay dismissable';
+  o.innerHTML = `<div class="card aview">${artImg(r.data, 'abig')}<p>Gemalt am ${artDate(r.t)}</p>
+    <div class="dlg-btns">${r.hung
+      ? '<button class="big" id="vunhang" style="--c:#8A93B8">Abhängen</button>'
+      : '<button class="big" id="vhang" style="--c:var(--lilac)">Aufhängen</button>'}
+      <button class="big" id="vedit" style="--c:var(--meadow)">Weitermalen</button></div>
+    ${where === 'album' ? '<button class="linkbtn" id="vdel">Bild löschen</button>' : ''}
+    <button class="big" id="dno" style="--c:var(--blue)">Zurück</button></div>`;
+  $app.appendChild(o);
+  Speak.say(where === 'gallery' ? 'Wunderschön!' : `Gemalt am ${artDate(r.t)}`);
+  o.querySelector('#dno').onclick = () => o.remove();
+  const hang = o.querySelector('#vhang'), unhang = o.querySelector('#vunhang');
+  if (hang) hang.onclick = async () => { o.remove(); await artHang(r.id); Speak.say('Aufgehängt!'); cleanup(); go({ name: 'gallery', focus: r.id, from: where === 'album' ? 'atelier' : route.from }); };
+  if (unhang) unhang.onclick = async () => {
+    o.remove(); await artHang(r.id, false); Speak.say('Abgehängt. Das Bild bleibt in deinem Album.');
+    if (where === 'gallery') { cleanup(); renderGalleryRoom(); } else startArtAlbum();
+  };
+  o.querySelector('#vedit').onclick = async () => {
+    o.remove();
+    // Das Bild wird zum Entwurf und öffnet sich im Malatelier
+    await ArtDB.put({ id: artDraftId(), pid: store.activeProfileId, draft: true, data: r.data, editId: r.id, dirty: false, t: Date.now() }).catch(() => {});
+    cleanup();
+    go({ name: 'game', game: 'atelier' });
+  };
+  const del = o.querySelector('#vdel');
+  if (del) del.onclick = () => {
+    o.remove();
+    Speak.say('Bild wirklich löschen?');
+    confirmDialog('Bild wirklich löschen?', 'Löschen', async () => { await ArtDB.del(r.id).catch(() => {}); Speak.say('Gelöscht.'); startArtAlbum(); });
+  };
+}
+
+/* ---------- Kritzels Galerie: ein Saal zum Durchlaufen ---------- */
+const GAL_BENCH = '<svg viewBox="0 0 120 50" aria-hidden="true"><rect x="6" y="14" width="108" height="12" rx="5" fill="#8B5A2B"/><rect x="2" y="24" width="116" height="9" rx="4" fill="#A46A35"/><rect x="14" y="31" width="8" height="18" rx="2" fill="#6E4420"/><rect x="98" y="31" width="8" height="18" rx="2" fill="#6E4420"/></svg>';
+const GAL_PLANT = '<svg viewBox="0 0 60 110" aria-hidden="true"><path d="M30 70C10 60 6 34 18 18c4 18 10 30 12 52zM30 70C50 58 56 30 42 12c-3 18-9 34-12 58zM30 72C24 46 26 20 30 4c4 16 6 42 0 68z" fill="#3CCB7F"/><path d="M30 72C20 54 12 46 4 44c6 12 14 22 26 28zM30 72c10-16 18-24 26-26-6 12-14 22-26 26z" fill="#1E8E50"/><path d="M14 70h32l-5 38H19z" fill="#E07A1F"/><rect x="11" y="66" width="38" height="9" rx="3" fill="#FF8C42"/></svg>';
+const GAL_DOOR = '<svg viewBox="0 0 120 200" aria-hidden="true"><rect x="4" y="4" width="112" height="196" rx="56" ry="56" fill="#6E4420"/><rect x="14" y="14" width="92" height="186" rx="46" fill="#8B5A2B"/><path d="M60 14v186" stroke="#6E4420" stroke-width="4"/><circle cx="50" cy="112" r="5" fill="#FFC83D"/><circle cx="70" cy="112" r="5" fill="#FFC83D"/></svg>';
+
+function galleryThumbSvg(p) {
+  const frames = [70, 200, 330].map((x, i) => `<rect x="${x - 4}" y="66" width="88" height="112" rx="6" fill="#C98A00"/><rect x="${x + 4}" y="74" width="72" height="96" fill="#FFFFFF"/>
+    <path d="M${x + 14} ${150 - i * 8}q14 -34 28 -6t24 -18" stroke="${['#FF5E5B', '#2FA8FF', '#3CCB7F'][i]}" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <circle cx="${x + 54}" cy="98" r="10" fill="${['#FFC83D', '#E86AA6', '#8A6BFF'][i]}"/>`).join('');
+  return svgWrap(`<rect width="480" height="320" fill="#EDE5FF"/><rect y="0" width="480" height="40" fill="#8A6BFF"/>
+    <text x="240" y="27" text-anchor="middle" font-size="17" font-weight="800" fill="#FFF" font-family="'Baloo 2',sans-serif">KRITZELS GALERIE</text>
+    <rect y="196" width="480" height="20" fill="#C9B8FF"/><rect y="216" width="480" height="104" fill="#C98F55"/>
+    <path d="M0 250H480M0 285H480" stroke="#A46A35" stroke-width="3"/>${frames}${miniOwl(240, 300, 2.6, p.color || '#8A6BFF', 'hbob')}`, '0 0 480 320', 'hsvg');
+}
+
+async function renderGalleryRoom() {
+  const p = profile();
+  const from = route.from;
+  $app.innerHTML = `<div class="screen galroom">
+    <div class="bar"><button class="round back" id="back" aria-label="Zurück">${BACK_ICON}</button><h1>Galerie</h1>
+      <button class="round sm" id="gpaint" aria-label="Malatelier" data-say="Malatelier">🖌️</button>${featherPill(p.feathers, true)}</div>
+    <div class="gscene" id="gscene"><div class="gstrip" id="gstrip"></div><div class="gowl" id="gowl"><div class="gflip"><div class="gbob">${owl(p, 96)}</div></div></div>
+      <div class="gtip" id="gtip"></div></div>
+    <div class="gctl"><button class="round gwalk" id="gl" aria-label="Nach links" data-nosay>◀</button>
+      <button class="big gopen" id="gopen" style="--c:var(--lilac)">Anschauen</button>
+      <button class="round gwalk" id="gr" aria-label="Nach rechts" data-nosay>▶</button></div>
+  </div>`;
+  bindBack(() => (from === 'atelier' ? go({ name: 'game', game: 'atelier' }) : go({ name: 'world' })));
+  bindShopLink();
+  $('#gpaint').onclick = () => go({ name: 'game', game: 'atelier' });
+  if (route._said !== 'gallery') { route._said = 'gallery'; Speak.say('Kritzels Galerie'); }
+
+  const all = await ArtDB.list(store.activeProfileId);
+  if (route.name !== 'gallery') return;
+  const hung = all.filter((r) => r.hung).sort((a, b) => a.hung - b.hung);
+  const free = all.filter((r) => !r.hung);
+  const slots = [...hung.map((r) => ({ r })), { add: true }];
+  while (slots.length < 3) slots.push({ add: true, extra: true });
+
+  const scene = $('#gscene'), strip = $('#gstrip'), owlEl = $('#gowl'), tip = $('#gtip');
+  G = { mode: 'gallery', x: 0, dir: 1, walk: 0, hold: 0, keys: { l: 0, r: 0 }, slots, near: -1, raf: 0 };
+  const me = G;
+  let L = null;
+  const layout = () => {
+    const W = scene.clientWidth, H = scene.clientHeight;
+    if (!W || !H) return;
+    const fh = Math.max(120, Math.min(H * 0.46, W * 0.62)), fw = fh * 0.75, gap = Math.max(90, fw * 0.75);
+    const start = W * 0.5 + fw * 0.9 + 40;           // Platz für die Tür
+    const cx = slots.map((_, i) => start + i * (fw + gap));
+    const total = cx[cx.length - 1] + W * 0.5 + 40;
+    L = { W, H, fh, fw, gap, cx, total, minX: Math.min(cx[0] - fw * 1.2, cx[0]), maxX: cx[cx.length - 1] };
+    strip.style.width = total + 'px';
+    strip.style.setProperty('--fw', fw + 'px'); strip.style.setProperty('--fh', fh + 'px');
+    strip.innerHTML = `<div class="gsign" style="left:${start - fw - 20}px">KRITZELS GALERIE</div>
+      <div class="gdoor" style="left:${start - fw * 1.55 - 20}px;width:${fw * 0.75}px">${GAL_DOOR}</div>` +
+      slots.map((s, i) => {
+        const x = cx[i] - fw / 2, deco = i < slots.length - 1 ? `<div class="gdeco ${i % 2 ? 'plant' : 'bench'}" style="left:${cx[i] + fw / 2 + gap / 2 - (i % 2 ? 22 : 56)}px">${i % 2 ? GAL_PLANT : GAL_BENCH}</div>` : '';
+        if (s.add) return `<div class="glight" style="left:${x}px"></div><button class="gframe gadd" data-i="${i}" style="left:${x}px" aria-label="Bild aufhängen" data-say="Bild aufhängen"><span>＋</span><small>Bild aufhängen</small></button>${deco}`;
+        return `<div class="glight on" style="left:${x}px"></div><button class="gframe" data-i="${i}" data-id="${s.r.id}" style="left:${x}px" aria-label="Bild vom ${artDate(s.r.t)}" data-nosay>${artImg(s.r.data)}</button>
+          <div class="gplate" style="left:${x}px">${esc(p.name)} · ${artDate(s.r.t)}</div>${deco}`;
+      }).join('');
+    strip.querySelectorAll('.gframe').forEach((b) => (b.onclick = () => { if (!me.dragged) openSlot(+b.dataset.i); }));
+    if (me.x === 0) {
+      const fi = route.focus ? slots.findIndex((s) => s.r && s.r.id === route.focus) : -1;
+      me.x = fi >= 0 ? cx[fi] : hung.length ? cx[0] : cx[0];
+    }
+    place();
+  };
+  const place = () => {
+    if (!L) return;
+    me.x = Math.max(L.minX, Math.min(L.maxX, me.x));
+    strip.style.transform = `translateX(${Math.round(L.W / 2 - me.x)}px)`;
+    // Bild in der Nähe?
+    let near = -1, best = 1e9;
+    L.cx.forEach((c, i) => { const d = Math.abs(c - me.x); if (d < best) { best = d; near = i; } });
+    if (best > L.fw * 0.7) near = -1;
+    if (near !== me.near) {
+      me.near = near;
+      strip.querySelectorAll('.gframe').forEach((b) => b.classList.toggle('near', +b.dataset.i === near));
+      const s = slots[near];
+      $('#gopen').disabled = near < 0;
+      $('#gopen').textContent = near < 0 ? 'Lauf zu einem Bild' : s.add ? 'Bild aufhängen' : 'Anschauen';
+      tip.textContent = '';
+    }
+    owlEl.classList.toggle('walking', !!me.walk);
+    owlEl.classList.toggle('left', me.dir < 0);
+  };
+  const openSlot = (i) => {
+    const s = slots[i]; if (!s) return;
+    if (s.add) return pickToHang();
+    artViewer(s.r, 'gallery');
+  };
+  G.openNear = () => { if (me.near >= 0) openSlot(me.near); };
+  const pickToHang = () => {
+    const o = document.createElement('div');
+    o.className = 'overlay dismissable';
+    if (!free.length) {
+      o.innerHTML = `<div class="card">${owl(p, 90)}<h2>${all.length ? 'Alle Bilder hängen schon!' : 'Noch keine Bilder'}</h2>
+        <p>Mal im Malatelier ein neues Bild und speichere es.</p>
+        <button class="big" id="pgo" style="--c:var(--meadow)">Zum Malatelier 🖌️</button><button class="big" id="dno" style="--c:#8A93B8">Zurück</button></div>`;
+      $app.appendChild(o);
+      Speak.say(all.length ? 'Alle Bilder hängen schon! Mal ein neues Bild.' : 'Du hast noch keine Bilder. Mal eins im Malatelier!');
+      o.querySelector('#pgo').onclick = () => { o.remove(); go({ name: 'game', game: 'atelier' }); };
+      o.querySelector('#dno').onclick = () => o.remove();
+      return;
+    }
+    o.innerHTML = `<div class="card apick"><h2>Welches Bild?</h2><div class="gallery agrid">${free.slice().reverse().map((r) => `<button class="galcard acard" data-id="${r.id}">${artImg(r.thumb)}<span>${artDate(r.t)}</span></button>`).join('')}</div>
+      <button class="big" id="dno" style="--c:#8A93B8">Abbrechen</button></div>`;
+    $app.appendChild(o);
+    Speak.say('Welches Bild möchtest du aufhängen?');
+    o.querySelector('#dno').onclick = () => o.remove();
+    o.querySelectorAll('.acard').forEach((b) => (b.onclick = async () => {
+      o.remove();
+      await artHang(b.dataset.id);
+      Speak.say('Aufgehängt! Schön!'); confetti(); buzz('success');
+      route.focus = b.dataset.id;
+      cleanup(); renderGalleryRoom();
+    }));
+  };
+
+  /* Laufen: Pfeil-Knöpfe gedrückt halten, Wischen, Tastatur */
+  const hold = (el, d) => {
+    const on = (e) => { e.preventDefault(); me.keys[d > 0 ? 'r' : 'l'] = 1; };
+    const off = () => { me.keys[d > 0 ? 'r' : 'l'] = 0; };
+    el.addEventListener('pointerdown', on);
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => el.addEventListener(ev, off));
+  };
+  hold($('#gl'), -1); hold($('#gr'), 1);
+  $('#gopen').onclick = () => G.openNear();
+  let drag = null;
+  scene.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, x0: me.x, moved: 0 }; me.dragged = false; });
+  scene.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const zf = kzZoom(), dx = (e.clientX - drag.x) / zf;
+    drag.moved = Math.max(drag.moved, Math.abs(dx));
+    if (drag.moved > 8) { me.dragged = true; me.x = drag.x0 - dx; me.dir = dx < 0 ? 1 : -1; me.walk = 0.25; place(); }
+  });
+  const endDrag = () => { if (drag) { later(() => { me.dragged = false; }, 30); drag = null; } };
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => scene.addEventListener(ev, endDrag));
+  const kd = (e) => {
+    if ($app.querySelector('.overlay')) return;
+    if (e.key === 'ArrowLeft') { me.keys.l = 1; e.preventDefault(); }
+    if (e.key === 'ArrowRight') { me.keys.r = 1; e.preventDefault(); }
+    if (e.key === 'Enter' && document.activeElement === document.body) G.openNear();
+  };
+  const ku = (e) => { if (e.key === 'ArrowLeft') me.keys.l = 0; if (e.key === 'ArrowRight') me.keys.r = 0; };
+  window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
+  const ro = window.ResizeObserver ? new ResizeObserver(() => layout()) : null;
+  if (ro) ro.observe(scene);
+  G.stop = () => { window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); if (ro) ro.disconnect(); };
+  let last = performance.now(), step = 0;
+  const loop = (t) => {
+    if (G !== me) return;
+    const dt = Math.min(0.05, (t - last) / 1000); last = t;
+    const d = (me.keys.r ? 1 : 0) - (me.keys.l ? 1 : 0) + (me.pad || 0);
+    if (d && L) {
+      me.hold += dt;
+      const sp = (L.fw + L.gap) * (0.9 + Math.min(1, me.hold / 0.8) * 0.9);
+      me.x += Math.sign(d) * Math.min(1, Math.abs(d)) * sp * dt;
+      me.dir = d > 0 ? 1 : -1; me.walk = 0.12;
+      step += dt; if (step > 0.32) { step = 0; Sound.sfx('pop'); }
+      place();
+    } else {
+      me.hold = 0;
+      if (me.walk > 0) { me.walk -= dt; if (me.walk <= 0) { me.walk = 0; place(); } }
+      // Nach dem Laufen sanft vor das nächste Bild rutschen
+      if (!drag && L && !me.walk) {
+        let tg = L.cx[0], bd = 1e9;
+        L.cx.forEach((c) => { const dd = Math.abs(c - me.x); if (dd < bd) { bd = dd; tg = c; } });
+        if (Math.abs(tg - me.x) > 0.5) { me.x += (tg - me.x) * Math.min(1, dt * 7); place(); }
+      }
+    }
+    me.raf = requestAnimationFrame(loop);
+  };
+  layout();
+  me.raf = requestAnimationFrame(loop);
+  if (!hung.length) later(() => { if (G === me) Speak.say(all.length ? 'Lauf zum leeren Rahmen und häng dein Bild auf!' : 'Hier hängen bald deine Bilder. Mal eins im Malatelier!'); }, 900);
+}
+
+/* ---------- Einhängen in die bestehende App ---------- */
+GAMES.atelier = { start: startAtelier };
+HUB.splice(HUB.findIndex((g) => g.id === 'paint') + 1, 0, { cat: 'fun', id: 'atelier', icon: '🖌️', title: 'Malatelier', max: ART_DAY_PAID * ART_REWARD, color: '#E8505B', wide: true });
+ACHIEVEMENTS.push(
+  { id: 'artist1', icon: '🖌️', title: 'Kleiner Künstler', desc: 'Male und speichere dein erstes Bild', reward: 10, cur: () => (profile().stats || {}).artSaved || 0, max: 1 },
+  { id: 'artist10', icon: '🎨', title: 'Großer Künstler', desc: 'Speichere 10 eigene Bilder', reward: 50, cur: () => (profile().stats || {}).artSaved || 0, max: 10 },
+  { id: 'gallery5', icon: '🖼️', title: 'Galerie-Chef', desc: 'Häng 5 Bilder in Kritzels Galerie', reward: 40, cur: () => (profile().stats || {}).artHung || 0, max: 5 },
+);
+
 /*@@JS-END*/
 render();
 </script>
