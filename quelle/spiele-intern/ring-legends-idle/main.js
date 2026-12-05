@@ -226,17 +226,29 @@ export function resolveItem(it, equip) {
 export const getPending = () => pendingItem;
 export function clearPending() { pendingItem = null; }
 let autoT = 0;
+// Fundstück fliegt sichtbar aus dem Koffer: Symbol in Seltenheitsfarbe + „Angelegt“ oder Verkaufspreis
+function kofferPop(it, up) {
+  const k = $('#koffer'); if (!k) return;
+  const r = k.getBoundingClientRect(), R = C.RARITIES[it.r];
+  const el = document.createElement('div'); el.className = 'kpop' + (up ? ' up' : '');
+  el.style.setProperty('--rc', R.color);
+  el.style.left = (r.left + r.width / 2) + 'px'; el.style.top = (r.top + r.height * 0.25) + 'px';
+  el.innerHTML = `<div class="ki">${gearIcon(it.s, it.r)}</div><b>${up ? '▲ ' + esc(C.SLOTS.find((s) => s.id === it.s).name) : '+' + fmt(C.sellValue(it))}</b><small>${R.name}</small>`;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1300);
+}
 function autoRoll(dt) {
   if (!P.auto || pendingItem || UI.isOpen()) return;
   autoT -= dt; if (autoT > 0 || P.charges < 1) return;
-  autoT = 0.32;
+  autoT = 1.25 / speedMul();
   const it = rollItem(); if (!it) return;
+  $('#koffer').classList.remove('shake'); void $('#koffer').offsetWidth; $('#koffer').classList.add('shake');
+  A.sfx.open();
   const stop = P.autoStop ?? 3;
   if (it.r >= stop) { pendingItem = it; A.sfx.roll(it.r); UI.foundSheet(it); return; }
-  const d = C.itemPowerDelta(P, it);
-  if (d > 0) { resolveItem(it, true); fly('▲ ' + C.SLOTS.find((s) => s.id === it.s).name, $(`[data-slot="${it.s}"]`) || $('#koffer'), '#2fd3ff'); }
-  else { const v = C.sellValue(it); addMoney(v); P.stats.sold = (P.stats.sold || 0) + 1; if (Math.random() < 0.35) fly('+' + fmt(v), $('#koffer')); }
-  $('#koffer').classList.remove('shake'); void $('#koffer').offsetWidth; $('#koffer').classList.add('shake');
+  const d = C.itemPowerDelta(P, it), up = d > 0;
+  kofferPop(it, up);
+  if (up) { resolveItem(it, true); }
+  else { const v = C.sellValue(it); addMoney(v); P.stats.sold = (P.stats.sold || 0) + 1; if (it.r >= 2) A.sfx.roll(it.r); else A.sfx.sell(); }
 }
 
 /* ---------------- Kämpfe ---------------- */
@@ -369,4 +381,4 @@ async function boot() {
 export function getScene() { return scene; }
 export function getDirector() { return director; }
 boot();
-window.__rli = { get P() { return P; }, get scene() { return scene; }, C, UI, save, refreshAll, setP: (p) => { P = p; refreshAll(); } };
+window.__rli = { get P() { return P; }, get scene() { return scene; }, get director() { return director; }, C, UI, save, refreshAll, setP: (p) => { P = p; refreshAll(); } };

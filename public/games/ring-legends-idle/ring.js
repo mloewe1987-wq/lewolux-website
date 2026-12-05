@@ -44,19 +44,35 @@ export function lookFromGear(p) {
 /* ---------------- Posen (Winkel in Grad) ---------------- */
 // t: Rumpfneigung, ua/la: Oberarm/Unterarm (vorn), ub/lb: hinten, th/sh: Oberschenkel/Schienbein vorn, tb/sb hinten, y: Hüfthöhe-Versatz
 const POSES = {
-  stand: { t: 4, ua: 30, la: -70, ub: 15, lb: -80, th: 8, sh: -6, tb: -10, sb: 4, y: 0 },
-  guard: { t: 10, ua: 55, la: -95, ub: 35, lb: -100, th: 18, sh: -16, tb: -16, sb: 8, y: 4 },
-  punch: { t: 18, ua: 88, la: -4, ub: 20, lb: -90, th: 24, sh: -20, tb: -24, sb: 10, y: 6 },
-  chop: { t: 12, ua: 120, la: 40, ub: 25, lb: -95, th: 18, sh: -12, tb: -18, sb: 8, y: 4 },
-  kick: { t: -14, ua: 40, la: -80, ub: -20, lb: -60, th: 92, sh: 4, tb: -6, sb: 0, y: 0 },
-  hurt: { t: -20, ua: -30, la: -40, ub: -40, lb: -30, th: -6, sh: -14, tb: -20, sb: 6, y: 6 },
-  grab: { t: 22, ua: 80, la: 20, ub: 70, lb: 30, th: 22, sh: -18, tb: -22, sb: 10, y: 10 },
-  lift: { t: -30, ua: 150, la: 20, ub: 140, lb: 30, th: 10, sh: -20, tb: -20, sb: 4, y: 12 },
-  jump: { t: 20, ua: 160, la: 0, ub: 150, lb: 10, th: 70, sh: -60, tb: 60, sb: -80, y: 0 },
+  stand: { t: 3, ua: 10, la: 20, ub: 6, lb: 15, th: 6, sh: -6, tb: -6, sb: -4, y: 0 },
+  guard: { t: 22, ua: 62, la: 35, ub: 48, lb: 45, th: 30, sh: -40, tb: -18, sb: -22, y: 10 },
+  punch: { t: 28, ua: 95, la: 12, ub: 28, lb: 70, th: 34, sh: -32, tb: -24, sb: -14, y: 8 },
+  smash: { t: 26, ua: 80, la: 95, ub: 30, lb: 70, th: 32, sh: -30, tb: -22, sb: -14, y: 8 },
+  chopup: { t: 2, ua: 150, la: 50, ub: 20, lb: 60, th: 20, sh: -22, tb: -18, sb: -10, y: 6 },
+  chop: { t: 20, ua: 100, la: 18, ub: 20, lb: 70, th: 26, sh: -26, tb: -20, sb: -12, y: 6 },
+  kick: { t: -18, ua: 30, la: 50, ub: -25, lb: 40, th: 95, sh: -4, tb: -6, sb: -4, y: 0 },
+  elbow: { t: 30, ua: 78, la: 145, ub: 30, lb: 60, th: 34, sh: -34, tb: -24, sb: -16, y: 8 },
+  hurt: { t: -24, ua: -15, la: 40, ub: -30, lb: 35, th: -6, sh: -16, tb: -22, sb: -12, y: 8 },
+  grab: { t: 30, ua: 80, la: 40, ub: 75, lb: 55, th: 30, sh: -34, tb: -24, sb: -18, y: 10 },
+  lift: { t: -16, ua: 170, la: 15, ub: 165, lb: 20, th: 14, sh: -22, tb: -16, sb: -16, y: 12 },
+  choke: { t: -8, ua: 145, la: 10, ub: 40, lb: 60, th: 12, sh: -10, tb: -14, sb: -6, y: 2 },
+  jump: { t: 10, ua: 150, la: 20, ub: 140, lb: 30, th: 80, sh: -100, tb: 50, sb: -110, y: 0 },
   dropkick: { t: -70, ua: 100, la: 10, ub: 120, lb: 0, th: 160, sh: 0, tb: 150, sb: 0, y: 0 },
-  win: { t: -2, ua: 165, la: 10, ub: 160, lb: 20, th: 10, sh: -4, tb: -12, sb: 4, y: 0 },
-  kneel: { t: 30, ua: 70, la: -30, ub: 50, lb: -40, th: 90, sh: -90, tb: -20, sb: -70, y: 34 },
-  dodge: { t: -26, ua: 60, la: -110, ub: 40, lb: -110, th: -4, sh: -10, tb: -30, sb: 10, y: 8 },
+  flip: { t: 40, ua: 160, la: 10, ub: 150, lb: 10, th: 120, sh: -120, tb: 110, sb: -120, y: 0 },
+  win: { t: -2, ua: 168, la: 15, ub: 160, lb: 25, th: 10, sh: -4, tb: -12, sb: -4, y: 0 },
+  taunt: { t: 0, ua: 92, la: 130, ub: 88, lb: 130, th: 14, sh: -6, tb: -14, sb: -4, y: 0 },
+  kneel: { t: 35, ua: 60, la: 20, ub: 40, lb: 30, th: 90, sh: -95, tb: -10, sb: -80, y: 34 },
+  count: { t: 55, ua: 150, la: 10, ub: 40, lb: 30, th: 90, sh: -95, tb: -10, sb: -80, y: 34 },
+  countdown: { t: 75, ua: 100, la: 0, ub: 40, lb: 30, th: 90, sh: -95, tb: -10, sb: -80, y: 34 },
+  dodge: { t: -28, ua: 45, la: 90, ub: 30, lb: 90, th: -4, sh: -10, tb: -30, sb: -10, y: 8 },
+  run: { t: 18, ua: 50, la: 85, ub: -40, lb: 75, th: 42, sh: -45, tb: -28, sb: -75, y: 2 },
+  run2: { t: 18, ua: -35, la: 75, ub: 50, lb: 85, th: -28, sh: -75, tb: 42, sb: -45, y: 2 },
+  lie: { t: 0, ua: 25, la: 15, ub: 10, lb: 10, th: 6, sh: -4, tb: -4, sb: -2, y: 0 },
+  bent: { t: 70, ua: 20, la: 30, ub: 10, lb: 30, th: 12, sh: -14, tb: -10, sb: -8, y: 8 },
+  spear: { t: 72, ua: 70, la: 50, ub: 55, lb: 60, th: 55, sh: -70, tb: -35, sb: -40, y: 28 },
+  bridge: { t: -75, ua: 165, la: 10, ub: 160, lb: 10, th: 35, sh: -70, tb: 25, sb: -75, y: 34 },
+  raise: { t: 0, ua: 170, la: 5, ub: 6, lb: 15, th: 6, sh: -6, tb: -6, sb: -4, y: 0 },
+  tap: { t: 35, ua: 120, la: 10, ub: 40, lb: 30, th: 90, sh: -95, tb: -10, sb: -80, y: 34 },
 };
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
@@ -85,9 +101,9 @@ export function drawWrestler(c, f, x, y, s, dir, pose, opt = {}) {
   const sz = (L.size || 1) * s;
   c.save();
   c.translate(x, y); c.scale(dir * sz, sz);
-  if (opt.rot) c.rotate(opt.rot);
   // Schatten
-  if (!opt.noShadow) { c.save(); c.scale(1, 0.25); c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.arc(0, 0, 34, 0, 7); c.fill(); c.restore(); }
+  if (!opt.noShadow) { c.save(); c.translate(0, (opt.shadowY || 0) / sz); c.scale(1, 0.25); c.fillStyle = `rgba(0,0,0,${opt.shadowY ? 0.16 : 0.28})`; c.beginPath(); c.arc(0, 0, opt.rot ? 60 : 34, 0, 7); c.fill(); c.restore(); }
+  if (opt.rot) { c.translate(0, -60); c.rotate(opt.rot); c.translate(0, 60); }
   const hipY = -78 + (pose.y || 0);
   const thighL = 40, shinL = 40, upL = 30, loL = 28;
   const leg = (ang, sh, front) => {
@@ -458,7 +474,7 @@ export class RingScene {
     this.B = { ...b, x: G.cx + G.ringW * 0.16, y: 0, pose: { ...POSES.guard }, target: 'guard', pt: 1, dir: -1, hp: 1, rot: 0, lift: 0, alpha: 1 };
     this.ref = { x: G.cx, pose: 'stand' };
   }
-  posed(f, name, dur = 0.18) { f.from = { ...f.pose }; f.target = name; f.pt = 0; f.pd = dur; }
+  posed(f, name, dur = 0.18) { if (f.target === name || !POSES[name]) return; f.from = { ...f.pose }; f.target = name; f.pt = 0; f.pd = dur; }
   popText(text, x, y, col = '#fff', big = false) { this.texts.push({ text, x, y, col, t: 0, big }); }
   burst(x, y, col = '#fff', n = 10) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 60 + Math.random() * 160; this.fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, t: 0, life: 0.5 + Math.random() * 0.3, col, s: 2 + Math.random() * 3 }); } }
   party() { const G = this.geo(); for (let i = 0; i < 90; i++) this.confetti.push({ x: Math.random() * G.w, y: -Math.random() * G.h * 0.5, vy: 60 + Math.random() * 90, vx: -30 + Math.random() * 60, r: Math.random() * 6, col: ['#ffd23f', '#ff2d7a', '#22d3ee', '#7c5cff', '#ffffff'][i % 5], t: 0 }); }
@@ -498,7 +514,8 @@ export class RingScene {
     const floorY = G.back + G.depth * 0.2;
     if (this.A) {
       const refF = this.refF || (this.refF = { look: { skin: '#e9b68f', hair: '#3a2a1c', style: 1, tights: '#141414', trim: '#141414', boots: '#111111', pants: '#141414', shirt: 1, size: 0.86 } });
-      const refPose = this.ref.pose === 'count' ? (Math.sin(this.t * 10) > 0 ? POSES.kneel : { ...POSES.kneel, ua: 150 }) : POSES.stand;
+      const rp = this.ref.pose || 'stand';
+      const refPose = rp === 'count' ? (this.ref.slap ? POSES.countdown : POSES.count) : POSES[rp] || POSES.stand;
       drawWrestler(c, refF, this.ref.x, floorY, G.s * 0.85, this.ref.dir || 1, refPose, { noShadow: false });
     }
     // Kämpfer (Reihenfolge nach y)
@@ -508,7 +525,8 @@ export class RingScene {
       if (f.from) f.pose = mixPose(f.from, POSES[f.target], ease(f.pt));
       c.save(); c.globalAlpha = f.alpha ?? 1;
       if (f.glow >= 3) { c.shadowColor = RARITIES[Math.min(7, f.glow)].color; c.shadowBlur = 16 + Math.sin(this.t * 3) * 6; }
-      drawWrestler(c, f, f.x, G.mat - (f.lift || 0), G.s, f.dir, f.pose, { rot: f.rot || 0, face: f.face, angry: f.side === 'b' });
+      const bob = f.target === 'guard' && f.pt >= 1 && !f.rot ? Math.sin(this.t * 3.2 + (f.side === 'b' ? 1.7 : 0)) * 1.6 * G.s : 0;
+      drawWrestler(c, f, f.x, G.mat - (f.lift || 0) + bob, G.s, f.dir, f.pose, { rot: f.rot || 0, face: f.face, angry: f.side === 'b', shadowY: (f.lift || 0) > 0 ? f.lift : 0 });
       c.restore();
     }
     this.drawRingFront(c, G, V);
@@ -546,154 +564,292 @@ export class RingScene {
 }
 function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; }
 
-/* ---------------- Match-Regie: spielt Simulations-Ereignisse ab ---------------- */
-const STRIKES = ['punch', 'chop', 'kick'];
-const MOVE_KIND = { Dropkick: 'aerial', Moonsault: 'aerial', 'German Suplex': 'throw', Powerbomb: 'throw', Chokeslam: 'throw', Clothesline: 'run', Spear: 'run' };
+/* ---------------- Match-Regie: spielt Simulations-Ereignisse als Wrestling-Show ab ---------------- */
+const NOOP = () => {};
+const PI = Math.PI;
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
 export class Director {
-  constructor(scene, sfx) { this.S = scene; this.sfx = sfx || {}; this.q = []; this.t = 0; this.busy = false; this.speed = 1; }
+  constructor(scene, sfx) { this.S = scene; this.sfx = sfx || {}; this.t = 0; this.done = true; this.speed = 1; this.acts = []; this.timers = []; }
+  sx(n, ...a) { (this.sfx[n] || NOOP)(...a); }
+  later(sec, fn) { this.timers.push({ t: this.t + sec, fn }); }
   play(res, A, B, opts = {}) {
     const S = this.S, G = S.geo();
     S.setFighters(A, B);
-    S.A.side = 'a'; S.B.side = 'b';
+    for (const [f, side] of [[S.A, 'a'], [S.B, 'b']]) { f.side = side; f.down = 0; f.trot = 0; f.tlift = 0; f.seq = null; f.ctl = 0; f.home = f.dir; }
     S.A.max = A.st.hp; S.B.max = B.st.hp; S.A.hpv = A.st.hp; S.B.hpv = B.st.hp;
-    this.res = res; this.ev = res.events.slice(); this.t = -1.1; this.done = false; this.onEnd = opts.onEnd; this.ending = null; this.opts = opts;
+    this.res = res; this.ev = res.events.slice(); this.t = -1.1; this.done = false; this.onEnd = opts.onEnd; this.opts = opts;
+    this.acts = []; this.timers = []; this.busy = 0; this.lock = 0; this.nHit = 0; this.fin = null;
+    S.ref.pose = 'stand'; S.ref.slap = 0;
     S.hype = 0.35 + (opts.title ? 0.4 : 0);
     S.popText(opts.title ? 'TITELKAMPF!' : 'DING DING!', G.cx, G.h * 0.3, opts.title ? '#ffd23f' : '#ffffff', true);
-    (this.sfx.bell || (() => {}))();
+    this.sx('bell');
     this.onHp && this.onHp(1, 1);
   }
+  // ---------- Hilfen ----------
+  seq(f, steps) { f.seq = steps.slice(); f.seqT = 0; }
+  lieLift(f) { return -45 * this.S.geo().s * ((f.look && f.look.size) || 1); }
+  layDown(f) { f.upTok = (f.upTok || 0) + 1; f.down = 1; f.seq = null; this.S.posed(f, 'lie', 0.15); f.trot = -PI / 2; f.tlift = this.lieLift(f); f.tk = 9; }
+  getUp(f, delay = 0.6) {
+    const tok = (f.upTok = (f.upTok || 0) + 1);
+    this.later(delay, () => {
+      if (this.fin || !f.down || f.upTok !== tok) return;
+      f.trot = 0; f.tlift = 0; f.tk = 7; f.dir = f.home;
+      this.S.posed(f, 'kneel', 0.25);
+      this.later(0.35, () => { if (!this.fin) { f.down = 0; this.S.posed(f, 'guard', 0.3); } });
+    });
+  }
+  head(f) { const G = this.S.geo(); return { x: f.x, y: G.mat - 112 * G.s - (f.lift > 0 ? f.lift : 0) }; }
+  base(f) {
+    const G = this.S.geo(), gap = G.ringW * 0.3;
+    const sway = Math.sin(this.t * 1.1 + (f.side === 'b' ? 2 : 0)) * G.ringW * 0.012;
+    return (f.side === 'a' ? G.cx - gap / 2 : G.cx + gap / 2) + sway;
+  }
+  // ---------- Takt ----------
   update(dt) {
     const S = this.S; if (!S.A || this.done) return;
     dt *= this.speed;
     this.t += dt;
     const G = S.geo();
-    // Grundabstand halten
-    const gap = G.ringW * 0.34;
-    if (!this.lockPos) {
-      S.A.x += ((G.cx - gap / 2) - S.A.x) * Math.min(1, dt * 4);
-      S.B.x += ((G.cx + gap / 2) - S.B.x) * Math.min(1, dt * 4);
-    }
-    if (S.ref.pose !== 'count') S.ref.x += ((G.cx + G.ringW * 0.25 + Math.sin(this.t * 0.7) * G.ringW * 0.03) - S.ref.x) * Math.min(1, dt * 2);
-    while (this.ev.length && this.ev[0].t <= this.t) this.handle(this.ev.shift());
-    if (!this.ev.length && !this.ending && this.t > (this.res.time || 0) + 0.4) this.finish();
-    if (this.ending) this.ending(dt);
-    // langsam zurück in Kampfhaltung
     for (const f of [S.A, S.B]) {
-      if (f.hold > 0) { f.hold -= dt; if (f.hold <= 0 && !f.down) S.posed(f, 'guard', 0.25); }
+      if (!this.lock && !f.ctl) f.x += (this.base(f) - f.x) * Math.min(1, dt * (f.down ? 1.5 : 4));
+      if (!f.ctl) {
+        f.rot = (f.rot || 0) + ((f.trot || 0) - (f.rot || 0)) * Math.min(1, dt * (f.tk || 8));
+        f.lift = (f.lift || 0) + ((f.tlift || 0) - (f.lift || 0)) * Math.min(1, dt * (f.tk || 8));
+      }
+      if (f.seq && f.seq.length) {
+        f.seqT -= dt;
+        if (f.seqT <= 0) { const st = f.seq.shift(); S.posed(f, st.p, st.d ?? 0.1); f.seqT = st.w ?? 0.15; st.fn && st.fn(); }
+      }
     }
+    // Ringrichter
+    const R = S.ref;
+    if (R.pose === 'stand') R.x += ((G.cx + G.ringW * 0.25 + Math.sin(this.t * 0.7) * G.ringW * 0.03) - R.x) * Math.min(1, dt * 2);
+    else if (R.tx != null) R.x += (R.tx - R.x) * Math.min(1, dt * 5);
+    // Zeitgeber + Aktionen
+    for (let i = this.timers.length - 1; i >= 0; i--) if (this.timers[i].t <= this.t) { const tm = this.timers.splice(i, 1)[0]; tm.fn(); }
+    for (let i = this.acts.length - 1; i >= 0; i--) if (this.acts[i](dt)) this.acts.splice(i, 1);
+    if (!this.fin) {
+      while (this.ev.length && this.ev[0].t <= this.t) this.handle(this.ev.shift());
+      if (!this.ev.length && this.t > (this.res.time || 0) + 0.5 && !this.busy) this.finish();
+    } else if (this.fin(dt)) this.end();
   }
+  // ---------- Ereignisse ----------
   handle(e) {
-    const S = this.S, G = S.geo();
+    const S = this.S;
     const att = e.s === 'a' ? S.A : S.B, def = e.s === 'a' ? S.B : S.A;
-    const hx = def.x, hy = G.mat - 110 * G.s;
+    const H = this.head(def);
     if (e.k === 'miss') {
-      S.posed(att, 'punch', 0.1); att.hold = 0.25;
-      S.posed(def, 'dodge', 0.12); def.hold = 0.35;
-      S.popText('AUSGEWICHEN!', hx, hy - 20, '#9ad7ff');
-      (this.sfx.whoosh || (() => {}))();
+      if (!this.busy && !att.down && !def.down) {
+        this.seq(att, [{ p: 'punch', d: 0.08, w: 0.25 }, { p: 'guard', d: 0.25 }]);
+        this.seq(def, [{ p: 'dodge', d: 0.1, w: 0.35 }, { p: 'guard', d: 0.25 }]);
+      }
+      S.popText('AUSGEWICHEN!', H.x, H.y - 18, '#9ad7ff'); this.sx('whoosh');
       return;
     }
     if (e.k === 'pet') {
-      S.popText(`${e.l} −${shortN(e.d)}`, hx, hy - 30, '#ffd23f');
-      S.burst(hx, hy + 20, '#ffd23f', 8);
-      (this.sfx.pet || (() => {}))();
+      S.popText(`${e.l} −${shortN(e.d)}`, H.x, H.y - 30, '#ffd23f');
+      S.burst(H.x, H.y + 30, '#ffd23f', 8); this.sx('pet');
     } else if (e.k === 'move') {
-      const kind = MOVE_KIND[e.l] || 'throw';
-      S.popText(e.l.toUpperCase() + '!', G.cx, G.h * 0.24, '#ff4fa3', true);
+      S.popText(e.l.toUpperCase() + '!', S.geo().cx, S.geo().h * 0.24, '#ff4fa3', true);
       S.hype = Math.min(1, S.hype + 0.15);
-      if (kind === 'throw') {
-        this.lockPos = true;
-        S.posed(att, 'grab', 0.15); S.posed(def, 'hurt', 0.15);
-        let k = 0;
-        const run = (dt) => {
-          k += dt;
-          if (k < 0.25) { def.x += (att.x + att.dir * 30 - def.x) * Math.min(1, dt * 10); }
-          else if (k < 0.65) { S.posed(att, 'lift', 0.2); def.lift = Math.min(90 * G.s, def.lift + dt * 420 * G.s); def.rot = -att.dir * Math.min(Math.PI, (k - 0.25) / 0.4 * Math.PI) * 0.9 * def.dir; }
-          else if (k < 0.8) { def.lift = Math.max(0, def.lift - dt * 900 * G.s); def.rot = Math.PI / 2 * -def.dir; }
-          else if (!this._slam) { this._slam = 1; S.shake = 1; S.burst(def.x, G.mat - 10, '#ffffff', 18); S.ropeWob = 6; (this.sfx.slam || (() => {}))(); }
-          if (k > 1.25) { def.rot = 0; def.lift = 0; S.posed(def, 'guard', 0.3); this.lockPos = false; this._slam = 0; this.ending2 = null; return true; }
-          return false;
-        };
-        this.anim(run);
-      } else if (kind === 'aerial') {
-        S.posed(att, 'jump', 0.15);
-        let k = 0;
-        this.anim((dt) => {
-          k += dt;
-          att.lift = Math.sin(Math.min(1, k / 0.6) * Math.PI) * 70 * G.s;
-          if (k > 0.3) S.posed(att, 'dropkick', 0.12);
-          if (k > 0.5 && !this._hit) { this._hit = 1; S.posed(def, 'hurt', 0.08); S.shake = 0.7; S.burst(hx, hy, '#ff4fa3', 14); (this.sfx.slam || (() => {}))(); def.x += def.dir * -30; }
-          if (k > 0.9) { att.lift = 0; this._hit = 0; S.posed(att, 'guard', 0.25); S.posed(def, 'guard', 0.3); return true; }
-          return false;
-        });
-      } else {
-        // Anlauf (Clothesline / Spear)
-        let k = 0; this.lockPos = true; const x0 = att.x;
-        S.posed(att, 'grab', 0.12);
-        this.anim((dt) => {
-          k += dt;
-          if (k < 0.3) att.x = x0 - att.dir * 50 * (k / 0.3);
-          else if (k < 0.55) att.x = x0 - att.dir * 50 + att.dir * 120 * ((k - 0.3) / 0.25);
-          if (k > 0.5 && !this._hit) { this._hit = 1; S.posed(att, 'punch', 0.06); S.posed(def, 'hurt', 0.06); def.rot = def.dir * -0.6; S.shake = 0.8; S.burst(hx, hy, '#ffffff', 14); (this.sfx.slam || (() => {}))(); }
-          if (k > 1.0) { def.rot = 0; this._hit = 0; this.lockPos = false; S.posed(att, 'guard', 0.25); S.posed(def, 'guard', 0.3); return true; }
-          return false;
-        });
-      }
-      S.popText('−' + shortN(e.d), hx, hy - 10, '#ffffff');
-    } else {
-      const st = STRIKES[Math.floor(Math.random() * 3)];
-      S.posed(att, st, 0.08); att.hold = 0.2;
-      S.posed(def, 'hurt', 0.06); def.hold = 0.22; def.face = 'hurt'; setTimeout(() => { def.face = null; }, 250);
-      S.burst(hx - def.dir * 10, hy, e.c ? '#ffd23f' : '#ffffff', e.c ? 12 : 5);
-      S.popText((e.c ? 'KRIT! ' : '') + '−' + shortN(e.d), hx, hy - 10, e.c ? '#ffd23f' : e.k === 'combo' ? '#9ad7ff' : '#ffffff');
-      if (e.c) S.shake = 0.4;
-      (this.sfx.hit || (() => {}))(e.c);
-    }
+      if (this.busy || att.down) { S.burst(H.x, H.y, '#ff4fa3', 12); S.shake = 0.6; this.sx('slam'); }
+      else this.move(e.l, att, def, e);
+      S.popText('−' + shortN(e.d), H.x, H.y - 10, '#ffffff');
+    } else this.strike(e, att, def, H);
     def.hpv = e.hp;
     this.onHp && this.onHp(S.A.hpv / S.A.max, S.B.hpv / S.B.max);
   }
-  anim(fn) { const prev = this.ending; this.ending = (dt) => { if (fn(dt)) this.ending = prev; }; }
+  strike(e, att, def, H) {
+    const S = this.S, G = S.geo();
+    const crit = !!e.c;
+    S.popText((crit ? 'KRIT! ' : '') + '−' + shortN(e.d), H.x, H.y - 10, crit ? '#ffd23f' : e.k === 'combo' ? '#9ad7ff' : '#ffffff');
+    const fx = () => { S.burst(H.x - def.dir * 10, H.y + 18, crit ? '#ffd23f' : '#ffffff', crit ? 12 : 5); if (crit) S.shake = 0.45; this.sx('hit', crit); };
+    if (this.busy || att.down) { fx(); return; }
+    if (def.down) { // Gegner liegt: Stampfer
+      this.seq(att, [{ p: 'kick', d: 0.1, w: 0.2, fn: fx }, { p: 'guard', d: 0.25 }]);
+      return;
+    }
+    this.nHit++;
+    // ab und zu: Lock-up (Kragen-und-Ellbogen-Griff) vor dem Schlag
+    if (this.nHit % 7 === 4 && e.k === 'hit') {
+      this.busy = 1; this.lock = 1;
+      S.posed(att, 'grab', 0.15); S.posed(def, 'grab', 0.15);
+      let k = 0; const mid = (att.x + def.x) / 2, push = (Math.random() < 0.5 ? -1 : 1) * G.ringW * 0.03;
+      this.acts.push((dt) => {
+        k += dt;
+        const c = mid + push * Math.sin(clamp01(k / 0.7) * PI);
+        att.x += (c - att.dir * 26 * G.s - att.x) * Math.min(1, dt * 10); def.x += (c - def.dir * 26 * G.s - def.x) * Math.min(1, dt * 10);
+        if (k > 0.75 && !this._lk) { this._lk = 1; S.posed(att, 'elbow', 0.07); S.posed(def, 'hurt', 0.06); fx(); def.x -= def.dir * 14; }
+        if (k > 1.05) { this._lk = 0; this.busy = 0; this.lock = 0; S.posed(att, 'guard', 0.25); S.posed(def, 'guard', 0.3); return true; }
+        return false;
+      });
+      return;
+    }
+    const kinds = e.k === 'combo' ? ['elbow', 'kick'] : ['smash', 'chop', 'chop', 'kick', 'elbow', 'punch'];
+    const kind = kinds[Math.floor(Math.random() * kinds.length)];
+    const react = () => { this.seq(def, [{ p: 'hurt', d: 0.06, w: 0.28 }, { p: 'guard', d: 0.28 }]); def.x -= def.dir * (crit ? 16 : 8); def.face = 'hurt'; setTimeout(() => { def.face = null; }, 260); fx(); };
+    if (kind === 'chop') {
+      this.seq(att, [{ p: 'chopup', d: 0.1, w: 0.12 }, { p: 'chop', d: 0.06, w: 0.24, fn: () => { react(); if (Math.random() < 0.3) S.popText('WOOO!', G.cx + (Math.random() - 0.5) * G.ringW * 0.5, G.h * 0.36, '#ffffff'); } }, { p: 'guard', d: 0.25 }]);
+    } else {
+      this.seq(att, [{ p: kind, d: 0.08, w: 0.24, fn: react }, { p: 'guard', d: 0.25 }]);
+    }
+  }
+  // ---------- Spezialmoves ----------
+  move(name, a, d, e) {
+    const S = this.S, G = S.geo(), s = G.s, dir = a.dir;
+    const n = name.toLowerCase();
+    const impact = (big = 1) => { S.shake = big; S.burst(d.x, G.mat - 8, '#ffffff', 18); S.ropeWob = 6 * big; this.sx('slam'); S.hype = Math.min(1, S.hype + 0.1); };
+    let k = 0; this.busy = 1; this.lock = 1; a.seq = null; d.seq = null; a.ctl = 1; d.ctl = 1;
+    let pre = d.down ? 0.4 : 0; const r0 = d.rot || 0, l0 = d.lift || 0; d.upTok = (d.upTok || 0) + 1; if (pre) { d.down = 0; S.posed(d, 'kneel', 0.15); }
+    const x0 = a.x;
+    const done = (getUpDelay = 0.7) => {
+      this.busy = 0; this.lock = 0; a.ctl = 0; d.ctl = 0; a._f = 0; d._f = 0;
+      if (!a.down) S.posed(a, 'guard', 0.25);
+      if (d.down && e.hp > 0) this.getUp(d, getUpDelay);
+    };
+    const settleLie = (f) => { f.down = 1; f.rot = -PI / 2; f.lift = this.lieLift(f); f.trot = f.rot; f.tlift = f.lift; S.posed(f, 'lie', 0.1); };
+    let run;
+    if (n.includes('clothes')) {
+      // Anlauf aus den Seilen + Lariat
+      const ropeX = a.side === 'a' ? G.left + G.inset * 0.7 + 20 : G.right - G.inset * 0.7 - 20;
+      run = (dt) => {
+        k += dt;
+        if (k < 0.42) { a.dir = -dir; a.x += (ropeX - a.x) * Math.min(1, dt * 7); S.posed(a, Math.floor(k * 9) % 2 ? 'run' : 'run2', 0.06); }
+        else if (k < 0.5) { if (!a._f) { a._f = 1; S.ropeWob = 7; this.sx('whoosh'); } a.dir = dir; }
+        else if (k < 0.78) { a.x += (d.x - dir * 40 * s - a.x) * Math.min(1, dt * 9); S.posed(a, Math.floor(k * 9) % 2 ? 'run' : 'run2', 0.06); }
+        else if (!d._f) { d._f = 1; S.posed(a, 'punch', 0.05); S.posed(d, 'hurt', 0.04); impact(0.9); }
+        if (d._f) { const u = clamp01((k - 0.78) / 0.25); d.rot = -PI / 2 * u; d.lift = Math.sin(u * PI) * 30 * s + this.lieLift(d) * u; if (u >= 1) settleLie(d); }
+        if (k > 1.35) { done(0.5); return true; }
+        return false;
+      };
+    } else if (n.includes('spear')) {
+      run = (dt) => {
+        k += dt;
+        if (k < 0.3) { S.posed(a, 'spear', 0.12); a.x += (x0 - dir * 30 * s - a.x) * Math.min(1, dt * 8); }
+        else if (k < 0.55) { a.x += (d.x - dir * 30 * s - a.x) * Math.min(1, dt * 14); }
+        else if (!d._f) { d._f = 1; impact(1); }
+        if (d._f) { const u = clamp01((k - 0.55) / 0.22); d.x += dir * 50 * s * dt * 4 * (1 - u); d.rot = -PI / 2 * u; d.lift = this.lieLift(d) * u; if (u >= 1) settleLie(d); if (k > 0.8) S.posed(a, 'kneel', 0.2); }
+        if (k > 1.4) { done(0.5); return true; }
+        return false;
+      };
+    } else if (n.includes('dropkick')) {
+      run = (dt) => {
+        k += dt;
+        if (k < 0.3) { a.x += (d.x - dir * 95 * s - a.x) * Math.min(1, dt * 8); S.posed(a, Math.floor(k * 9) % 2 ? 'run' : 'run2', 0.06); }
+        else if (k < 0.62) { const u = (k - 0.3) / 0.32; a.lift = Math.sin(u * PI) * 60 * s; a.x += (d.x - dir * 55 * s - a.x) * Math.min(1, dt * 8); S.posed(a, u < 0.3 ? 'jump' : 'dropkick', 0.08); if (u > 0.55 && !d._f) { d._f = 1; impact(0.8); } }
+        else if (!a._f) { a._f = 1; a.lift = 0; settleLie(a); }
+        if (d._f) { const u = clamp01((k - 0.5) / 0.3); d.x += dir * 70 * s * dt * 3 * (1 - u); d.rot = -PI / 2 * u; d.lift = this.lieLift(d) * u; if (u >= 1) settleLie(d); }
+        if (k > 1.2) { a.ctl = 0; this.getUp(a, 0.05); done(0.55); return true; }
+        return false;
+      };
+    } else if (n.includes('power')) {
+      run = (dt) => {
+        k += dt;
+        if (k < 0.3) { S.posed(d, 'bent', 0.12); S.posed(a, 'grab', 0.12); d.x += (a.x + dir * 34 * s - d.x) * Math.min(1, dt * 10); }
+        else if (k < 0.7) { const u = (k - 0.3) / 0.4; S.posed(a, 'lift', 0.15); d.x += (a.x + dir * 6 * s - d.x) * Math.min(1, dt * 8); d.lift = u * 92 * s; d.rot = -PI / 2 * u; S.posed(d, 'lie', 0.2); }
+        else if (k < 0.95) { d.lift = 92 * s + Math.sin(k * 30) * 1.5; }
+        else if (k < 1.12) { const u = (k - 0.95) / 0.17; d.x += (a.x + dir * 62 * s - d.x) * Math.min(1, dt * 16); d.lift = 92 * s * (1 - u) + this.lieLift(d) * u; S.posed(a, 'kneel', 0.1); }
+        else if (!d._f) { d._f = 1; settleLie(d); impact(1.2); }
+        if (k > 1.75) { done(0.8); return true; }
+        return false;
+      };
+    } else if (n.includes('choke')) {
+      run = (dt) => {
+        k += dt;
+        if (k < 0.2) { S.posed(a, 'choke', 0.12); d.x += (a.x + dir * 42 * s - d.x) * Math.min(1, dt * 10); S.posed(d, 'hurt', 0.1); }
+        else if (k < 0.6) { const u = (k - 0.2) / 0.4; d.lift = u * 78 * s; }
+        else if (k < 0.82) { d.lift = 78 * s + Math.sin(k * 26) * 2; }
+        else if (k < 0.97) { const u = (k - 0.82) / 0.15; d.lift = 78 * s * (1 - u) + this.lieLift(d) * u; d.rot = -PI / 2 * u; S.posed(a, 'smash', 0.08); }
+        else if (!d._f) { d._f = 1; settleLie(d); impact(1.1); }
+        if (k > 1.6) { done(0.8); return true; }
+        return false;
+      };
+    } else if (n.includes('moon')) {
+      // erst umhauen, dann auf die Ecke und Rückwärtssalto
+      const cornerX = a.side === 'a' ? G.left + G.inset * 0.55 : G.right - G.inset * 0.55, top = 62 * s;
+      run = (dt) => {
+        k += dt;
+        if (k < 0.2) { S.posed(a, 'elbow', 0.07); if (!d._f) { d._f = 1; S.burst(d.x, G.mat - 100 * s, '#ffffff', 6); this.sx('hit'); } const u = clamp01(k / 0.2); d.rot = -PI / 2 * u; d.lift = this.lieLift(d) * u; }
+        else if (k < 0.75) { if (d._f === 1) { d._f = 2; settleLie(d); } a.dir = -dir; a.x += (cornerX - a.x) * Math.min(1, dt * 6); S.posed(a, Math.floor(k * 9) % 2 ? 'run' : 'run2', 0.06); }
+        else if (k < 1.05) { a.lift += (top - a.lift) * Math.min(1, dt * 12); S.posed(a, 'kneel', 0.12); if (!a._f) { a._f = 1; S.hype = 1; S.popText('AUF DIE ECKE!', G.cx, G.h * 0.36, '#ffffff'); } }
+        else if (k < 1.55) { const u = (k - 1.05) / 0.5; S.posed(a, 'flip', 0.08); a.x = cornerX + (d.x - cornerX) * u; a.lift = top * (1 - u) + Math.sin(u * PI) * 80 * s + this.lieLift(a) * u; a.rot = -2 * PI * u - PI / 2 * u; }
+        else if (a._f === 1) { a._f = 2; settleLie(a); a.rot = -PI / 2; impact(1.2); }
+        if (k > 2.0) { a.ctl = 0; this.getUp(a, 0.05); done(0.9); return true; }
+        return false;
+      };
+    } else {
+      // German Suplex: über den eigenen Kopf, Gegner rollt danach weg
+      const R = 34 * s, side0 = this.base(d);
+      run = (dt) => {
+        k += dt;
+        if (k < 0.25) { S.posed(a, 'grab', 0.12); S.posed(d, 'hurt', 0.1); d.x += (a.x + dir * R - d.x) * Math.min(1, dt * 12); }
+        else if (k < 0.78) { const u = (k - 0.25) / 0.53, ph = ease(u) * PI; S.posed(a, u < 0.4 ? 'lift' : 'bridge', 0.12); d.x = a.x + dir * R * Math.cos(ph); d.lift = Math.sin(ph) * 82 * s; d.rot = ph; }
+        else if (k < 0.92) { if (!d._f) { d._f = 1; impact(1); } const u = (k - 0.78) / 0.14; d.rot = PI + PI / 2 * u; d.lift = this.lieLift(d) * u; S.posed(d, 'lie', 0.1); }
+        else if (k < 1.35) { if (k > 1.05) S.posed(a, 'guard', 0.2); const u = (k - 0.92) / 0.43; d.rot = 1.5 * PI + 2 * PI * u; d.x += (side0 - d.x) * Math.min(1, dt * 6); }
+        else { d.rot = -PI / 2; settleLie(d); done(0.4); return true; }
+        return false;
+      };
+    }
+    const main = run;
+    this.acts.push((dt) => {
+      if (pre > 0) { // Gegner liegt noch: erst hochziehen
+        pre -= dt; const u = clamp01(1 - pre / 0.4);
+        d.rot = r0 * (1 - u); d.lift = l0 * (1 - u); a.x += (d.x - dir * 50 * s - a.x) * Math.min(1, dt * 6);
+        S.posed(a, 'grab', 0.15); if (u > 0.5) S.posed(d, 'hurt', 0.12);
+        return false;
+      }
+      return main(dt);
+    });
+  }
+  // ---------- Ende: Pin, Aufgabe oder Wertung ----------
   finish() {
     const S = this.S, G = S.geo(), res = this.res;
     const W = res.win === 'a' ? S.A : S.B, Lz = res.win === 'a' ? S.B : S.A;
-    let k = 0, counted = 0;
-    this.ending = (dt) => {
+    for (const f of [W, Lz]) { f.seq = null; f.ctl = 0; }
+    if (W.down) { W.down = 0; W.trot = 0; W.tlift = 0; W.dir = W.home; S.posed(W, 'guard', 0.2); }
+    W.dir = W.home; Lz.dir = Lz.home;
+    let k = 0, counted = 0; const R = S.ref;
+    this.lock = 1;
+    const raise = () => { this.sx('bell'); S.posed(W, 'win', 0.35); R.pose = 'raise'; R.tx = W.x + W.dir * -40 * G.s; R.dir = W.dir; S.hype = 1; };
+    this.fin = (dt) => {
       k += dt;
       if (res.method === 'decision') {
-        if (k < 0.1) { S.popText('ZEITLIMIT!', G.cx, G.h * 0.26, '#ffd23f', true); }
-        if (k > 1.2 && !this._raised) { this._raised = 1; S.posed(W, 'win', 0.3); S.posed(Lz, 'hurt', 0.2); S.popText('SIEG NACH WERTUNG', G.cx, G.h * 0.4, '#ffffff'); (this.sfx.bell || (() => {}))(); }
-        if (k > 2.4) return this.end();
-        return;
+        if (!this._d) { this._d = 1; S.popText('ZEITLIMIT!', G.cx, G.h * 0.26, '#ffd23f', true); S.posed(Lz, 'hurt', 0.2); R.pose = 'stand'; }
+        if (k > 1.2 && !this._raised) { this._raised = 1; raise(); S.popText('SIEG NACH WERTUNG', G.cx, G.h * 0.4, '#ffffff'); }
+        if (k > 1.6) S.posed(W, Math.floor(k * 1.4) % 2 ? 'win' : 'taunt', 0.25);
+        return k > 2.6;
       }
-      if (!this._fall) {
-        this._fall = 1; S.posed(Lz, 'hurt', 0.1);
-      }
-      if (k < 0.5) { Lz.rot = (Lz.dir) * -Math.min(Math.PI / 2, k * 4); Lz.lift = 0; }
+      if (!Lz.down && !this._fall) { this._fall = 1; S.posed(Lz, 'hurt', 0.08); this.later(0.25, () => this.layDown(Lz)); }
       if (res.method === 'submit') {
-        if (k > 0.5 && !this._hold) { this._hold = 1; S.posed(W, 'kneel', 0.25); W.x = Lz.x - W.dir * 30; S.popText('AUFGABEGRIFF!', G.cx, G.h * 0.26, '#ff4fa3', true); }
-        if (k > 1.6 && !this._tap) { this._tap = 1; S.popText('TAP OUT!', G.cx, G.h * 0.4, '#ffd23f', true); (this.sfx.slam || (() => {}))(); }
-        if (k > 2.4 && !this._raised) { this._raised = 1; (this.sfx.bell || (() => {}))(); S.posed(W, 'win', 0.35); S.hype = 1; }
-        if (k > 3.6) return this.end();
-        return;
+        if (k > 0.7 && !this._hold) { this._hold = 1; Lz.trot = -0.25; Lz.tlift = 0; S.posed(Lz, 'kneel', 0.2); W.ctl = 1; W.x = Lz.x - Lz.dir * 28 * G.s; W.dir = Lz.dir; S.posed(W, 'grab', 0.25); S.popText('AUFGABEGRIFF!', G.cx, G.h * 0.26, '#ff4fa3', true); R.pose = 'stand'; }
+        if (this._hold && k < 1.9) { const ph = Math.floor(k * 7) % 2; if (ph !== this._tp) { this._tp = ph; S.posed(Lz, ph ? 'tap' : 'kneel', 0.06); } }
+        if (k > 1.7 && !this._tap) { this._tap = 1; S.popText('TAP OUT!', G.cx, G.h * 0.4, '#ffd23f', true); this.sx('slam'); }
+        if (k > 2.3 && !this._raised) { this._raised = 1; W.ctl = 0; W.dir = W.home; W.x = this.base(W); layDownSoft(Lz, this); raise(); }
+        if (k > 2.6) S.posed(W, Math.floor(k * 1.4) % 2 ? 'win' : 'taunt', 0.25);
+        return k > 3.7;
       }
-      // Pin: Cover + Ringrichter zählt 1-2-3
-      if (k > 0.55 && !this._cover) { this._cover = 1; S.posed(W, 'kneel', 0.3); W.x = Lz.x - W.dir * 22; S.ref.pose = 'count'; S.ref.x = Lz.x + Lz.dir * 30; }
-      if (k > 0.9 && counted < 3 && k > 0.9 + counted * 0.55) {
-        counted++; S.popText(String(counted), G.cx, G.h * 0.3, counted === 3 ? '#ffd23f' : '#ffffff', true); (this.sfx.count || (() => {}))(counted);
+      // Pin: Cover, Ringrichter zählt mit Mattenschlägen 1-2-3
+      if (k > 0.7 && !this._cover) { this._cover = 1; W.ctl = 1; W.x = Lz.x - W.dir * 6 * G.s; S.posed(W, 'kneel', 0.25); R.pose = 'count'; R.tx = Lz.x + Lz.dir * -60 * G.s; R.dir = W.dir; }
+      const slapT = [1.15, 1.75, 2.35];
+      if (counted < 3 && k > slapT[counted]) {
+        counted++; R.slap = 1; setTimeout(() => { R.slap = 0; }, 140);
+        S.popText(String(counted), G.cx, G.h * 0.3, counted === 3 ? '#ffd23f' : '#ffffff', true); this.sx('count', counted);
         if (counted === 3) S.hype = 1;
       }
-      if (k > 2.6 && !this._raised) { this._raised = 1; S.ref.pose = 'stand'; (this.sfx.bell || (() => {}))(); S.posed(W, 'win', 0.35); }
-      if (k > 3.7) return this.end();
+      if (k > 2.75 && !this._raised) { this._raised = 1; W.ctl = 0; W.x = this.base(W); raise(); }
+      if (k > 3.1) S.posed(W, Math.floor(k * 1.4) % 2 ? 'win' : 'taunt', 0.25);
+      return k > 4.0;
     };
   }
   end() {
     if (this.done) return; this.done = true;
-    this._raised = this._cover = this._fall = this._hold = this._tap = 0;
-    const S = this.S; S.hype = 0.35; S.ref.pose = 'stand';
-    this.ending = null;
+    this._raised = this._cover = this._fall = this._hold = this._tap = this._d = 0;
+    const S = this.S; S.hype = 0.35; S.ref.pose = 'stand'; S.ref.tx = null; S.ref.slap = 0;
+    this.fin = null; this.acts = []; this.timers = []; this.lock = 0; this.busy = 0;
     this.onEnd && this.onEnd(this.res);
   }
 }
+function layDownSoft(f, D) { if (!f.down) D.layDown(f); }
 export function shortN(n) {
   n = Math.round(n);
   if (n < 1000) return String(n);
