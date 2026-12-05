@@ -15,11 +15,13 @@
   "vars": { "GOOGLE_CLIENT_ID": "876811824743-eflhbkjunrda27aqqt0k45r1cv36tsch.apps.googleusercontent.com" },
   "durable_objects": { "bindings": [
     { "name": "STATS", "class_name": "Stats" },
-    { "name": "COMMUNITY", "class_name": "Community" }
+    { "name": "COMMUNITY", "class_name": "Community" },
+    { "name": "RLIDLE", "class_name": "RLIdle" }
   ] },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Stats"] },
-    { "tag": "v2", "new_sqlite_classes": ["Community"] }
+    { "tag": "v2", "new_sqlite_classes": ["Community"] },
+    { "tag": "v3", "new_sqlite_classes": ["RLIdle"] }
   ],
   "routes": [
     { "pattern": "lewolux.de", "custom_domain": true },

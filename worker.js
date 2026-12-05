@@ -4,6 +4,7 @@
 // Einzige Aufgabe des Workers: große Downloads (> 25 MB, Cloudflare-Grenze pro Datei)
 // liegen in Teilen unter /downloads/teile/ und werden hier wieder zu einer Datei zusammengesetzt.
 export { Community } from "./community.js";
+export { RLIdle } from "./rli-server.js";
 
 // Liste der Spiele, die bei der Community mitmachen (ohne Kinderspiele). Erzeugt build.py nach public/assets/community-games.json.
 let gamesCache = { at: 0, ids: "" };
@@ -27,6 +28,13 @@ export default {
       const headers = new Headers(req.headers);
       headers.set("x-lx-games", await communityGames(env, url));
       return env.COMMUNITY.get(env.COMMUNITY.idFromName("global")).fetch(new Request(req, { headers }));
+    }
+    if (url.pathname.startsWith("/api/rli/")) {
+      // Ring Legends Idle (Spielstände, Rangliste, Stables) – IP nur flüchtig für die Anmelde-Bremse, nicht gespeichert
+      if (!env.RLIDLE) return new Response('{"ok":false,"error":"disabled"}', { status: 503, headers: { "Content-Type": "application/json" } });
+      const headers = new Headers(req.headers);
+      headers.set("x-rli-ip", req.headers.get("CF-Connecting-IP") || "");
+      return env.RLIDLE.get(env.RLIDLE.idFromName("global")).fetch(new Request(req, { headers }));
     }
     if (url.pathname === "/api/lions") {
       if (req.method !== "POST" && req.method !== "GET") return new Response("", { status: 405 });

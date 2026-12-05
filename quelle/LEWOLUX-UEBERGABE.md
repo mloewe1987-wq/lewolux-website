@@ -205,3 +205,9 @@ Ziel: Alle Spiele am Beamer (XGIMI Horizon Pro, Android-TV-Browser) mit Xbox-Con
 - Tests: `?auto=1&sim=40&gp=1&cup=0|1|2` (GP-Simulation), `?track=<id>&nobloom`, `window.__qa(i, seite)`.
 
 **Token sparen:** viele kleine Dateien, automatisch im Hintergrund testen statt vieler Screenshots, in klaren Etappen arbeiten.
+
+## Ring Legends Idle (Idle-Wrestling, Stand 5.12.2026)
+- Quelle: `quelle/spiele-intern/ring-legends-idle/` (ES-Module, `core.js` gemeinsam mit dem Server). Seite: /games/ring-legends-idle/.
+- Server: `rli-server.js` (Durable Object `RLIdle`, SQLite) unter `/api/rli/*`, Binding `RLIDLE`, Migration `v3` in `wrangler.jsonc`.
+- Grafik: Hallen, Manager, Maskottchen und Wrestler-Porträts mit Gemini erzeugt (`img/*.webp`, `?v=1` am Bild). Ring, Kämpfer, Ringrichter, Käfig/Leiter/Hardcore als Canvas-Vektor in `ring.js`.
+- Echte Screenshots: `screenshots-echt/ring-legends-idle-1..3.png`.
