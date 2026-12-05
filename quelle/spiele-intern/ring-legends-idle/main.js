@@ -25,6 +25,15 @@ function load() {
   for (const k in d) if (p[k] === undefined) p[k] = d[k];
   for (const k of ['stats', 'look', 'daily', 'events', 'keys', 'cards', 'setsDone', 'skills', 'mgrs', 'petBox', 'train', 'gear']) if (!p[k] || typeof p[k] !== 'object') p[k] = d[k];
   if (!Array.isArray(p.pets)) p.pets = [];
+  // Maskottchen v1 -> v2 umstellen
+  for (const pt of p.pets) if (pt && C.PET_MIGRATE[pt.id]) pt.id = C.PET_MIGRATE[pt.id];
+  for (const k of Object.keys(p.petBox)) if (C.PET_MIGRATE[k]) { const nk = C.PET_MIGRATE[k], o = p.petBox[k], t = p.petBox[nk]; p.petBox[nk] = t ? { n: t.n + o.n, star: Math.max(t.star, o.star) } : o; delete p.petBox[k]; }
+  p.pets = p.pets.filter((x) => x && C.PETS[x.id]);
+  // Manager: Level je Stufe max. 10, Aufstiegsstufe merken
+  for (const k of Object.keys(p.mgrs)) { const o = p.mgrs[k]; if (!C.MANAGERS[k]) { delete p.mgrs[k]; continue; } if (o.asc == null) o.asc = C.MANAGERS[k].r; o.lv = Math.max(1, Math.min(C.mgrMaxLv(k, o.asc), o.lv || 1)); o.d = o.d || 0; }
+  if (p.mgr && !p.mgrs[p.mgr.id]) p.mgr = null;
+  if (!Array.isArray(p.jobs)) p.jobs = p.trainJob ? [p.trainJob] : [];
+  p.trainJob = null;
   if (!p.wrs || typeof p.wrs !== 'object') p.wrs = { rookie: 1 };
   p.wrs.rookie = 1; if (!C.WRESTLERS[p.wr] || !p.wrs[p.wr]) p.wr = 'rookie';
   if (!Array.isArray(p.moves)) p.moves = [];
@@ -76,11 +85,11 @@ export function ensureDaily() {
 }
 function dot() { const b = $('#qbtn'); if (b && !b.querySelector('.dot')) b.insertAdjacentHTML('beforeend', '<i class="dot"></i>'); }
 export function playerFighter() {
-  return { name: P.name, st: C.playerStats(P), look: { ...lookFromGear(P) }, moves: P.moves.slice(0, 3), pets: P.pets.slice(0, C.petSlots(P.fame)) };
+  return { name: P.name, st: C.playerStats(P), look: { ...lookFromGear(P) }, moves: P.moves.slice(0, 3), pets: P.pets.slice(0, C.petSlots(P)) };
 }
 export function snapshot() {
   const f = playerFighter();
-  return { name: P.name, st: f.st, look: f.look, moves: f.moves, pets: f.pets, power: C.power(f.st), fame: P.fame, promo: P.promo + (P.loop || 0) * 8 };
+  return { name: P.name, st: f.st, look: f.look, moves: f.moves, pets: f.pets, wr: P.wr || 'rookie', power: C.power(f.st), fame: P.fame, promo: P.promo + (P.loop || 0) * 8 };
 }
 
 /* ---------------- Aufbau Hauptbildschirm ---------------- */
@@ -122,15 +131,18 @@ function build() {
   <div class="stats" id="stats"></div>
   <div class="gear" id="gear"></div>
   <div class="kofferRow">
-    <button class="kup" id="kup"><div><small>KOFFER</small><b id="kupLv"></b><span id="kupC" style="font-size:9px"></span></div></button>
+    <button class="kup" id="kup"><div><small>KOFFER</small><b id="kupLv"></b><span class="kupU">▲ <span id="kupC"></span></span></div></button>
+    <button class="kodds" id="kinfo" aria-label="Chancen ansehen"><b>%</b><small>Chancen</small></button>
     <button class="kbtn" id="koffer" aria-label="Koffer öffnen"><span id="kSvg"></span><span class="kbadge" id="kBadge"></span><span class="kregen"><i id="kRegen"></i></span></button>
     <button class="auto" id="auto"><div>AUTO<small id="autoS">AUS</small></div></button>
   </div>
   <nav>${NAV.map(([id, n, ic]) => `<button data-nav="${id}">${ic}${n}</button>`).join('')}</nav>`;
   // Ereignisse
   $('#koffer').onclick = () => { A.unlock(); manualRoll(); };
-  $('#auto').onclick = () => { A.unlock(); A.sfx.click(); P.auto = !P.auto; if (P.auto) toast('Auto: legt bessere Teile an, verkauft schwächere. Ab ' + C.RARITIES[P.autoStop ?? 3].name + ' wird gestoppt.', ICON.bolt); refreshAll(); };
+  $('#auto').onclick = () => { A.unlock(); A.sfx.click(); P.auto = !P.auto; if (P.tutorial < 2) { document.querySelectorAll('.tip').forEach((t) => t.remove()); document.querySelectorAll('.pulse').forEach((t) => t.classList.remove('pulse')); P.tutorial = 9; } if (P.auto) toast('Auto: legt bessere Teile an, verkauft schwächere. Ab ' + C.RARITIES[P.autoStop ?? 3].name + ' wird gestoppt.', ICON.bolt); refreshAll(); };
   $('#kup').onclick = () => UI.kofferSheet();
+  $('#kinfo').onclick = () => { A.sfx.click(); UI.kofferSheet(); };
+  { let lp = 0; const k = $('#koffer'); k.addEventListener('pointerdown', () => { clearTimeout(lp); lp = setTimeout(() => { lp = -1; UI.kofferSheet(); }, 550); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => k.addEventListener(ev, () => { if (lp !== -1) clearTimeout(lp); })); k.addEventListener('click', (e) => { if (lp === -1) { lp = 0; e.stopImmediatePropagation(); } }, true); }
   $$('nav button').forEach((b) => (b.onclick = () => { A.unlock(); A.sfx.click(); UI.open(b.dataset.nav); }));
   $('#menu').onclick = () => UI.open('menu');
   $('#ava').onclick = () => UI.open('wrestler');
@@ -168,7 +180,7 @@ export function refreshAll() {
     const m = P.mgr && C.MANAGERS[P.mgr.id];
     return `<button class="slot mgr" data-slot="mgr"><div class="pt">${m ? portrait(P.mgr.id) : ICON.heart}</div><div style="text-align:left;min-width:0"><b>${m ? esc(m.name) : 'Manager'}</b><span>${m ? 'Lv ' + P.mgr.lv : 'Herzen einsetzen'}</span></div></button>`;
   })();
-  const slots = C.petSlots(P.fame);
+  const slots = C.petSlots(P);
   $('#petsRow').innerHTML = [0, 1, 2].map((i) => (i < slots ? `<button>${P.pets[i] ? petSvg(P.pets[i].id) : '<span class="lock">＋</span>'}</button>` : `<button><span class="lock">🔒</span></button>`)).join('');
   $('#auto').classList.toggle('on', !!P.auto); $('#autoS').textContent = P.auto ? 'AN' : 'AUS';
   $('#kSvg').innerHTML = kofferSvg(P.koffer);
@@ -257,8 +269,9 @@ export function setSpecial(sp) { special = sp; } // { A, B, res, onEnd, title }
 function startNext() {
   if (special) {
     const sp = special; special = null; fightMode = 'special'; scene.deco = sp.deco || null;
+    if (sp.label) { $('#cPromo').textContent = sp.label; $('#cRec').textContent = sp.sub || ''; $('#cOppL').textContent = 'Gegner'; $('#cOpp').textContent = sp.B.name; }
     $('#hpAn').textContent = sp.A.name; $('#hpBn').textContent = sp.B.name;
-    director.play(sp.res, sp.A, sp.B, { title: sp.title, onEnd: (res) => { fightMode = 'career'; betweenT = 1.2; sp.onEnd && sp.onEnd(res); } });
+    director.play(sp.res, sp.A, sp.B, { title: sp.title, onEnd: (res) => { fightMode = 'career'; betweenT = 1.2; refreshCareer(); sp.onEnd && sp.onEnd(res); } });
     return;
   }
   fightMode = 'career'; scene.deco = null;
@@ -273,6 +286,7 @@ function careerResult(res, o) {
   if (res.win === 'a') {
     const m = C.winReward(P), f = C.fameReward(P, o.title);
     addMoney(m); P.fame += f; P.wins++; qAdd('win');
+    if (o.title) give('gems', 25); else if (P.wins % 10 === 0) give('gems', 3);
     fly('+' + fmt(m), $('.money'));
     A.sfx.win();
     if (o.title) {
@@ -365,6 +379,7 @@ async function boot() {
   preloadVenues((i) => { if (scene.venue % 8 === i) scene.bg = null; });
   director = new Director(scene, A.sfx);
   director.done = true;
+  director.onPet = (side, id) => { if (side !== 'a') return; const i = P.pets.findIndex((p) => p && p.id === id); const b = $('#petsRow').children[i]; if (b) { b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); } };
   director.onHp = (a, b) => { $('#hpA').style.transform = `scaleX(${Math.max(0, a)})`; $('#hpB').style.transform = `scaleX(${Math.max(0, b)})`; };
   window.addEventListener('resize', () => { scene.resize(); });
   new ResizeObserver(() => scene.resize()).observe($('#stage'));

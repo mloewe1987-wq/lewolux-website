@@ -28,7 +28,7 @@ const XP_CAP = { workout: 8, quests: 1, gift: 3, pvp: 30 };
 
 export class RLIdle {
   constructor(state, env) {
-    this.state = state; this.env = env; this.sql = state.storage.sql; this.lastSave = new Map(); this.regIp = new Map();
+    this.state = state; this.env = env; this.sql = state.storage.sql; this.lastSave = new Map(); this.regIp = new Map(); this.lastSay = new Map();
     state.blockConcurrencyWhile(async () => {
       this.sql.exec(`CREATE TABLE IF NOT EXISTS players(id TEXT PRIMARY KEY, tokh TEXT UNIQUE, name TEXT, created INT, seen INT, state TEXT, snap TEXT, power INT DEFAULT 0, trophies INT DEFAULT 0,
         pvp_day TEXT, pvp_left INT DEFAULT 0, offer TEXT, best_league INT DEFAULT 0, stable TEXT, xp_day TEXT, xp_cnt TEXT, flagged INT DEFAULT 0)`);
@@ -38,8 +38,31 @@ export class RLIdle {
       this.sql.exec(`CREATE INDEX IF NOT EXISTS m_st ON members(stable)`);
       this.sql.exec(`CREATE TABLE IF NOT EXISTS wars(week TEXT, a TEXT, b TEXT, PRIMARY KEY(week, a))`);
       this.sql.exec(`CREATE TABLE IF NOT EXISTS hist(stable TEXT, week TEXT, wxp INT, PRIMARY KEY(stable, week))`);
+      this.sql.exec(`CREATE TABLE IF NOT EXISTS chat(id INTEGER PRIMARY KEY AUTOINCREMENT, stable TEXT, player TEXT, name TEXT, text TEXT, t INT)`);
+      this.sql.exec(`CREATE INDEX IF NOT EXISTS c_st ON chat(stable, id)`);
       this.sql.exec(`CREATE TABLE IF NOT EXISTS claims(id INTEGER PRIMARY KEY AUTOINCREMENT, player TEXT, gems INT, text TEXT, created INT)`);
     });
+  }
+  // ---------- Stable-Chat ----------
+  stableChat(me, b) {
+    const m = this.one("SELECT stable FROM members WHERE player=?", me.id);
+    if (!m) return J({ ok: false, error: "nostable" });
+    const since = Math.max(0, Math.floor(Number(b.since) || 0));
+    const rows = this.all("SELECT id,name,text,t,player FROM chat WHERE stable=? AND id>? ORDER BY id DESC LIMIT 60", m.stable, since).reverse();
+    return J({ ok: true, msgs: rows.map((r) => ({ id: r.id, name: r.name, text: r.text, t: r.t, me: r.player === me.id })) });
+  }
+  stableSay(me, b) {
+    const m = this.one("SELECT stable FROM members WHERE player=?", me.id);
+    if (!m) return J({ ok: false, error: "nostable" });
+    let text = String(b.text || "").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 140);
+    if (!text) return J({ ok: false, error: "empty" });
+    for (const w of BAD) if (w.length > 2) text = text.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "★".repeat(w.length));
+    const last = this.lastSay.get(me.id) || 0;
+    if (Date.now() - last < 1200) return J({ ok: false, error: "slow" });
+    this.lastSay.set(me.id, Date.now());
+    this.sql.exec("INSERT INTO chat(stable,player,name,text,t) VALUES(?,?,?,?,?)", m.stable, me.id, me.name, text, Date.now());
+    this.sql.exec("DELETE FROM chat WHERE stable=? AND id NOT IN (SELECT id FROM chat WHERE stable=? ORDER BY id DESC LIMIT 120)", m.stable, m.stable);
+    return this.stableChat(me, { since: Number(b.since) || 0 });
   }
   one(q, ...a) { const r = this.sql.exec(q, ...a).toArray(); return r[0] || null; }
   all(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
@@ -69,6 +92,8 @@ export class RLIdle {
         case "/stable/leave": return this.stableLeave(me);
         case "/stable/top": return this.stableTop(me);
         case "/stable/xp": return this.stableXpReq(me, b);
+        case "/stable/chat": return this.stableChat(me, b);
+        case "/stable/say": return this.stableSay(me, b);
       }
       return J({ ok: false, error: "path" }, 404);
     } catch (e) { return J({ ok: false, error: "server", msg: String(e && e.message || e).slice(0, 200) }, 500); }
@@ -121,16 +146,17 @@ export class RLIdle {
     const t = me.trophies, since = Date.now() - 21 * 864e5;
     let opps = [];
     for (const w of [120, 300, 700, 2000, 100000]) {
-      opps = this.all("SELECT id,name,trophies,power,snap,stable FROM players WHERE id!=? AND snap IS NOT NULL AND flagged=0 AND seen>? AND trophies BETWEEN ? AND ? ORDER BY RANDOM() LIMIT 3", me.id, since, t - w, t + w);
+      opps = this.all("SELECT DISTINCT id,name,trophies,power,snap,stable FROM players WHERE id!=? AND snap IS NOT NULL AND flagged=0 AND seen>? AND trophies BETWEEN ? AND ? ORDER BY RANDOM() LIMIT 3", me.id, since, t - w, t + w);
+      opps = opps.filter((o, i, a) => a.findIndex((x) => x.id === o.id) === i);
       if (opps.length >= 3) break;
     }
     const mySnap = JSON.parse(me.snap);
-    const list = opps.map((o) => ({ id: o.id, name: o.name, trophies: o.trophies, power: o.power, stable: this.stableName(o.stable) }));
+    const list = opps.map((o) => { let wr = 'rookie'; try { wr = JSON.parse(o.snap).wr || 'rookie'; } catch (e) {} return { id: o.id, name: o.name, trophies: o.trophies, power: o.power, stable: this.stableName(o.stable), wr }; });
     // Zu wenig echte Spieler? Dann trainierte Sparringspartner (klar markiert)
     while (list.length < 3) {
       const seed = (Math.random() * 1e9) | 0, f = 0.82 + (seed % 1000) / 1000 * 0.33;
       const bt = Math.max(0, t + Math.round(((seed % 300) - 150)));
-      list.push({ id: "bot:" + seed + ":" + bt + ":" + Math.round(f * 1000), name: BOTNAMES[seed % BOTNAMES.length] + " (Sparring)", trophies: bt, power: Math.round(mySnap.power * f), stable: "" });
+      list.push({ id: "bot:" + seed + ":" + bt + ":" + Math.round(f * 1000), name: BOTNAMES[seed % BOTNAMES.length] + " (Sparring)", trophies: bt, power: Math.round(mySnap.power * f), stable: "", wr: Object.keys(C.WRESTLERS)[seed % 10] });
     }
     this.sql.exec("UPDATE players SET offer=? WHERE id=?", JSON.stringify(list.map((x) => x.id)), me.id);
     const rank = (this.one("SELECT COUNT(*) AS n FROM players WHERE trophies>? AND flagged=0", t) || { n: 0 }).n + 1;
@@ -320,5 +346,6 @@ function sanitizeSnap(s, name) {
   const look = {};
   if (s.look && typeof s.look === "object") for (const k of ["skin", "hair", "tights", "trim", "boots", "knee", "elbow", "tape", "mask", "belt"]) { const v = s.look[k]; if (typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v)) look[k] = v; }
   if (s.look) { look.style = Math.round(num(s.look.style, 4)); look.beard = !!s.look.beard; look.size = 1.05; look.glow = Math.round(num(s.look.glow, 7)); }
-  return { name, st, moves, pets, look, power: C.power(st) };
+  const wr = typeof s.wr === "string" && C.WRESTLERS[s.wr] ? s.wr : "rookie";
+  return { name, st, moves, pets, look, wr, power: C.power(st) };
 }

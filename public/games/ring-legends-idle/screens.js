@@ -1,7 +1,7 @@
 // Ring Legends Idle – alle Fenster (Shop, Matches, Moves, Stable, Rangliste, Quests, Karten …)
 import * as C from './core.js';
 import { P, $, $$, esc, fmt, toast, give, save, refreshAll, refreshCareer, resolveItem, getPending, clearPending, qAdd, ensureDaily, snapshot, playerFighter, setSpecial, addMoney, mmss, today, setP } from './main.js';
-import { gearIcon, ICON, portrait, petSvg, kofferSvg, tint, wrImg } from './art.js';
+import { gearIcon, ICON, portrait, petSvg, kofferSvg, tint, wrImg, img } from './art.js';
 import { lookFor } from './ring.js';
 import * as A from './audio.js';
 import { net } from './net.js';
@@ -104,8 +104,11 @@ export function tutorial(step) {
 }
 
 /* ---------------- Fundstück ---------------- */
-export function foundSheet(it) {
+export function foundSheet(it, shown) {
   const s = C.SLOTS.find((x) => x.id === it.s), R = C.RARITIES[it.r];
+  // Großer Fund = großes Feedback: erst Banner und Konfetti, dann das Fenster
+  if (!shown && it.r >= 2) burstFx(R.color);
+  if (!shown && it.r >= 3) { const bn = document.createElement('div'); bn.className = 'rarban'; bn.style.setProperty('--rc', R.color); bn.textContent = R.name.toUpperCase() + '!'; document.body.appendChild(bn); setTimeout(() => bn.remove(), 1500); try { window.__rli.scene.party(); } catch (e) {} setTimeout(() => foundSheet(it, true), 1050); return; }
   const cur = P.gear[it.s];
   const keys = [...new Set([...Object.keys(it.st), ...Object.keys(cur ? cur.st : {})])];
   const delta = C.itemPowerDelta(P, it);
@@ -209,7 +212,18 @@ function shop() {
   const s = sheet('Shop', '', { head: `<span class="pill">${ICON.gem}<b id="gemN">${fmt(P.gems)}</b></span>` });
   const draw = () => {
     $('#gemN').textContent = fmt(P.gems);
+    // Tagesangebot: jeden Tag ein anderes Paket, einmal kaufbar
+    const OFFERS = [
+      { t: 'Manager-Paket', items: [['hearts', 60], ['gems', 0]], cost: 150, img: 'i-heart' },
+      { t: 'Maskottchen-Futter', items: [['cans', 12]], cost: 160, img: 'i-can' },
+      { t: 'Trainingslager', items: [['protein', 8000], ['hearts', 10]], cost: 120, img: 'i-protein' },
+      { t: 'Schlüsselbund', items: [['keys', 3]], cost: 140, img: 'i-key' },
+      { t: 'Champion-Kiste', items: [['hearts', 30], ['cans', 6], ['protein', 4000]], cost: 220, img: 'i-chest2' },
+    ];
+    const di = Math.floor((Date.now() + 3600e3) / 864e5) % OFFERS.length, of = OFFERS[di], bought = P.daily.offer;
+    const itemsTxt = of.items.filter(([, n]) => n).map(([k, n]) => `${fmt(n)} ${{ hearts: 'Herzen', cans: 'Futterdosen', protein: 'Protein', keys: 'Schlüssel (alle Matches)', gems: 'Edelsteine' }[k]}`).join(' + ');
     pb().innerHTML = `
+    <div class="offer"><div class="oi">${img(of.img)}</div><div class="t"><small>TAGESANGEBOT · −50 %</small><b>${of.t}</b><span>${itemsTxt}</span></div><button class="btn gold" id="offer" ${bought ? 'disabled' : ''}>${bought ? 'Gekauft ✓' : ICON.gem + ' ' + of.cost}</button></div>
     <div class="sec">Täglich gratis</div>
     <div class="grid3">${[['gems', 25, 'Edelsteine'], ['protein', 500, 'Protein'], ['hearts', 5, 'Herzen']].map(([k, n, nm]) => `<div class="card center"><div style="width:44px;margin:0 auto">${ICON[k]}</div><b>${n}</b><div class="muted" style="font-size:11px">${nm}</div><button class="btn ${free(k) ? 'dark' : 'green'} wide" style="min-height:38px;margin-top:6px" data-free="${k}" data-n="${n}" ${free(k) ? 'disabled' : ''}>${free(k) ? 'Morgen' : 'Holen'}</button></div>`).join('')}</div>
     <div class="sec">Kartenpacks</div>
@@ -225,6 +239,7 @@ function shop() {
     $('#buyPack').onclick = () => { if (!payGems(C.CARD_PACK.cost)) return; openPackAnim(); };
     $$('[data-chest]').forEach((b) => (b.onclick = () => { const c = C.CHESTS[+b.dataset.chest]; if (!payGems(c.cost)) return; openChestFree(c); }));
     $('#toWheel').onclick = () => wheel();
+    $('#offer').onclick = () => { if (P.daily.offer || !payGems(of.cost)) return; P.daily.offer = 1; for (const [k, n] of of.items) { if (!n) continue; if (k === 'keys') { for (const e of C.EVENTS) P.keys[e.id] = (P.keys[e.id] || 0) + n; toast(`+${n} Schlüssel für jedes Sondermatch`, ICON.key); } else give(k, n); } A.sfx.win(); save(); draw(); };
     $$('[data-swap]').forEach((b) => (b.onclick = () => { if (!payGems(+b.dataset.c)) return; give(b.dataset.swap, +b.dataset.n); save(); draw(); }));
   };
   draw();
@@ -239,7 +254,7 @@ export function openChestFree(chest) {
   // neue Skills gleich auf Level 1
   for (const id in got) { const s = P.skills[id]; if (s.lv === 0) { s.lv = 1; s.c--; } }
   save(); refreshAll(); A.sfx.open(); setTimeout(() => A.sfx.roll(3), 150);
-  sheet(chest.name, `<div class="skg">${Object.entries(got).map(([id, n]) => { const sk = C.SKILLS.find((x) => x.id === id); return `<div class="sk t${sk.tier}"><div class="si">${sk.icon}</div><b>${esc(sk.name)}</b><small>×${n}</small></div>`; }).join('')}</div><button class="btn green wide" style="margin-top:14px" id="toSk">Zu den Moves</button>`, { center: true });
+  sheet(chest.name, `<div class="skg">${Object.entries(got).map(([id, n]) => { const sk = C.SKILLS.find((x) => x.id === id); return `<div class="sk t${sk.tier}"><div class="si">${img('s-' + sk.id)}</div><b>${esc(sk.name)}</b><small>×${n}</small></div>`; }).join('')}</div><button class="btn green wide" style="margin-top:14px" id="toSk">Zu den Moves</button>`, { center: true });
   $('#toSk').onclick = () => skills();
 }
 function skills() {
@@ -250,7 +265,7 @@ function skills() {
     ${C.SKILL_TIERS.map((tn, t) => `<div class="sec">${tn}</div><div class="skg">${C.SKILLS.filter((s) => s.tier === t).map((s) => {
       const st = P.skills[s.id] || { lv: 0, c: 0 }, need = C.skillCardsNeeded(st.lv || 1);
       const ready = owned(s.id) && st.c >= need && st.lv < C.SKILL_MAX;
-      return `<button class="sk t${t} ${owned(s.id) ? '' : 'locked'} ${P.moves.includes(s.id) ? 'eq' : ''} ${ready ? 'ready' : ''}" data-sk="${s.id}"><div class="si">${s.icon}</div><b>${esc(s.name)}${s.move ? ' ⚡' : ''}</b><small>${owned(s.id) ? 'Lv ' + st.lv + ' · ' + st.c + '/' + need : '???'}</small>${owned(s.id) ? `<div class="bar"><i style="width:${Math.min(100, (st.c / need) * 100)}%"></i></div>` : ''}</button>`;
+      return `<button class="sk t${t} ${owned(s.id) ? '' : 'locked'} ${P.moves.includes(s.id) ? 'eq' : ''} ${ready ? 'ready' : ''}" data-sk="${s.id}"><div class="si">${img('s-' + s.id)}</div><b>${esc(s.name)}${s.move ? ' ⚡' : ''}</b><small>${owned(s.id) ? 'Lv ' + st.lv + ' · ' + st.c + '/' + need : '???'}</small>${owned(s.id) ? `<div class="bar"><i style="width:${Math.min(100, (st.c / need) * 100)}%"></i></div>` : ''}</button>`;
     }).join('')}</div>`).join('')}
     <button class="btn blue wide" style="margin-top:14px" id="toShop">Skill-Truhen im Shop</button>`;
     $$('[data-sk]').forEach((b) => (b.onclick = () => skillDetail(b.dataset.sk, draw)));
@@ -263,7 +278,7 @@ function skillDetail(id, back) {
   if (!st || !st.lv) { toast('Noch nicht freigeschaltet – kommt aus Skill-Truhen.'); return; }
   const need = C.skillCardsNeeded(st.lv), cost = Math.round(C.incomePerSec(P) * 90 * st.lv);
   const panel = pb();
-  panel.innerHTML = `<div class="center"><div style="font-size:56px">${s.icon}</div><h3 style="margin:4px 0">${esc(s.name)}</h3><span class="rar" style="--rc:${['#9aa3b5', '#3b82f6', '#9b5cf6', '#f5a30b'][s.tier]}">${C.SKILL_TIERS[s.tier]} · Lv ${st.lv}/${C.SKILL_MAX}</span>
+  panel.innerHTML = `<div class="center"><div style="width:96px;height:96px;margin:0 auto">${img('s-' + s.id)}</div><h3 style="margin:4px 0">${esc(s.name)}</h3><span class="rar" style="--rc:${['#9aa3b5', '#3b82f6', '#9b5cf6', '#f5a30b'][s.tier]}">${C.SKILL_TIERS[s.tier]} · Lv ${st.lv}/${C.SKILL_MAX}</span>
     <p style="line-height:1.45">${esc(s.desc)}${s.move ? `<br><span class="muted">Chance pro Angriff: ${Math.round(s.move.ch * 100)} %</span>` : ''}</p>
     <div class="bar" style="margin:8px 0 4px"><i style="width:${Math.min(100, (st.c / need) * 100)}%"></i></div><div class="muted">${st.c}/${need} Karten</div>
     <div class="grid2" style="margin-top:14px">
@@ -281,13 +296,13 @@ function skillDetail(id, back) {
 
 /* ---------------- Sondermatches ---------------- */
 function matches() {
-  sheet('Sondermatches', '', { head: `<span class="pill">${ICON.key}</span>` });
+  sheet('Sondermatches', '', { head: `<span class="pill">${ICON.key}<b>${C.EVENTS.reduce((a, e) => a + (P.keys[e.id] || 0), 0)}</b></span>` });
   const draw = () => {
     pb().innerHTML = `<p class="muted center" style="margin:0 0 10px">Jeden Tag ${C.KEYS_PER_DAY} Schlüssel pro Match. Jede Stufe wird härter und bringt mehr.</p>
     ${C.EVENTS.map((e, i) => {
       const stage = P.events[e.id] || 0, keys = P.keys[e.id] || 0, rw = C.eventReward(i, stage), opp = C.eventOpponent(i, stage);
       const myP = C.power(C.playerStats(P)), oP = C.power(opp.st);
-      return `<div class="card" style="margin-bottom:10px;background:linear-gradient(120deg,${e.color}55,var(--card) 60%)"><div class="row"><div style="font-size:34px">${e.icon}</div><div style="flex:1"><b style="font-size:16px">${e.name}</b><div class="muted">Stufe ${stage + 1} · Gegnerkraft ${fmt(oP)} <span class="${myP >= oP ? 'up' : 'down'}">(du ${fmt(myP)})</span></div><div class="muted">Belohnung: ${fmt(rw.n)} ${{ gems: 'Edelsteine', cans: 'Futterdosen', hearts: 'Herzen', chest: 'Epische Truhe', protein: 'Protein' }[rw.k]}</div></div>
+      return `<div class="card" style="margin-bottom:10px;background:linear-gradient(120deg,${e.color}55,var(--card) 60%)"><div class="row"><div style="width:56px;height:56px;flex:none">${img('e-' + e.id)}</div><div style="flex:1;min-width:0;font-size:13px"><b style="font-size:16px">${e.name}</b><div class="muted">Stufe ${stage + 1} · Gegnerkraft ${fmt(oP)} <span class="${myP >= oP ? 'up' : 'down'}">(du ${fmt(myP)})</span></div><div class="muted">Belohnung: ${fmt(rw.n)} ${{ gems: 'Edelsteine', cans: rw.n === 1 ? 'Futterdose' : 'Futterdosen', hearts: rw.n === 1 ? 'Herz' : 'Herzen', chest: 'Epische Truhe', protein: 'Protein' }[rw.k]}</div></div>
         <div class="center"><span class="pill">${ICON.key} ${keys}/${C.KEYS_PER_DAY}</span><button class="btn" style="margin-top:6px;min-height:40px" data-ev="${i}" ${keys < 1 ? 'disabled' : ''}>Start</button></div></div></div>`;
     }).join('')}`;
     $$('[data-ev]').forEach((b) => (b.onclick = () => startEvent(+b.dataset.ev)));
@@ -300,12 +315,12 @@ function startEvent(i) {
   P.keys[e.id]--; save();
   const stage = P.events[e.id] || 0, o = C.eventOpponent(i, stage);
   const me = playerFighter();
-  const B = { name: e.name, st: o.st, look: lookFor(77 + i * 13 + stage, { size: 1.15, mask: e.color }) };
+  const B = { name: ['Ketten-Karl', 'Leiter-Lutz', 'Barbed Bernd', 'Royal Rex', 'Doppel-Dieter'][i] + (stage ? ' ' + (stage + 1) : ''), st: o.st, look: lookFor(77 + i * 13 + stage, { size: 1.15, mask: e.color }) };
   const res = C.simulate(me, B, (Math.random() * 2 ** 31) | 0);
   close();
   qAdd('event');
-  toast(`${e.icon} ${e.name} – Stufe ${stage + 1} beginnt!`);
-  setSpecial({ A: me, B, res, title: true, deco: e.id, onEnd: (r) => {
+  toast(`${e.name} – Stufe ${stage + 1} beginnt!`, img('e-' + e.id));
+  setSpecial({ A: me, B, res, title: true, deco: e.id, label: e.name.toUpperCase(), sub: 'Stufe ' + (stage + 1), onEnd: (r) => {
     if (r.win === 'a') { const rw = C.eventReward(i, stage); P.events[e.id] = stage + 1; give(rw.k, rw.n); A.sfx.win(); toast(`Sieg im ${e.name}!`, ICON.trophy); }
     else { A.sfx.lose(); toast(`Niederlage im ${e.name}. Schlüssel verbraucht.`); }
     save();
@@ -318,22 +333,22 @@ import { getDirector as getDir } from './main.js';
 function train() {
   sheet('Training', '', { head: `<span class="pill">${ICON.protein}<b id="prN"></b></span>` });
   const draw = () => {
-    const job = P.trainJob, now = Date.now(), store = Math.floor(P.proteinStore || 0);
+    const now = Date.now(), store = Math.floor(P.proteinStore || 0), slots = C.workSlots(P), jobs = P.jobs || (P.jobs = []);
     $('#prN').textContent = fmt(P.protein);
     pb().innerHTML = `<div class="card"><div class="row"><div style="width:40px">${ICON.protein}</div><div style="flex:1"><b>Protein-Shaker</b><div class="muted">${C.PROTEIN_PER_H}/h, auch offline, max. ${C.PROTEIN_CAP_H} h</div><div class="bar" style="margin-top:6px"><i style="width:${(store / (C.PROTEIN_PER_H * C.PROTEIN_CAP_H)) * 100}%"></i></div></div><button class="btn green" id="prGet" ${store < 1 ? 'disabled' : ''}>+${store}</button></div></div>
-    <div class="sec">Trainings</div>
+    <div class="sec">Trainings · ${jobs.length}/${slots} Plätze belegt</div>
     ${C.TRAININGS.map((t) => {
-      const lv = P.train[t.id] || 0, cost = C.trainCost(lv), tm = C.trainTime(lv), busy = job && job.id === t.id, done = busy && now >= job.end;
-      return `<div class="li"><div class="ic">${t.icon}</div><div class="t"><b>${t.name} · Lv ${lv}</b><span>+2 % ${C.STAT_NAMES[t.stat]} je Level · Dauer ${mmss(tm * 1000)}</span>${busy && !done ? `<div class="bar" style="margin-top:4px"><i style="width:${((now - job.start) / (job.end - job.start)) * 100}%"></i></div>` : ''}</div>
-        ${done ? `<button class="btn green" data-done="${t.id}">Fertig!</button>` : busy ? `<span class="pill">${mmss(job.end - now)}</span>` : `<button class="btn blue" data-tr="${t.id}" ${job || P.protein < cost ? 'disabled' : ''}>${ICON.protein} ${fmt(cost)}</button>`}</div>`;
+      const lv = P.train[t.id] || 0, cost = C.trainCost(lv), tm = C.trainTime(lv), job = jobs.find((x) => x.id === t.id), done = job && now >= job.end;
+      return `<div class="li"><div class="ic">${img({ hp: 's-cardio', atk: 's-hulk', def: 's-iron' }[t.id])}</div><div class="t"><b>${t.name} · Lv ${lv}</b><span>+2 % ${C.STAT_NAMES[t.stat]} je Level · Dauer ${mmss(tm * 1000)}</span>${job && !done ? `<div class="bar" style="margin-top:4px"><i style="width:${((now - job.start) / (job.end - job.start)) * 100}%"></i></div>` : ''}</div>
+        ${done ? `<button class="btn green" data-done="${t.id}">Fertig!</button>` : job ? `<span class="pill">${mmss(job.end - now)}</span>` : `<button class="btn blue" data-tr="${t.id}" ${jobs.length >= slots || P.protein < cost ? 'disabled' : ''}>${ICON.protein} ${fmt(cost)}</button>`}</div>`;
     }).join('')}
-    <p class="muted center">Es läuft immer nur ein Training. Jedes fertige Training bringt deinem Stable ${C.STABLE_XP.workout} XP.</p>`;
+    <p class="muted center">Dein Wrestler hat ${slots} ${slots > 1 ? 'Trainingsplätze' : 'Trainingsplatz'} (seltenere Wrestler haben mehr). Jedes fertige Training bringt deinem Stable ${C.STABLE_XP.workout} XP.</p>`;
     $('#prGet').onclick = () => { const n = Math.floor(P.proteinStore || 0); P.protein += n; P.proteinStore -= n; A.sfx.coin(); save(); draw(); };
-    $$('[data-tr]').forEach((b) => (b.onclick = () => { const t = b.dataset.tr, lv = P.train[t] || 0, c = C.trainCost(lv); if (P.protein < c || P.trainJob) return; P.protein -= c; P.trainJob = { id: t, start: Date.now(), end: Date.now() + C.trainTime(lv) * 1000 }; A.sfx.click(); save(); draw(); }));
-    $$('[data-done]').forEach((b) => (b.onclick = () => { const t = b.dataset.done; P.train[t] = (P.train[t] || 0) + 1; P.trainJob = null; qAdd('train'); A.sfx.upgrade(); toast('Training abgeschlossen!', ICON.protein); net.call('/stable/xp', { kind: 'workout' }); save(); refreshAll(); draw(); }));
+    $$('[data-tr]').forEach((b) => (b.onclick = () => { const t = b.dataset.tr, lv = P.train[t] || 0, c = C.trainCost(lv); if (P.protein < c || jobs.length >= C.workSlots(P) || jobs.some((x) => x.id === t)) return; P.protein -= c; jobs.push({ id: t, start: Date.now(), end: Date.now() + C.trainTime(lv) * 1000 }); A.sfx.click(); save(); draw(); }));
+    $$('[data-done]').forEach((b) => (b.onclick = () => { const t = b.dataset.done; P.train[t] = (P.train[t] || 0) + 1; P.jobs = jobs.filter((x) => x.id !== t); qAdd('train'); A.sfx.upgrade(); toast('Training abgeschlossen!', ICON.protein); net.call('/stable/xp', { kind: 'workout' }); save(); refreshAll(); draw(); }));
   };
   draw();
-  let t = 0; liveUpdate = () => { if (++t % 6 === 0 && P.trainJob) draw(); };
+  let t = 0; liveUpdate = () => { if (++t % 6 === 0 && (P.jobs || []).length) draw(); };
 }
 
 /* ---------------- Stable (online) ---------------- */
@@ -351,15 +366,33 @@ async function stable() {
   pb().innerHTML = `<div class="card" style="background:linear-gradient(135deg,#3b1b55,var(--card))"><div class="row"><div style="font-size:40px">🏟️</div><div style="flex:1;min-width:0"><b style="font-size:18px">${esc(s.name)}</b><div class="muted">${esc(s.motto || '')}</div><div class="muted">Lv ${s.lv} · Boost +${Math.round(C.stableBoostOf(s.lv) * 100)} % Geld & Kraft</div></div><div class="center"><b>${s.members}/${C.STABLE_MAX}</b><div class="muted" style="font-size:10px">MITGLIEDER</div></div></div>
     <div class="bar" style="margin-top:8px"><i style="width:${Math.min(100, (s.xp / need) * 100)}%"></i></div><div class="muted" style="font-size:12px;margin-top:3px">${fmt(s.xp)} / ${fmt(need)} XP</div></div>
     ${r.war ? `<div class="card" style="margin-top:10px"><b>⚔️ Fehde der Woche</b><div class="row" style="margin-top:6px"><div style="flex:1"><b>${esc(s.name)}</b><div class="big-n" style="font-size:26px;color:var(--cyan)">${fmt(r.war.mine)}</div></div><div class="H" style="font-size:22px">VS</div><div style="flex:1;text-align:right"><b>${esc(r.war.rivalName)}</b><div class="big-n" style="font-size:26px;color:var(--pink)">${fmt(r.war.rival)}</div></div></div><div class="muted" style="font-size:12px">Mehr Wochen-XP als der Rivale bis Sonntag 24 Uhr = 300 Edelsteine für alle.</div></div>` : ''}
-    <div class="tabs" style="margin-top:12px"><button class="on" data-t="w">Wochen-XP</button><button data-t="a">Gesamt-XP</button></div>
+    <div class="tabs" style="margin-top:12px"><button class="on" data-t="w">Wochen-XP</button><button data-t="a">Gesamt-XP</button><button data-t="c">💬 Chat</button></div>
     <div id="mem"></div>
     <div class="sec">So sammelst du Stable-XP</div>
     <div class="muted" style="font-size:13px;line-height:1.6">Training abschließen +${C.STABLE_XP.workout} · Ranglisten-Sieg +${C.STABLE_XP.pvp} · Alle Tagesquests +${C.STABLE_XP.quests} · Doppelte Karte verschenken +${C.STABLE_XP.gift}</div>
     <div class="grid2" style="margin-top:12px"><button class="btn blue" id="inv">Code: ${esc(s.code)}</button><button class="btn dark" id="lv">Verlassen</button></div>
     <button class="btn dark wide" style="margin-top:8px" id="topS">Stable-Rangliste</button>`;
   const mem = (k) => { $('#mem').innerHTML = r.members.slice().sort((a, b) => (k === 'w' ? b.wxp - a.wxp : b.xp - a.xp)).map((m, i) => `<div class="li ${m.me ? 'me' : ''}"><span class="rank ${['g', 's', 'b'][i] || ''}">${i + 1}</span><div class="t"><b>${esc(m.name)}${m.leader ? ' 👑' : ''}</b><span>${m.online ? '<b style="color:var(--green)">online</b>' : 'vor ' + ago(m.seen)}</span></div><b>${fmt(k === 'w' ? m.wxp : m.xp)} XP</b></div>`).join(''); };
+  // Stable-Chat
+  let chatLast = 0, chatOn = false;
+  const chatRender = (msgs, append) => {
+    const box = $('#chatL'); if (!box) return;
+    if (!append) box.innerHTML = '';
+    for (const m of msgs) { chatLast = Math.max(chatLast, m.id); const d = document.createElement('div'); d.className = 'cm' + (m.me ? ' me' : ''); d.innerHTML = `<b>${esc(m.name)}</b><span>${esc(m.text)}</span><small>${new Date(m.t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</small>`; box.appendChild(d); }
+    if (!box.children.length) box.innerHTML = '<p class="muted center" style="margin:20px 0">Noch keine Nachrichten. Sag Hallo!</p>';
+    box.scrollTop = box.scrollHeight;
+  };
+  const chatPull = async (append) => { const x = await net.call('/stable/chat', { since: append ? chatLast : 0 }); if (x.ok && chatOn) chatRender(x.msgs, append && chatLast > 0); };
+  const chat = () => {
+    chatOn = true; chatLast = 0;
+    $('#mem').innerHTML = `<div class="chat"><div class="chatL" id="chatL"><p class="muted center">Lade …</p></div><form class="chatF" id="chatF"><input id="chatI" maxlength="140" placeholder="Nachricht an deinen Stable …" autocomplete="off"><button class="btn sm" type="submit">Senden</button></form></div>`;
+    chatPull(false);
+    let sending = false;
+    $('#chatF').onsubmit = async (e) => { e.preventDefault(); const t = $('#chatI').value.trim(); if (!t || sending) return; sending = true; $('#chatF button').disabled = true; const x = await net.call('/stable/say', { text: t, since: chatLast }); sending = false; if ($('#chatF button')) $('#chatF button').disabled = false; if (x.ok) { if ($('#chatI').value.trim() === t) $('#chatI').value = ''; chatRender(x.msgs, chatLast > 0); } else toast(x.error === 'slow' ? 'Kurz warten, dann nochmal senden.' : 'Nachricht nicht gesendet.'); };
+  };
+  let tick = 0; liveUpdate = () => { if (chatOn && ++tick % 25 === 0) chatPull(true); };
   mem('w');
-  $$('[data-t]').forEach((b) => (b.onclick = () => { $$('[data-t]').forEach((x) => x.classList.toggle('on', x === b)); mem(b.dataset.t); }));
+  $$('[data-t]').forEach((b) => (b.onclick = () => { $$('[data-t]').forEach((x) => x.classList.toggle('on', x === b)); chatOn = false; if (b.dataset.t === 'c') chat(); else mem(b.dataset.t); }));
   $('#inv').onclick = () => { try { navigator.clipboard.writeText(s.code); toast('Code kopiert: ' + s.code); } catch (e) { toast('Code: ' + s.code); } };
   $('#lv').onclick = () => confirmBox('Stable verlassen?', 'Deine XP bleiben beim Stable.', async () => { const x = await net.call('/stable/leave'); if (x.ok) { P.stableBoost = 0; save(); toast('Stable verlassen.'); } stable(); });
   $('#topS').onclick = () => topStables();
@@ -397,26 +430,26 @@ async function pvp() {
   if (!r.ok) { pb().innerHTML = offlineMsg(); return; }
   P.trophies = r.trophies; save();
   const li = C.leagueOf(r.trophies), L = C.LEAGUES[li], N = C.LEAGUES[li + 1];
-  pb().innerHTML = `<div class="card" style="background:linear-gradient(135deg,${L.color}44,var(--card))"><div class="row"><div style="width:52px">${ICON.trophy}</div><div style="flex:1"><b style="font-size:18px;color:${L.color}">${L.name}-Liga</b><div class="muted">Platz ${r.rank} · ${fmt(r.trophies)} Trophäen</div>${N ? `<div class="bar" style="margin-top:6px"><i style="width:${((r.trophies - L.min) / (N.min - L.min)) * 100}%"></i></div><div class="muted" style="font-size:12px">${N.name} ab ${N.min} · Aufstiegsbonus ${N.reward} Edelsteine</div>` : ''}</div></div></div>
-    <div class="sec">Wähle deinen Gegner</div>
-    ${r.opps.length ? r.opps.map((o) => `<div class="li"><div class="ic">${portraitFor(o)}</div><div class="t"><b>${esc(o.name)}</b><span>${ICON.trophy.replace('<svg', '<svg style="width:14px;height:14px;display:inline"')} ${o.trophies} · Kraft ${fmt(o.power)}${o.stable ? ' · ' + esc(o.stable) : ''}</span><div class="muted" style="font-size:11px">Sieg: <b class="up">+${C.trophyDelta(r.trophies, o.trophies, true)}</b> · Niederlage: <b class="down">${C.trophyDelta(r.trophies, o.trophies, false)}</b></div></div><button class="btn" data-opp="${o.id}" ${r.left < 1 ? 'disabled' : ''}>Kampf</button></div>`).join('') : '<p class="muted center">Gerade keine Gegner gefunden. Versuch es gleich nochmal.</p>'}
+  pb().innerHTML = `<div class="card" style="background:linear-gradient(135deg,${L.color}44,var(--card))"><div class="row"><div style="width:64px;flex:none">${img('l-' + li)}</div><div style="flex:1"><b style="font-size:18px;color:${L.color}">${L.name}-Liga</b><div class="muted">Platz ${r.rank} · ${fmt(r.trophies)} Trophäen</div>${N ? `<div class="bar" style="margin-top:6px"><i style="width:${((r.trophies - L.min) / (N.min - L.min)) * 100}%"></i></div><div class="muted" style="font-size:12px">${N.name} ab ${N.min} · Aufstiegsbonus ${N.reward} Edelsteine</div>` : ''}</div></div></div>
+    <div class="sec">Wähle deinen Gegner · deine Kraft ${fmt(C.power(C.playerStats(P)))}</div>
+    ${r.opps.length ? r.opps.map((o) => `<div class="li"><div class="ic">${portraitFor(o)}</div><div class="t"><b>${esc(o.name)}</b><span>${`<span class="mini">${ICON.trophy}</span>`} ${o.trophies} · Kraft ${fmt(o.power)}${o.stable ? ' · ' + esc(o.stable) : ''}</span><div class="pvpd">Sieg <span class="up" style="font-weight:800">+${C.trophyDelta(r.trophies, o.trophies, true)} 🏆</span> · Niederlage <span class="down" style="font-weight:800">${C.trophyDelta(r.trophies, o.trophies, false)}</span></div></div><button class="btn" data-opp="${o.id}" ${r.left < 1 ? 'disabled' : ''}>Kampf</button></div>`).join('') : '<p class="muted center">Gerade keine Gegner gefunden. Versuch es gleich nochmal.</p>'}
     <p class="muted center">Noch ${r.left}/${C.PVP_PER_DAY} Kämpfe heute</p>
     <button class="btn dark wide" id="ref">Neue Gegner</button>
     <div class="sec">Top 50</div><div id="top"></div>`;
-  $$('[data-opp]').forEach((b) => (b.onclick = () => pvpFight(b.dataset.opp)));
+  $$('[data-opp]').forEach((b) => (b.onclick = () => { $$('[data-opp]').forEach((x) => (x.disabled = true)); pvpFight(b.dataset.opp); }));
   $('#ref').onclick = () => pvp();
   const t = await net.call('/pvp/top');
   if (t.ok && $('#top')) $('#top').innerHTML = t.list.map((p, i) => `<div class="li ${p.me ? 'me' : ''}"><span class="rank ${['g', 's', 'b'][i] || ''}">${i + 1}</span><div class="t"><b>${esc(p.name)}</b><span>${esc(p.stable || '')}</span></div><b>${p.trophies} 🏆</b></div>`).join('');
 }
-const portraitFor = (o) => `<div style="width:40px">${gearIcon('mask', Math.min(7, Math.floor(o.trophies / 600)))}</div>`;
+const portraitFor = (o) => `<div class="oppP">${o.wr ? wrImg(o.wr) : gearIcon('mask', Math.min(7, Math.floor(o.trophies / 600)))}</div>`;
 async function pvpFight(id) {
   const r = await net.call('/pvp/fight', { opp: id });
-  if (!r.ok) { toast(r.error === 'limit' ? 'Heute keine Kämpfe mehr.' : 'Kampf nicht möglich.'); return; }
-  close();
+  if (!r.ok) { toast(r.error === 'limit' ? 'Heute keine Kämpfe mehr.' : 'Kampf nicht möglich.'); $$('[data-opp]').forEach((x) => (x.disabled = false)); return; }
+  close(); $$('.tip').forEach((t) => t.remove());
   const res = C.simulate(r.me, r.opp, r.seed);
   const B = { ...r.opp, look: r.opp.look && r.opp.look.skin ? r.opp.look : lookFor((r.opp.look && r.opp.look.seed) || 7) };
   const Am = { ...r.me, look: r.me.look && r.me.look.skin ? r.me.look : lookFor(3) };
-  setSpecial({ A: Am, B, res, title: true, onEnd: () => {
+  setSpecial({ A: Am, B, res, title: true, label: 'RANGLISTE', sub: fmt(P.trophies) + ' 🏆', onEnd: () => {
     P.trophies = r.trophies;
     if (r.win) { qAdd('pvp'); A.sfx.win(); }
     if (r.reward) give('gems', r.reward);
@@ -445,28 +478,45 @@ function quests() {
 }
 
 /* ---------------- Glücksrad ---------------- */
+let wheelBusy = false;
 let wheelAngle = 0;
 function wheel() {
   const n = C.WHEEL.length, seg = 360 / n;
-  const names = { gems: (x) => x.n + ' 💎', money: () => '💵', keys: () => '🔑', hearts: (x) => x.n + ' ❤️', cans: (x) => x.n + ' 🥫', protein: (x) => fmt(x.n) + ' 🥤', chest: () => '🧰', jackpot: () => '💰 JACKPOT' };
-  const stops = C.WHEEL.map((w, i) => `${['#ff4fa3', '#7c5cff', '#2fd3ff', '#ffcf3a', '#2ee59d', '#ff8a5b'][i % 6]} ${i * seg}deg ${(i + 1) * seg}deg`).join(',');
-  const labels = C.WHEEL.map((w, i) => `<div style="position:absolute;left:50%;top:50%;transform:rotate(${i * seg + seg / 2}deg) translate(0,-38%) ;transform-origin:0 0;width:0"><span style="position:absolute;transform:translate(-50%,-50%) rotate(0deg);font-weight:800;font-size:13px;white-space:nowrap;text-shadow:0 1px 2px #000">${names[w.k](w)}</span></div>`).join('');
+  const ic = { gems: 'i-gem', money: 'i-money', keys: 'i-key', hearts: 'i-heart', cans: 'i-can', protein: 'i-protein', chest: 'i-chest1', jackpot: 'i-chest2' };
+  const lab = (w) => (w.k === 'jackpot' ? 'JACKPOT' : w.k === 'money' ? 'Geld' : w.k === 'chest' ? 'Truhe' : w.k === 'keys' ? w.n + '×' : fmt(w.n));
+  const cols = ['#ff4fa3', '#7c5cff', '#2fd3ff', '#ffcf3a', '#2ee59d', '#ff8a5b'];
+  const stops = C.WHEEL.map((w, i) => `${w.k === 'jackpot' ? '#1a1030' : cols[i % 6]} ${i * seg}deg ${(i + 1) * seg}deg`).join(',');
+  // Jedes Feld: Symbol + kurze Zahl, radial ausgerichtet und auf die Feldbreite begrenzt
+  const labels = C.WHEEL.map((w, i) => { const a = i * seg + seg / 2, flip = a > 90 && a < 270; return `<div class="wl" style="transform:rotate(${a}deg)"><div class="wli ${w.k === 'jackpot' ? 'jp' : ''} ${flip ? 'flip' : ''}">${img(ic[w.k] || 'i-gem')}<b>${lab(w)}</b></div></div>`; }).join('');
+  const tot = C.WHEEL.reduce((a, b) => a + b.w, 0);
+  const odds = C.WHEEL.map((w) => `${{ gems: fmt(w.n) + ' 💎', money: 'Geld', keys: 'Schlüssel', hearts: w.n + ' Herzen', cans: w.n + ' Dosen', protein: fmt(w.n) + ' Protein', chest: 'Truhe', jackpot: 'JACKPOT' }[w.k]} ${String(+(w.w / tot * 100).toFixed(1)).replace('.', ',')} %`).join(' · ');
+  const lines = C.WHEEL.map((_, i) => `<div class="wsep" style="transform:rotate(${i * seg}deg)"></div>`).join('');
   const free = !P.daily.wheel;
-  const s = sheet('Glücksrad', `<div class="wheel"><div class="ptr"></div><div class="wd" id="wd" style="background:conic-gradient(${stops});transform:rotate(${wheelAngle}deg)">${labels}</div></div>
-    <button class="btn ${free ? 'green' : ''} wide" id="spin">${free ? 'Gratis drehen!' : `Drehen · ${ICON.gem} ${C.WHEEL_COST}`}</button><p class="muted center">Einmal am Tag gratis.</p>`, { center: true, head: `<span class="pill">${ICON.gem}<b>${fmt(P.gems)}</b></span>` });
+  const s = sheet('Glücksrad', `<div class="wheel"><div class="ptr"></div><div class="wd" id="wd" style="background:conic-gradient(${stops});transform:rotate(${wheelAngle}deg)">${lines}${labels}<div class="whub">${img('i-fame')}</div></div></div>
+    <button class="btn ${free ? 'green' : ''} wide" id="spin">${free ? 'Gratis drehen!' : `Drehen · ${ICON.gem} ${C.WHEEL_COST}`}</button><p class="muted center">Einmal am Tag gratis.</p><p class="muted center" style="font-size:11px">Chancen: ${odds}</p>`, { center: true, head: `<span class="pill">${ICON.gem}<b>${fmt(P.gems)}</b></span>` });
+  if (wheelBusy) $('#spin', s).disabled = true;
   $('#spin', s).onclick = () => {
+    if (wheelBusy) return;
     if (!P.daily.wheel) P.daily.wheel = 1; else if (!payGems(C.WHEEL_COST)) return;
+    wheelBusy = true;
     const i = C.spinWheel(Math.random);
     const target = 360 * 5 + (360 - (i * seg + seg / 2));
     wheelAngle = (wheelAngle - (wheelAngle % 360)) + target;
     $('#wd').style.transform = `rotate(${wheelAngle}deg)`;
     $('#spin').disabled = true; A.sfx.whoosh();
     save();
-    setTimeout(() => { const w = C.WHEEL[i]; A.sfx.roll(w.k === 'jackpot' ? 6 : 3); give(w.k, w.n); save(); if (openSheet) wheel(); }, 4400);
+    setTimeout(() => { wheelBusy = false; const w = C.WHEEL[i]; A.sfx.roll(w.k === 'jackpot' ? 6 : 3); give(w.k, w.n); save(); if (openSheet && $('#wd')) wheel(); }, 4400);
   };
 }
 
 /* ---------------- Sammelkarten ---------------- */
+function cardArt(id) {
+  const a = C.CARD_ART[Math.floor(id / 9)][id % 9];
+  if (a.startsWith('gear:')) { const [, sl, r] = a.split(':'); return `<div class="ca gear">${gearIcon(sl, +r)}</div>`; }
+  const cover = a.startsWith('venue') || a.startsWith('wr-');
+  return `<div class="ca ${cover ? 'cover' : ''}"><img src="img/${a}.webp?v=2" alt="" draggable="false"></div>`;
+}
+const cardTier = (k) => Math.floor(k / 3); // 0..2 -> Rahmenfarbe
 function cards() {
   sheet('Sammelkarten', '', { head: `<span class="pill">${ICON.card}<b>${Object.keys(P.cards).length}/108</b></span>` });
   const drawAlbum = () => {
@@ -478,12 +528,12 @@ function cards() {
   };
   const drawSet = (si) => {
     const [name, list] = C.CARD_SETS[si], have = list.filter((_, k) => P.cards[si * 9 + k]).length;
-    pb().innerHTML = `<div class="sec">${esc(name)} · ${have}/9</div><div class="cards9">${list.map((n, k) => { const c = P.cards[si * 9 + k] || 0; return `<div class="tc ${c ? 'have' : ''}"><span class="st">${'★'.repeat(1 + Math.floor(k / 3))}</span>${c ? esc(n) : '?'}${c > 1 ? `<span class="cnt">×${c}</span>` : ''}${c > 1 ? `<button class="pill" style="margin-top:4px;font-size:10px" data-gift="${si * 9 + k}">Schenken</button>` : ''}</div>`; }).join('')}</div>
+    pb().innerHTML = `<div class="sec">${esc(name)} · ${have}/9</div><div class="cards9">${list.map((n, k) => { const c = P.cards[si * 9 + k] || 0; return `<div class="tc t${cardTier(k)} ${c ? 'have' : ''}">${c ? cardArt(si * 9 + k) : '<div class="ca back">?</div>'}<span class="st">${'★'.repeat(1 + cardTier(k))}</span><span class="nm">${c ? esc(n) : '???'}</span>${c > 1 ? `<span class="cnt">×${c}</span>` : ''}${c > 1 ? `<button class="pill gift" data-gift="${si * 9 + k}">Schenken</button>` : ''}</div>`; }).join('')}</div>
       ${have === 9 && !P.setsDone[si] ? '<button class="btn gold wide" style="margin-top:12px" id="claim">200 Edelsteine abholen</button>' : ''}
       <button class="btn dark wide" style="margin-top:10px" id="bk">Zurück</button>`;
     $('#bk').onclick = drawAlbum;
     const cl = $('#claim'); if (cl) cl.onclick = () => { P.setsDone[si] = 1; give('gems', 200); A.sfx.win(); save(); drawSet(si); };
-    $$('[data-gift]').forEach((b) => (b.onclick = async () => { const id = +b.dataset.gift; const r = await net.call('/stable/xp', { kind: 'gift' }); if (r.ok) { P.cards[id]--; save(); toast('Karte verschenkt! +' + C.STABLE_XP.gift + ' Stable-XP'); drawSet(si); } else toast(r.error === 'nostable' ? 'Erst einem Stable beitreten.' : r.error === 'cap' ? 'Heute schon genug verschenkt.' : 'Gerade nicht möglich.'); }));
+    $$('[data-gift]').forEach((b) => (b.onclick = async () => { if (b.disabled) return; b.disabled = true; const id = +b.dataset.gift; if ((P.cards[id] || 0) < 2) return; const r = await net.call('/stable/xp', { kind: 'gift' }); if (r.ok && (P.cards[id] || 0) >= 2) { P.cards[id]--; save(); toast('Karte verschenkt! +' + C.STABLE_XP.gift + ' Stable-XP'); drawSet(si); } else toast(r.error === 'nostable' ? 'Erst einem Stable beitreten.' : r.error === 'cap' ? 'Heute schon genug verschenkt.' : 'Gerade nicht möglich.'); }));
   };
   drawAlbum();
 }
@@ -491,43 +541,70 @@ function openPackAnim() {
   const ids = C.openPack(Math.random);
   ids.forEach((id) => { P.cards[id] = (P.cards[id] || 0) + 1; });
   save(); A.sfx.open(); setTimeout(() => A.sfx.roll(4), 150);
-  sheet('Kartenpack!', `<div class="cards9" style="grid-template-columns:repeat(5,1fr)">${ids.map((id) => { const si = Math.floor(id / 9), k = id % 9; return `<div class="tc have" style="animation:pop .5s ${k * 0.05}s both"><span class="st">${'★'.repeat(1 + Math.floor(k / 3))}</span>${esc(C.CARD_SETS[si][1][k])}<small style="font-size:9px;opacity:.8">${esc(C.CARD_SETS[si][0])}</small></div>`; }).join('')}</div><button class="btn green wide" style="margin-top:14px" id="toAl">Zum Album</button>`, { center: true });
+  sheet('Kartenpack!', `<div class="cards9 pack">${ids.map((id) => { const si = Math.floor(id / 9), k = id % 9; return `<div class="tc t${cardTier(k)} have flipin" style="animation-delay:${0.15 + ids.indexOf(id) * 0.18}s">${cardArt(id)}<span class="st">${'★'.repeat(1 + cardTier(k))}</span><span class="nm">${esc(C.CARD_SETS[si][1][k])}</span><small class="setn">${esc(C.CARD_SETS[si][0])}</small>${(P.cards[id] || 0) === 1 ? '<span class="neu">NEU</span>' : ''}</div>`; }).join('')}</div><button class="btn green wide" style="margin-top:14px" id="toAl">Zum Album</button>`, { center: true });
   $('#toAl').onclick = () => cards();
 }
 
 /* ---------------- Manager ---------------- */
+const RC = (r) => C.RARITIES[Math.min(7, r)].color;
+const mgrMax = (id) => C.mgrMaxLv(id, P.mgrs[id].asc);
+const mgrCan = (o, id) => o && ((o.lv < C.mgrMaxLv(id, o.asc) && o.d >= C.mgrDupesNeeded(o.lv)) || (o.lv >= C.mgrMaxLv(id, o.asc) && o.asc < 7 && o.d >= C.mgrAscendNeed(o.asc) && P.hearts >= C.MGR_ASC_HEARTS));
 function managers() {
   sheet('Manager', '', { head: `<span class="pill">${ICON.heart}<b id="hN"></b></span>` });
   const draw = () => {
     $('#hN').textContent = fmt(P.hearts);
     const ids = Object.keys(C.MANAGERS);
-    pb().innerHTML = `<p class="muted center" style="margin:0 0 10px">Dein Manager steht am Ring und gibt dir Angriff, Leben und Verteidigung. Doppelte Manager machen ihn stärker.</p>
-    <div class="grid3">${ids.map((id) => { const m = C.MANAGERS[id], own = P.mgrs[id]; const col = ['#9aa3b5', '#3b82f6', '#9b5cf6', '#f5a30b'][m.r]; return `<button class="card center" data-m="${id}" style="padding:8px;border-color:${own ? col : 'var(--line)'};${P.mgr && P.mgr.id === id ? 'box-shadow:0 0 14px ' + col : ''};${own ? '' : 'opacity:.45;filter:grayscale(1)'}"><div style="width:64px;margin:0 auto;border-radius:14px;background:${col}33">${portrait(id)}</div><b style="font-size:13px">${own ? esc(m.name) : '???'}</b><div class="muted" style="font-size:11px">${own ? 'Lv ' + own.lv : C.PET_RAR[m.r]}</div></button>`; }).join('')}</div>
-    <div class="card" style="margin-top:12px"><div class="muted" style="font-size:12px;margin-bottom:6px">CHANCEN: ${C.MGR_ODDS.map((o, i) => C.PET_RAR[i] + ' ' + o + ' %').join(' · ')}</div><button class="btn wide" id="mRoll">Manager suchen · ${ICON.heart} 5</button></div>`;
-    $('#mRoll').onclick = () => {
-      if (P.hearts < 5) return toast('Nicht genug Herzen. Gibt es im Shop, Glücksrad und in Sondermatches.', ICON.heart);
-      P.hearts -= 5;
-      const id = C.rollManager(Math.random), m = C.MANAGERS[id];
-      const own = P.mgrs[id];
-      if (own) { own.d = (own.d || 0) + 1; const need = C.mgrDupesNeeded(own.lv); if (own.d >= need && own.lv < C.MGR_MAX) { own.d -= need; own.lv++; toast(`${m.name} steigt auf Level ${own.lv}!`, ICON.heart); } else toast(`${m.name} doppelt (+1 zum Aufstieg)`, ICON.heart); }
-      else { P.mgrs[id] = { lv: 1, d: 0 }; toast(`Neu: ${m.name}!`, ICON.heart); if (!P.mgr) P.mgr = { id, lv: 1 }; }
-      if (P.mgr && P.mgr.id === id) P.mgr.lv = P.mgrs[id].lv;
-      A.sfx.roll(m.r + 1); save(); refreshAll(); draw();
+    pb().innerHTML = `<p class="muted center" style="margin:0 0 10px">Dein Manager steht am Ring und gibt dir Angriff, Leben und Verteidigung. Doppelte Manager kannst du <b style="color:#fff">mergen</b> (Level +1). Auf dem Höchstlevel lassen sie sich <b style="color:#fff">aufsteigen</b> – bis Kosmisch! Boni gelten in Prozent.</p>
+    <div class="grid3">${ids.map((id) => { const m = C.MANAGERS[id], own = P.mgrs[id]; const col = RC(own ? own.asc : m.r); const can = mgrCan(own, id);
+      return `<button class="mcard ${own ? '' : 'locked'} ${P.mgr && P.mgr.id === id ? 'on' : ''}" data-m="${id}" style="--rc:${col}">${can ? '<span class="dotn">!</span>' : ''}<div class="mp">${portrait(id)}</div><b>${own ? esc(m.name) : '???'}</b><small>${own ? C.RARITIES[own.asc].name + ' · Lv ' + own.lv : C.RARITIES[m.r].name}</small>${own ? `<div class="bar sm"><i style="width:${Math.min(100, (own.d / (own.lv >= mgrMax(id) ? C.mgrAscendNeed(own.asc) : C.mgrDupesNeeded(own.lv))) * 100)}%"></i></div>` : ''}</button>`; }).join('')}</div>
+    <div class="card" style="margin-top:12px"><div class="muted" style="font-size:12px;margin-bottom:8px">CHANCEN: ${C.MGR_ODDS.map((o, i) => C.RARITIES[i].name + ' ' + o + ' %').join(' · ')}</div>
+      <div class="grid2"><button class="btn" id="mRoll">Suchen · ${ICON.heart} 5</button><button class="btn gold" id="mRoll10">10× · ${ICON.heart} 45</button></div>
+      <button class="btn green wide" id="mAll" style="margin-top:8px" ${ids.some((id) => P.mgrs[id] && P.mgrs[id].lv < mgrMax(id) && P.mgrs[id].d >= C.mgrDupesNeeded(P.mgrs[id].lv)) ? '' : 'disabled'}>Alle mergen</button></div>`;
+    const roll = (n, cost) => {
+      if (P.hearts < cost) return toast('Nicht genug Herzen. Gibt es im Shop, Glücksrad und in Sondermatches.', ICON.heart);
+      P.hearts -= cost; let best = 0; const got = [];
+      for (let k = 0; k < n; k++) {
+        const id = C.rollManager(Math.random), m = C.MANAGERS[id];
+        const own = P.mgrs[id];
+        if (own) own.d = (own.d || 0) + 1; else { P.mgrs[id] = { lv: 1, d: 0, asc: m.r }; if (!P.mgr) P.mgr = { id, lv: 1 }; }
+        got.push(id); best = Math.max(best, m.r);
+      }
+      A.sfx.roll(best + 1); save(); refreshAll(); draw(); revealMgrs(got);
     };
+    $('#mRoll').onclick = () => roll(1, 5);
+    $('#mRoll10').onclick = () => roll(10, 45);
+    $('#mAll').onclick = () => { let n = 0; for (const id of ids) { const o = P.mgrs[id]; if (!o) continue; while (o.lv < mgrMax(id) && o.d >= C.mgrDupesNeeded(o.lv)) { o.d -= C.mgrDupesNeeded(o.lv); o.lv++; n++; } if (P.mgr && P.mgr.id === id) P.mgr.lv = o.lv; } if (n) { A.sfx.upgrade(); burstFx('#ffd23f'); toast(`${n} Level-Ups durch Mergen!`, ICON.heart); } save(); refreshAll(); draw(); };
     $$('[data-m]').forEach((b) => (b.onclick = () => mgrDetail(b.dataset.m, draw)));
   };
   draw();
 }
+function revealMgrs(ids) {
+  const box = document.createElement('div'); box.className = 'reveal';
+  box.innerHTML = `<div class="rv">${ids.map((id, k) => { const m = C.MANAGERS[id]; return `<div class="rvc" style="--rc:${RC(m.r)};animation-delay:${k * 0.08}s"><div class="mp">${portrait(id)}</div><b>${esc(m.name)}</b><small>${C.RARITIES[m.r].name}</small></div>`; }).join('')}</div><button class="btn wide" id="rvOk">Weiter</button>`;
+  document.body.appendChild(box);
+  box.querySelector('#rvOk').onclick = () => { A.sfx.click(); box.remove(); };
+}
 function mgrDetail(id, back) {
   const m = C.MANAGERS[id], own = P.mgrs[id];
   if (!own) return toast('Noch nicht gefunden.');
-  const st = C.managerStats(id, own.lv), nx = C.managerStats(id, own.lv + 1), need = C.mgrDupesNeeded(own.lv);
-  pb().innerHTML = `<div class="center"><div style="width:130px;margin:0 auto;border-radius:24px;background:${['#9aa3b5', '#3b82f6', '#9b5cf6', '#f5a30b'][m.r]}44">${portrait(id)}</div><h3 style="margin:8px 0 2px">${esc(m.name)}</h3><div class="muted">„${esc(m.quote)}“</div><span class="rar" style="--rc:${['#9aa3b5', '#3b82f6', '#9b5cf6', '#f5a30b'][m.r]};margin-top:6px">${C.PET_RAR[m.r]} · Lv ${own.lv}/${C.MGR_MAX}</span>
-    <div class="cmp" style="grid-template-columns:1fr auto auto">${['atk', 'hp', 'def'].map((k) => `<div class="k" style="text-align:left">${C.STAT_NAMES[k]}</div><b>+${fmt(st[k])}</b><span class="up">+${fmt(nx[k] - st[k])}</span>`).join('')}</div>
-    <div class="muted">Aufstieg: ${own.d || 0}/${need} Duplikate</div>
+  const mx = mgrMax(id), maxed = own.lv >= mx, top = own.asc >= 7;
+  const st = C.managerStats(id, own.lv, own.asc);
+  const nx = maxed ? (top ? st : C.managerStats(id, own.lv, own.asc + 1)) : C.managerStats(id, own.lv + 1, own.asc);
+  const need = maxed ? C.mgrAscendNeed(own.asc) : C.mgrDupesNeeded(own.lv), col = RC(own.asc);
+  pb().innerHTML = `<div class="center"><div class="mbig" style="--rc:${col}">${portrait(id)}</div><h3 style="margin:8px 0 2px">${esc(m.name)}</h3><div class="muted">„${esc(m.quote)}“</div>
+    <span class="rar" style="--rc:${col};margin-top:6px">${C.RARITIES[own.asc].name} · Lv ${own.lv}/${mx}</span>
+    <div class="cmp" style="grid-template-columns:1fr auto auto">${['atk', 'hp', 'def'].map((k) => `<div class="k" style="text-align:left">${C.STAT_NAMES[k]}</div><b>+${String(st[k]).replace('.', ',')} %</b><span class="up">${top && maxed ? '' : '+' + String(+(nx[k] - st[k]).toFixed(1)).replace('.', ',') + ' %'}</span>`).join('')}</div>
+    <div class="card" style="text-align:left"><div class="row" style="justify-content:space-between"><b>${maxed ? (top ? 'Höchste Stufe erreicht!' : 'Aufstieg zu ' + C.RARITIES[own.asc + 1].name) : 'Mergen zu Level ' + (own.lv + 1)}</b><span class="muted">${own.d}/${need} Duplikate</span></div>
+      <div class="bar" style="margin:8px 0"><i style="width:${Math.min(100, (own.d / need) * 100)}%;background:${col}"></i></div>
+      ${top && maxed ? '' : maxed ? `<button class="btn gold wide" id="asc" ${own.d < need || P.hearts < C.MGR_ASC_HEARTS ? 'disabled' : ''}>Aufsteigen · ${ICON.heart} ${C.MGR_ASC_HEARTS}</button>` : `<button class="btn green wide" id="merge" ${own.d < need ? 'disabled' : ''}>Mergen</button>`}</div>
     <div class="grid2" style="margin-top:12px"><button class="btn dark" id="bk">Zurück</button><button class="btn ${P.mgr && P.mgr.id === id ? 'dark' : 'green'}" id="eq">${P.mgr && P.mgr.id === id ? 'Ausgerüstet ✓' : 'Ausrüsten'}</button></div></div>`;
   $('#bk').onclick = back;
   $('#eq').onclick = () => { P.mgr = { id, lv: own.lv }; save(); refreshAll(); mgrDetail(id, back); };
+  const mg = $('#merge'); if (mg) mg.onclick = () => { if (own.d < need) return; own.d -= need; own.lv++; if (P.mgr && P.mgr.id === id) P.mgr.lv = own.lv; A.sfx.upgrade(); burstFx(col); toast(`${m.name} ist jetzt Level ${own.lv}!`, ICON.heart); save(); refreshAll(); mgrDetail(id, back); };
+  const as = $('#asc'); if (as) as.onclick = () => { if (own.d < need || P.hearts < C.MGR_ASC_HEARTS) return; own.d -= need; P.hearts -= C.MGR_ASC_HEARTS; own.asc++; A.sfx.roll(Math.min(7, own.asc + 1)); burstFx(RC(own.asc)); toast(`AUFSTIEG! ${m.name} ist jetzt ${C.RARITIES[own.asc].name}!`, ICON.heart); save(); refreshAll(); mgrDetail(id, back); };
+}
+function burstFx(col) {
+  const f = document.createElement('div'); f.className = 'burstfx'; f.style.setProperty('--rc', col); document.body.appendChild(f); setTimeout(() => f.remove(), 900);
 }
 
 /* ---------------- Maskottchen ---------------- */
@@ -535,44 +612,78 @@ function pets() {
   sheet('Maskottchen', '', { head: `<span class="pill">${ICON.can}<b id="cN"></b></span>` });
   const draw = () => {
     $('#cN').textContent = fmt(P.cans);
-    const slots = C.petSlots(P.fame);
-    pb().innerHTML = `<div class="sec">Am Ring (${slots}/3 Plätze)</div>
-    <div class="row" style="justify-content:center;gap:10px">${[0, 1, 2].map((i) => i < slots ? `<button class="card center" data-un="${i}" style="width:84px;padding:6px">${P.pets[i] ? `<div style="width:60px;margin:0 auto">${petSvg(P.pets[i].id)}</div><small>${'★'.repeat(P.pets[i].star || 1)}</small>` : '<div style="height:60px;display:grid;place-items:center;font-size:28px;opacity:.4">＋</div>'}</button>` : `<div class="card center" style="width:84px;padding:6px;opacity:.5"><div style="height:60px;display:grid;place-items:center">🔒</div><small>${i === 1 ? '3K' : '50K'} Ruhm</small></div>`).join('')}</div>
-    <p class="muted center" style="font-size:12px">Maskottchen greifen von der Ringseite an. Zwei aus derselben Familie (Fell, Feder, Schuppe) geben zusätzlich Angriff.</p>
+    const slots = C.petSlots(P), W = C.wrestlerOf(P);
+    const fam = {}; P.pets.forEach((p) => { if (p && C.PETS[p.id]) fam[C.PETS[p.id].fam] = (fam[C.PETS[p.id].fam] || 0) + 1; });
+    const famTxt = Object.entries(fam).filter(([, n]) => n >= 2).map(([f, n]) => `${C.PET_FAM[f]} ×${n}: +${3 * n} ATK`).join(' · ');
+    pb().innerHTML = `<div class="sec">Am Ring · ${slots}/3 Plätze</div>
+    <div class="petring">${[0, 1, 2].map((i) => i < slots ? `<button class="pslot" data-un="${i}">${P.pets[i] ? `<div class="pp">${petSvg(P.pets[i].id)}</div><small class="stars">${'★'.repeat(P.pets[i].star || 1)}</small>` : '<div class="plus">＋</div>'}</button>` : `<div class="pslot lock"><div class="plus">🔒</div><small>${['', 'Seltener', 'Legendärer'][i]} Wrestler</small></div>`).join('')}</div>
+    <p class="muted center" style="font-size:12px">${W.name} hat ${slots} ${slots > 1 ? 'Plätze' : 'Platz'}. Seltenere Wrestler bringen mehr Plätze. ${famTxt ? '<br><b style="color:#2ee59d">Familien-Bonus: ' + famTxt + '</b>' : 'Zwei aus derselben Familie geben Bonus-Angriff.'}</p>
     <div class="sec">Sammlung</div>
-    <div class="grid3">${Object.keys(C.PETS).map((id) => { const pd = C.PETS[id], b = P.petBox[id]; const col = ['#9aa3b5', '#3b82f6', '#9b5cf6', '#f5a30b'][pd.r]; return `<button class="card center" data-p="${id}" style="padding:6px;border-color:${b ? col : 'var(--line)'};${b ? '' : 'opacity:.4;filter:grayscale(1)'}"><div style="width:56px;margin:0 auto">${petSvg(id)}</div><b style="font-size:12px">${b ? esc(pd.name) : '???'}</b><div class="muted" style="font-size:10px">${b ? '★'.repeat(b.star) + ' · ' + b.n + '×' : C.PET_RAR[pd.r]}</div></button>`; }).join('')}</div>
-    <div class="card" style="margin-top:12px"><div class="muted" style="font-size:12px;margin-bottom:6px">CHANCEN: ${C.PET_ODDS.map((o, i) => C.PET_RAR[i] + ' ' + o + ' %').join(' · ')}</div><button class="btn wide" id="pRoll">Maskottchen anlocken · ${ICON.can} 1</button><p class="muted" style="font-size:12px;margin:8px 0 0">3 gleiche = ein Stern mehr (max. 5 ★). Jeder Stern: +35 % Schaden.</p></div>`;
-    $('#pRoll').onclick = () => {
-      if (P.cans < 1) return toast('Keine Futterdosen. Gibt es im Leiter-Match, Glücksrad und Shop.', ICON.can);
-      P.cans--;
-      const id = C.rollPet(Math.random), pd = C.PETS[id];
-      const b = P.petBox[id] || (P.petBox[id] = { n: 0, star: 1 });
-      b.n++;
-      let msg = b.n === 1 ? `Neu: ${pd.name} (${pd.kind})!` : `${pd.name} kam wieder (${b.n}).`;
-      if (b.n >= 3 && b.star < 5) { b.n -= 2; b.star++; msg = `${pd.name} ist jetzt ${b.star} ★!`; }
-      P.pets.forEach((p) => { if (p && p.id === id) p.star = b.star; });
-      if (b.star === 1 && b.n === 1) { const free = P.pets.findIndex((p, i) => !p && i < C.petSlots(P.fame)); if (P.pets.length < C.petSlots(P.fame)) P.pets.push({ id, star: 1 }); else if (free >= 0) P.pets[free] = { id, star: 1 }; }
-      toast(msg); A.sfx.roll(pd.r + 1); save(); refreshAll(); draw();
+    <div class="grid3">${Object.keys(C.PETS).map((id) => { const pd = C.PETS[id], b = P.petBox[id]; const col = RC(pd.r); const can = b && b.n >= 3 && b.star < C.PET_STAR_MAX;
+      return `<button class="mcard ${b ? '' : 'locked'}" data-p="${id}" style="--rc:${col}">${can ? '<span class="dotn">!</span>' : ''}<div class="mp pet">${petSvg(id)}</div><b>${b ? esc(pd.name) : '???'}</b><small>${b ? '★'.repeat(b.star) + ' · ' + b.n + '×' : C.RARITIES[pd.r].name}</small></button>`; }).join('')}</div>
+    <div class="card" style="margin-top:12px"><div class="muted" style="font-size:12px;margin-bottom:8px">CHANCEN: ${C.PET_ODDS.map((o, i) => C.RARITIES[i].name + ' ' + o + ' %').join(' · ')}</div>
+      <div class="grid2"><button class="btn" id="pRoll">Anlocken · ${ICON.can} 1</button><button class="btn gold" id="pRoll10">10× · ${ICON.can} 9</button></div>
+      <button class="btn blue wide" id="craft" style="margin-top:8px">Crafting: 3 → 1 seltener</button>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">Mergen: 3 gleiche = 1 Stern mehr (max. ${C.PET_STAR_MAX} ★, je Stern +35 % Schaden).</p></div>`;
+    const roll = (n, cost) => {
+      if (P.cans < cost) return toast('Nicht genug Futterdosen. Gibt es im Leiter-Match, Glücksrad und Shop.', ICON.can);
+      P.cans -= cost; const got = []; let best = 0;
+      for (let k = 0; k < n; k++) { const id = C.rollPet(Math.random); const b = P.petBox[id] || (P.petBox[id] = { n: 0, star: 1 }); b.n++; got.push(id); best = Math.max(best, C.PETS[id].r); autoPlace(id); }
+      A.sfx.roll(best + 1); save(); refreshAll(); draw(); revealPets(got);
     };
+    $('#pRoll').onclick = () => roll(1, 1);
+    $('#pRoll10').onclick = () => roll(10, 9);
+    $('#craft').onclick = () => craftSheet(draw);
     $$('[data-p]').forEach((b) => (b.onclick = () => petDetail(b.dataset.p, draw)));
-    $$('[data-un]').forEach((b) => (b.onclick = () => { const i = +b.dataset.un; if (P.pets[i]) { P.pets.splice(i, 1); save(); refreshAll(); draw(); } }));
+    $$('[data-un]').forEach((b) => (b.onclick = () => { const i = +b.dataset.un; if (P.pets[i]) petDetail(P.pets[i].id, draw); }));
   };
   draw();
+}
+function autoPlace(id) {
+  const slots = C.petSlots(P); P.pets = P.pets.filter(Boolean);
+  if (P.pets.length < slots && !P.pets.some((p) => p.id === id)) P.pets.push({ id, star: P.petBox[id].star });
+}
+function revealPets(ids) {
+  const box = document.createElement('div'); box.className = 'reveal';
+  box.innerHTML = `<div class="rv">${ids.map((id, k) => { const pd = C.PETS[id]; return `<div class="rvc" style="--rc:${RC(pd.r)};animation-delay:${k * 0.08}s"><div class="mp pet">${petSvg(id)}</div><b>${esc(pd.name)}</b><small>${C.RARITIES[pd.r].name}</small></div>`; }).join('')}</div><button class="btn wide" id="rvOk">Weiter</button>`;
+  document.body.appendChild(box);
+  box.querySelector('#rvOk').onclick = () => { A.sfx.click(); box.remove(); };
+}
+function craftSheet(back) {
+  // pro Seltenheit: wie viele übrige Exemplare (über dem 1. Exemplar) stehen zur Verfügung?
+  const spare = (r) => Object.keys(C.PETS).filter((k) => C.PETS[k].r === r).reduce((a, k) => a + Math.max(0, ((P.petBox[k] || {}).n || 0) - 1), 0);
+  pb().innerHTML = `<p class="muted center">Wirf 3 doppelte Maskottchen derselben Seltenheit zusammen und erhalte ein zufälliges der nächsthöheren Seltenheit.</p>
+    ${[0, 1, 2].map((r) => `<div class="li"><div class="ic" style="color:${RC(r)}">★</div><div class="t"><b>3 × ${C.RARITIES[r].name} → 1 × ${C.RARITIES[r + 1].name}</b><span>Doppelte übrig: ${spare(r)}</span></div><button class="btn blue" data-cr="${r}" ${spare(r) < 3 ? 'disabled' : ''}>Craften</button></div>`).join('')}
+    <button class="btn dark wide" id="bk" style="margin-top:10px">Zurück</button>`;
+  $('#bk').onclick = back;
+  $$('[data-cr]').forEach((b) => (b.onclick = () => {
+    const r = +b.dataset.cr; if (spare(r) < 3) return;
+    let left = 3;
+    const ids = Object.keys(C.PETS).filter((k) => C.PETS[k].r === r).sort((a, b2) => ((P.petBox[b2] || {}).n || 0) - ((P.petBox[a] || {}).n || 0));
+    for (const k of ids) { while (left > 0 && P.petBox[k] && P.petBox[k].n > 1) { P.petBox[k].n--; left--; } }
+    const id = C.craftPet(r, Math.random); const bx = P.petBox[id] || (P.petBox[id] = { n: 0, star: 1 }); bx.n++; autoPlace(id);
+    A.sfx.roll(r + 2); save(); refreshAll(); revealPets([id]); craftSheet(back);
+  }));
 }
 function petDetail(id, back) {
   const pd = C.PETS[id], b = P.petBox[id];
   if (!b) return toast('Noch nicht angelockt.');
-  const eq = P.pets.some((p) => p && p.id === id), slots = C.petSlots(P.fame);
-  const dmg = Math.round(pd.dmg * 100 * (1 + (b.star - 1) * 0.35));
-  pb().innerHTML = `<div class="center"><div style="width:120px;margin:0 auto">${petSvg(id)}</div><h3 style="margin:6px 0 2px">${esc(pd.name)}</h3><div class="muted">${esc(pd.kind)} · Familie ${{ fell: 'Fell', feder: 'Feder', schuppe: 'Schuppe' }[pd.fam]} · ${'★'.repeat(b.star)}</div>
-    <div class="cmp" style="grid-template-columns:1fr auto"><div class="k" style="text-align:left">Angriff</div><b>${esc(pd.atk)}</b><div class="k" style="text-align:left">Schaden</div><b>${dmg} % deines ATK</b><div class="k" style="text-align:left">Alle</div><b>${pd.int.toFixed(1).replace('.', ',')} s</b></div>
-    <div class="grid2"><button class="btn dark" id="bk">Zurück</button><button class="btn ${eq ? 'dark' : 'green'}" id="eq">${eq ? 'Ablegen' : 'An den Ring'}</button></div></div>`;
+  const eq = P.pets.some((p) => p && p.id === id), slots = C.petSlots(P), col = RC(pd.r);
+  const dmg = Math.round(pd.dmg * 100 * (1 + (b.star - 1) * 0.35)), dmgN = Math.round(pd.dmg * 100 * (1 + b.star * 0.35));
+  const canMerge = b.n >= 3 && b.star < C.PET_STAR_MAX;
+  pb().innerHTML = `<div class="center"><div class="mbig pet" style="--rc:${col}">${petSvg(id)}</div><h3 style="margin:6px 0 2px">${esc(pd.name)} <small class="stars">${'★'.repeat(b.star)}</small></h3><div class="muted">${esc(pd.kind)} · ${C.PET_FAM[pd.fam]} · ${C.RARITIES[pd.r].name}</div>
+    <div class="cmp" style="grid-template-columns:1fr auto"><div class="k" style="text-align:left">Spezialangriff</div><b>${esc(pd.atk)}</b><div class="k" style="text-align:left">Schaden</div><b>${dmg} % deines ATK</b><div class="k" style="text-align:left">Alle</div><b>${pd.int.toFixed(1).replace('.', ',')} s</b></div>
+    <div class="card" style="text-align:left"><div class="row" style="justify-content:space-between"><b>${b.star >= C.PET_STAR_MAX ? 'Maximale Sterne!' : 'Mergen zu ' + (b.star + 1) + ' ★ (' + dmgN + ' %)'}</b><span class="muted">${b.n}/3</span></div>
+      <div class="bar" style="margin:8px 0"><i style="width:${Math.min(100, (b.n / 3) * 100)}%;background:${col}"></i></div>
+      ${b.star >= C.PET_STAR_MAX ? '' : `<button class="btn green wide" id="merge" ${canMerge ? '' : 'disabled'}>Mergen (3 → 1)</button>`}</div>
+    <div class="grid2" style="margin-top:10px"><button class="btn dark" id="bk">Zurück</button><button class="btn ${eq ? 'dark' : 'green'}" id="eq">${eq ? 'Ablegen' : 'An den Ring'}</button></div></div>`;
   $('#bk').onclick = back;
   $('#eq').onclick = () => {
     if (eq) P.pets = P.pets.filter((p) => !p || p.id !== id);
     else { P.pets = P.pets.filter(Boolean); if (P.pets.length >= slots) { toast('Alle Plätze belegt. Lege erst eins ab.'); return; } P.pets.push({ id, star: b.star }); }
     save(); refreshAll(); petDetail(id, back);
   };
+  const mg = $('#merge'); if (mg) mg.onclick = () => { if (!canMerge) return; b.n -= 2; b.star++; P.pets.forEach((p) => { if (p && p.id === id) p.star = b.star; }); A.sfx.upgrade(); burstFx(col); toast(`${pd.name} ist jetzt ${b.star} ★!`); save(); refreshAll(); petDetail(id, back); };
 }
 
 /* ---------------- Menü & Profil ---------------- */
@@ -607,14 +718,14 @@ function wrestler(sel) {
   const ids = Object.keys(C.WRESTLERS);
   const cur = sel && C.WRESTLERS[sel] ? sel : (C.WRESTLERS[P.wr] ? P.wr : 'rookie');
   const W = C.WRESTLERS[cur], col = C.RARITIES[W.r].color, own = !!P.wrs[cur], st = C.playerStats(P);
-  const chips = C.wrestlerBonusText(W);
+  const chips = C.wrestlerBonusText(W).map(([i, t]) => [i, t.replace('.', ',')]);
   sheet('Wrestler', `<div class="wr-top">
       <div class="wr-big" style="--rc:${col}">${wrImg(cur)}</div>
       <span class="rar" style="--rc:${col}">${C.RARITIES[W.r].name}</span>
       <div class="wr-name"><b>${esc(cur === P.wr || !own ? (cur === P.wr ? P.name : W.name) : W.name)}</b>${cur === P.wr ? '<button class="btn sm dark" id="wrRen">Name ändern</button>' : ''}</div>
       <div class="muted wr-tag">${esc(W.name)} · „${esc(W.tag)}“</div>
     </div>
-    <div class="card wr-stats"><div>${ICON.trophy}<span><small>Kampfkraft</small><b>${fmt(C.power(st))}</b></span></div><div><small>Siege</small><b>${fmt(P.wins)}</b></div><div><small>Titel</small><b>${fmt(P.titles)}</b></div></div>
+    <div class="card wr-stats"><div>${ICON.trophy}<span><small>Deine Kraft</small><b>${fmt(C.power(st))}</b></span></div><div><small>Training-Plätze</small><b>${C.WORK_SLOTS_BY_R[W.r]}</b></div><div><small>Maskottchen-Plätze</small><b>${C.PET_SLOTS_BY_R[W.r]}</b></div></div>
     <div class="card"><div class="sec" style="margin:0 0 8px">Spezial-Boni</div><div class="wr-chips">${chips.length ? chips.map(([i, t]) => `<span class="chip">${ICON[i] || ''}${t}</span>`).join('') : '<span class="muted">Keine – kauf dir einen stärkeren Wrestler!</span>'}</div></div>
     <div class="wr-act">${cur === P.wr ? '<button class="btn wide dark" disabled>Aktiv im Ring</button>' : own ? `<button class="btn wide" id="wrSel">Auswählen</button>` : `<button class="btn wide gold" id="wrBuy" ${P.gems < W.price ? 'disabled' : ''}>Freischalten · ${ICON.gem} ${fmt(W.price)}</button>`}</div>
     <div class="wr-grid">${ids.map((id) => { const w = C.WRESTLERS[id], c = C.RARITIES[w.r].color, o = !!P.wrs[id];
@@ -625,10 +736,11 @@ function wrestler(sel) {
   const g = (q) => s.querySelector(q);
   if (g('#wrRen')) g('#wrRen').onclick = () => nameSheet(false);
   if (g('#wrProf')) g('#wrProf').onclick = () => profile();
-  if (g('#wrSel')) g('#wrSel').onclick = () => { P.wr = cur; save(); A.sfx.upgrade(); refreshAll(); toast(`${esc(W.name)} steigt in den Ring!`); wrestler(cur); };
+  const trimPets = () => { P.pets = P.pets.filter(Boolean).slice(0, C.petSlots(P)); };
+  if (g('#wrSel')) g('#wrSel').onclick = () => { P.wr = cur; trimPets(); save(); A.sfx.upgrade(); refreshAll(); toast(`${esc(W.name)} steigt in den Ring!`); wrestler(cur); };
   if (g('#wrBuy')) g('#wrBuy').onclick = () => {
     if (P.gems < W.price || P.wrs[cur]) return;
-    P.gems -= W.price; P.wrs[cur] = 1; P.wr = cur; save(); A.sfx.roll(Math.min(7, W.r + 2)); refreshAll();
+    P.gems -= W.price; P.wrs[cur] = 1; P.wr = cur; trimPets(); save(); A.sfx.roll(Math.min(7, W.r + 2)); refreshAll();
     toast(`Neu: ${esc(W.name)}!`, ICON.gem); wrestler(cur);
   };
 }
@@ -641,6 +753,10 @@ function profile() {
 }
 
 /* ---------------- Controller ---------------- */
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { const rv = document.querySelector('.reveal'); if (rv) { rv.remove(); return; } if (openSheet && openSheet.el.querySelector('[data-close]')) { A.sfx.click(); close(); } }
+  if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'nm') { const b = document.querySelector('#nmok'); if (b) b.click(); }
+});
 export function initPad() {
   const go = () => {
     const LX = window.LXPAD; if (!LX) return;

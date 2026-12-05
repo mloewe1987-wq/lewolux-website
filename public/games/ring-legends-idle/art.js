@@ -1,5 +1,5 @@
 // Ring Legends Idle – Vektor-Grafiken (Ausrüstung, Währungen, Porträts, Maskottchen)
-import { RARITIES } from './core.js';
+import { RARITIES, PETS } from './core.js';
 
 const O = '#1a1426';
 const sv = (body, vb = '0 0 64 64', cls = '') => `<svg class="${cls}" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${body}</svg>`;
@@ -35,13 +35,42 @@ const GEAR = {
     <path d="M32 14v42" stroke="${d}" stroke-width="3"/><path d="M20 6l12 14 12-14" fill="none" stroke="${l}" stroke-width="3" stroke-linejoin="round"/>`,
 };
 /** Gear-Icon in Seltenheitsfarbe */
+const AV = '?v=2';
+export const img = (n, cls = 'ico') => `<img class="${cls}" src="img/${n}.webp${AV}" alt="" draggable="false">`;
+const GSLOTS = ['mask', 'tape', 'elbow', 'knee', 'tights', 'boots', 'belt', 'robe'];
+const GIMG = {}, GT = {};
+function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+function tintGear(slot, r) {
+  const im = GIMG[slot]; if (!im || !im.naturalWidth) return null;
+  const S = 160, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const c = cv.getContext('2d');
+  c.drawImage(im, 0, 0, S, S);
+  // Farbe der Seltenheit aufmultiplizieren, Glanz bleibt erhalten
+  const [R, G, B] = hexRgb(RARITIES[r].color);
+  const lift = (v) => Math.round(v + (255 - v) * 0.18);
+  c.globalCompositeOperation = 'multiply'; c.fillStyle = `rgb(${lift(R)},${lift(G)},${lift(B)})`; c.fillRect(0, 0, S, S);
+  c.globalCompositeOperation = 'destination-in'; c.drawImage(im, 0, 0, S, S);
+  c.globalCompositeOperation = 'source-atop';
+  const g = c.createLinearGradient(0, 0, S, S); g.addColorStop(0, 'rgba(255,255,255,.28)'); g.addColorStop(0.45, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.12)');
+  c.fillStyle = g; c.fillRect(0, 0, S, S);
+  return cv.toDataURL('image/png');
+}
+/** Lädt die Ausrüstungsbilder und färbt sie für alle 8 Seltenheiten ein. */
+export function preloadArt(onDone) {
+  let left = GSLOTS.length;
+  for (const sl of GSLOTS) {
+    const im = new Image(); im.decoding = 'async';
+    im.onload = im.onerror = () => { if (--left === 0) { for (const s2 of GSLOTS) for (let r = 0; r < RARITIES.length; r++) { const u = tintGear(s2, r); if (u) GT[s2 + r] = u; } onDone && onDone(); } };
+    im.src = `img/g-${sl}.webp${AV}`; GIMG[sl] = im;
+  }
+}
 export function gearIcon(slot, r) {
-  const col = r == null ? '#5b6478' : RARITIES[r].color;
-  const g = grad(tint(col, 0.35), tint(col, -0.25));
-  return sv(`<defs>${g.def}</defs>${GEAR[slot](g.id, tint(col, -0.45), tint(col, 0.75))}`, '0 0 64 64', 'gi');
+  const rr = r == null ? 0 : r;
+  const u = GT[slot + rr];
+  return u ? `<img class="gi" src="${u}" alt="" draggable="false">` : `<img class="gi" src="img/g-${slot}.webp${AV}" alt="" draggable="false">`;
 }
 /** Leerer Platz (grau, durchscheinend) */
-export const gearGhost = (slot) => sv(`<g opacity=".28">${GEAR[slot]('none', '#7a8296', '#c3c9d6').replace(/url\(#none\)/g, '#7a8296')}</g>`, '0 0 64 64', 'gi');
+export const gearGhost = (slot) => `<img class="gi ghost" src="img/g-${slot}.webp${AV}" alt="" draggable="false">`;
 
 /* ---------- Währungen & Symbole ---------- */
 export const ICON = {
@@ -60,24 +89,14 @@ export const ICON = {
   wheel: sv(`<circle cx="32" cy="32" r="26" fill="#fff" stroke="${O}" stroke-width="3"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<path d="M32 32L${32 + 26 * Math.cos(i * 0.785)} ${32 + 26 * Math.sin(i * 0.785)}A26 26 0 0 1 ${32 + 26 * Math.cos((i + 1) * 0.785)} ${32 + 26 * Math.sin((i + 1) * 0.785)}z" fill="${['#ff4fa3', '#ffd23f', '#38d4ff', '#7c5cff'][i % 4]}" stroke="${O}" stroke-width="1.5"/>`).join('')}<circle cx="32" cy="32" r="6" fill="#fff" stroke="${O}" stroke-width="3"/>`),
   quest: sv(`<rect x="12" y="6" width="40" height="52" rx="6" fill="#fff" stroke="${O}" stroke-width="3"/><path d="M20 20l4 4 8-8M20 34l4 4 8-8" stroke="#22c55e" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M36 22h10M36 36h10M20 48h26" stroke="#9aa3b5" stroke-width="3" stroke-linecap="round"/>`),
   sound: sv(`<path d="M10 24h10l14-12v40L20 40H10z" fill="#fff" stroke="${O}" stroke-width="3" stroke-linejoin="round"/><path d="M42 22c4 6 4 14 0 20M48 16c8 9 8 23 0 32" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`),
-};ICON.gems = ICON.gem; ICON.hearts = ICON.heart; ICON.keys = ICON.key; ICON.cards = ICON.card; ICON.cans = ICON.can;
+};
+Object.assign(ICON, { money: img('i-money'), gem: img('i-gem'), heart: img('i-heart'), can: img('i-can'), protein: img('i-protein'), key: img('i-key'), trophy: img('i-trophy'), fame: img('i-fame'), card: img('i-card'), wheel: img('i-wheel') });
+ICON.chest = (col = '#7c5cff') => { const c = String(col).toLowerCase(); return img(/f5a3|ffd2|ffcf|f5b7/.test(c) ? 'i-chest2' : /9b5c|7c5c|a855/.test(c) ? 'i-chest1' : 'i-chest0'); };
+ICON.gems = ICON.gem; ICON.hearts = ICON.heart; ICON.keys = ICON.key; ICON.cards = ICON.card; ICON.cans = ICON.can;
 
-/** Koffer (Silberkoffer mit Aufklebern; Farbe nach Level-Stufe) */
-export function kofferSvg(lv = 1) {
-  const tiers = ['#9AA3B5', '#3B82F6', '#9B5CF6', '#F5A30B', '#EF4444', '#EC4899', '#06B6D4', '#7CF5C4'];
-  const col = tiers[Math.min(7, Math.floor((lv - 1) / 8))];
-  const g = grad(tint(col, 0.45), tint(col, -0.2));
-  return sv(`<defs>${g.def}</defs>
-    <path d="M44 22v-6c0-3 2-5 5-5h22c3 0 5 2 5 5v6" fill="none" stroke="${O}" stroke-width="5"/>
-    <path d="M44 22v-6c0-3 2-5 5-5h22c3 0 5 2 5 5v6" fill="none" stroke="#cfd5e2" stroke-width="2.5"/>
-    <rect x="10" y="22" width="100" height="58" rx="10" fill="url(#${g.id})" stroke="${O}" stroke-width="4"/>
-    <path d="M10 44h100" stroke="${O}" stroke-width="3"/><path d="M10 44h100" stroke="${tint(col, 0.6)}" stroke-width="1.5" transform="translate(0 2)"/>
-    <rect x="50" y="38" width="20" height="13" rx="3" fill="#ffd23f" stroke="${O}" stroke-width="3"/>
-    <rect x="18" y="52" width="22" height="16" rx="3" fill="#ff4fa3" stroke="${O}" stroke-width="2" transform="rotate(-8 29 60)"/>
-    <path d="M86 54l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#fff" stroke="${O}" stroke-width="2"/>
-    <rect x="16" y="26" width="30" height="5" rx="2.5" fill="#fff" opacity=".45"/>
-    <circle cx="24" cy="82" r="5" fill="#333" stroke="${O}" stroke-width="2"/><circle cx="96" cy="82" r="5" fill="#333" stroke="${O}" stroke-width="2"/>`, '0 0 120 90', 'koffer');
-}
+/** Titelkoffer: Leder → Silber → Gold → Kosmos je nach Koffer-Level */
+export const kofferTier = (lv = 1) => (lv >= 40 ? 3 : lv >= 25 ? 2 : lv >= 10 ? 1 : 0);
+export function kofferSvg(lv = 1) { return `<img class="koffer" src="img/koffer${kofferTier(lv)}.webp${AV}" alt="" draggable="false">`; }
 
 /* ---------- Porträts (Manager & Spieler) ---------- */
 const MGR_LOOK = {
@@ -138,7 +157,7 @@ const PET_LOOK = {
   dragon: { c: '#e4572e', c2: '#ffd23f', ear: 'horn', nose: '#7a1e0e', eyes: '#ffd23f' },
 };
 export function petSvg(id, vec) {
-  if (!vec && PET_LOOK[id]) return `<img class="pimg" src="img/pet-${id}.webp?v=1" alt="" draggable="false">`;
+  if (!vec && PETS[id]) return `<img class="pimg pet" src="img/pet-${id}.webp${AV}" alt="" draggable="false">`;
   const L = PET_LOOK[id] || PET_LOOK.corgi;
   const ears = {
     point: `<path d="M12 22L16 4l12 12zM52 22L48 4 36 16z" fill="${L.c}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`,

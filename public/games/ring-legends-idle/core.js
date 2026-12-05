@@ -3,7 +3,7 @@
 
 export const VERSION = 1;
 // Stellschrauben fürs Balancing (mit tools/balance.mjs geprüft)
-export const BAL = { incG: 1.245, lPerStep: 0.353, oppF: 0.95, oppMin: 0.82, titleF: 1.12, incBase: 2, kBase: 40, kG: 2.25, sellBase: 30, sellG: 1.21, winSec: 25 };
+export const BAL = { incG: 1.225, lPerStep: 0.33, oppF: 0.95, oppMin: 0.82, titleF: 1.12, incBase: 2, kBase: 40, kG: 2.25, sellBase: 30, sellG: 1.21, winSec: 25 };
 
 /* ---------- Zufall (deterministisch) ---------- */
 export function rng(seed) {
@@ -44,7 +44,7 @@ const ODDS_ANCHORS = [
   [25, [16, 69, 10, 3, 1.3, 0.55, 0.15, 0]],
   [30, [10, 64, 17, 5.5, 2.3, 0.9, 0.3, 0]],
   [40, [4, 49.68, 30, 10, 4.2, 1.5, 0.6, 0.02]],
-  [50, [1, 34.9, 38, 16, 6.5, 2.4, 1.1, 0.1]],
+  [50, [1, 34.8, 38, 16, 6.5, 2.4, 1.1, 0.2]],
   [60, [0, 20, 42, 22, 9.5, 4, 2, 0.5]],
 ];
 export const KOFFER_MAX = 60;
@@ -147,8 +147,9 @@ export function wrestlerBonusText(w) {
 export function playerStats(p) {
   const t = { ...BASE_FIGHTER };
   for (const k in p.gear || {}) { const it = p.gear[k]; if (!it) continue; for (const s in it.st) t[s] += it.st[s]; }
-  const mg = p.mgr && MANAGERS[p.mgr.id] ? managerStats(p.mgr.id, p.mgr.lv) : null;
-  if (mg) for (const s in mg) t[s] += mg[s];
+  const mo = p.mgr && p.mgrs && p.mgrs[p.mgr.id];
+  const mg = p.mgr && MANAGERS[p.mgr.id] ? managerStats(p.mgr.id, mo ? mo.lv : p.mgr.lv, mo ? mo.asc : null) : null;
+  if (mg) { t.hp *= 1 + mg.hp / 100; t.atk *= 1 + mg.atk / 100; t.def *= 1 + mg.def / 100; }
   // Training (dauerhaft, Prozent)
   const tr = p.train || {};
   t.hp *= 1 + (tr.hp || 0) * 0.02; t.atk *= 1 + (tr.atk || 0) * 0.02; t.def *= 1 + (tr.def || 0) * 0.02;
@@ -163,7 +164,7 @@ export function playerStats(p) {
   const sb = (p.stableBoost || 0);
   t.hp *= 1 + sb; t.atk *= 1 + sb;
   // Maskottchen-Passiv (+ATK pro Familie)
-  t.atk += petPassive(p.pets || []);
+  t.atk += petPassive((p.pets || []).slice(0, petSlots(p)));
   for (const k in PCT_CAP) t[k] = Math.min(PCT_CAP[k], +t[k].toFixed(2));
   t.hp = Math.round(t.hp); t.atk = Math.round(t.atk); t.def = Math.round(t.def);
   return t;
@@ -251,12 +252,20 @@ export const MANAGERS = {
   aurora: { name: 'Aurora', r: 3, quote: 'Hall-of-Fame-Legende', st: { atk: 32, hp: 280, def: 12 } },
 };
 export const MGR_ODDS = [57, 32, 9, 2];
-export const MGR_MAX = 15;
-export const mgrDupesNeeded = (lv) => lv; // Duplikate bis zum nächsten Level
-export function managerStats(id, lv) {
+export const MGR_MAX = 10; // Grund-Levelgrenze; jede Aufstiegsstufe +5
+export const mgrMaxLv = (id, asc) => MGR_MAX + 5 * Math.max(0, (asc ?? MANAGERS[id].r) - MANAGERS[id].r);
+export const mgrDupesNeeded = (lv) => Math.ceil(lv / 2); // Duplikate fürs Mergen auf das nächste Level
+export const mgrAscendNeed = (asc) => 3 + asc * 2; // Duplikate für den Aufstieg (Seltenheit +1)
+export const MGR_ASC_HEARTS = 25;
+/** Manager-Boni in Prozent auf HP/ATK/DEF: 2 % je Seltenheitsstufe + 0,4 % je Level. Aufstieg behält das Level. */
+export function managerStats(id, lv, asc) {
   const m = MANAGERS[id]; if (!m) return null;
-  const f = Math.pow(1.14, (lv || 1) - 1);
-  return { atk: Math.round(m.st.atk * f), hp: Math.round(m.st.hp * f), def: Math.round(m.st.def * f) };
+  const a = asc == null ? m.r : asc;
+  const pct = 2 * (a + 1) + 0.4 * ((lv || 1) - 1);
+  const w = m.st; // Gewichtung je Manager (Angriff/Leben/Verteidigung)
+  const tot = w.atk / 6 + w.hp / 60 + w.def / 2;
+  const f = (x) => +(pct * (3 * x / tot)).toFixed(1);
+  return { atk: f(w.atk / 6), hp: f(w.hp / 60), def: f(w.def / 2) };
 }
 export function rollManager(rand) {
   let x = rand() * 100, r = 0;
@@ -267,17 +276,21 @@ export function rollManager(rand) {
 
 /* ---------- Maskottchen (kämpfen von der Ringseite mit) ---------- */
 export const PETS = {
-  corgi: { name: 'Bodo', kind: 'Corgi', fam: 'fell', r: 0, atk: 'Wadenbiss', dmg: 0.30, int: 3.0 },
-  cat: { name: 'Mieze', kind: 'Katze', fam: 'fell', r: 0, atk: 'Krallenwirbel', dmg: 0.26, int: 2.6 },
-  pug: { name: 'Mops', kind: 'Mops', fam: 'fell', r: 0, atk: 'Bauchklatscher', dmg: 0.34, int: 3.4 },
-  goose: { name: 'Gustav', kind: 'Gans', fam: 'feder', r: 0, atk: 'Schnabelhieb', dmg: 0.28, int: 2.8 },
-  owl: { name: 'Uhu', kind: 'Eule', fam: 'feder', r: 1, atk: 'Sturzflug', dmg: 0.42, int: 2.8 },
-  hedgehog: { name: 'Pixel', kind: 'Igel', fam: 'fell', r: 1, atk: 'Stachelrolle', dmg: 0.44, int: 2.8 },
-  croc: { name: 'Kroko', kind: 'Krokodil', fam: 'schuppe', r: 1, atk: 'Schwanzpeitsche', dmg: 0.5, int: 3.2 },
-  eagle: { name: 'Adler', kind: 'Adler', fam: 'feder', r: 2, atk: 'Krallengriff', dmg: 0.7, int: 2.6 },
-  panther: { name: 'Shadow', kind: 'Panther', fam: 'fell', r: 2, atk: 'Schattensprung', dmg: 0.75, int: 2.7 },
-  dragon: { name: 'Ignis', kind: 'Drache', fam: 'schuppe', r: 3, atk: 'Feueratem', dmg: 1.2, int: 2.4 },
+  frog: { name: 'Quaki', kind: 'Frosch', fam: 'flink', r: 0, atk: 'Frog Splash', dmg: 0.30, int: 3.0 },
+  bulldog: { name: 'Brutus', kind: 'Bulldogge', fam: 'kraft', r: 0, atk: 'Bulldog', dmg: 0.34, int: 3.4 },
+  raccoon: { name: 'Ricky', kind: 'Waschbär', fam: 'flink', r: 0, atk: 'Schiri ablenken', dmg: 0.26, int: 2.6 },
+  parrot: { name: 'Polly', kind: 'Papagei', fam: 'flink', r: 0, atk: 'Trash Talk', dmg: 0.28, int: 2.8 },
+  kangaroo: { name: 'Skippy', kind: 'Känguru', fam: 'kraft', r: 1, atk: 'Superkick', dmg: 0.44, int: 2.8 },
+  octopus: { name: 'Okto', kind: 'Krake', fam: 'mystik', r: 1, atk: 'Octopus Hold', dmg: 0.42, int: 2.8 },
+  cobra: { name: 'Kaa', kind: 'Kobra', fam: 'mystik', r: 1, atk: 'Cobra Clutch', dmg: 0.5, int: 3.2 },
+  gorilla: { name: 'King', kind: 'Gorilla', fam: 'kraft', r: 2, atk: 'Gorilla Press', dmg: 0.72, int: 2.7 },
+  tiger: { name: 'Raja', kind: 'Tiger', fam: 'kraft', r: 2, atk: 'Tiger Driver', dmg: 0.7, int: 2.6 },
+  dragon: { name: 'Ignis', kind: 'Drache', fam: 'mystik', r: 3, atk: 'Pyro-Atem', dmg: 1.2, int: 2.4 },
 };
+export const PET_FAM = { kraft: 'Kraftpakete', flink: 'Flitzer', mystik: 'Mystiker' };
+// alte Maskottchen (v1) -> neue
+export const PET_MIGRATE = { corgi: 'bulldog', cat: 'raccoon', pug: 'frog', goose: 'parrot', owl: 'kangaroo', hedgehog: 'octopus', croc: 'cobra', eagle: 'tiger', panther: 'gorilla' };
+export const PET_STAR_MAX = 5;
 export const PET_ODDS = [70, 25, 4.5, 0.5];
 export const PET_RAR = ['Gewöhnlich', 'Selten', 'Episch', 'Legendär'];
 export function rollPet(rand) {
@@ -292,7 +305,13 @@ export function petPassive(pets) {
   pets.forEach((p) => { if (p && PETS[p.id]) fams[PETS[p.id].fam] = (fams[PETS[p.id].fam] || 0) + 1; });
   return Object.values(fams).reduce((a, n) => a + (n >= 2 ? 3 * n : 0), 0);
 }
-export const petSlots = (fame) => (fame >= 50000 ? 3 : fame >= 3000 ? 2 : 1);
+// Plätze hängen (wie beim Vorbild) an der Seltenheit des Wrestlers
+export const PET_SLOTS_BY_R = [1, 2, 2, 3, 3];
+export const WORK_SLOTS_BY_R = [1, 1, 2, 2, 3];
+export const petSlots = (p) => PET_SLOTS_BY_R[Math.min(4, (WRESTLERS[p && p.wr] || WRESTLERS.rookie).r)];
+export const workSlots = (p) => WORK_SLOTS_BY_R[Math.min(4, (WRESTLERS[p && p.wr] || WRESTLERS.rookie).r)];
+// Crafting: 3 Maskottchen derselben Seltenheit -> 1 zufälliges der nächsten Seltenheit
+export function craftPet(r, rand) { const pool = Object.keys(PETS).filter((k) => PETS[k].r === r + 1); return pool.length ? pool[Math.floor(rand() * pool.length)] : null; }
 
 /* ---------- Promotions (PvE-Karriere) ---------- */
 export const PROMOS = [
@@ -315,7 +334,8 @@ export function opponent(promo, idx, loop = 0) {
   // Gegner wachsen mit der Ausrüstung, die man bei diesem Fortschritt erwarten kann
   const L = 1 + step * BAL.lPerStep;
   const ex = expectedStats(L);
-  const f = BAL.oppF * (title ? BAL.titleF : BAL.oppMin + (1 - BAL.oppMin) * (Math.min(idx, PER_PROMO) / PER_PROMO));
+  const easy = !loop && !promo && idx < 3 ? [0.45, 0.62, 0.8][idx] : 1; // Einstieg: die ersten Gegner sind auch ohne Ausrüstung schlagbar
+  const f = easy * BAL.oppF * (title ? BAL.titleF : BAL.oppMin + (1 - BAL.oppMin) * (Math.min(idx, PER_PROMO) / PER_PROMO));
   const st = {
     hp: Math.round(ex.hp * f * 1.1), atk: Math.round(ex.atk * f * 0.95), def: Math.round(ex.def * f),
     reg: +(Math.min(6, 0.2 + promo * 0.5)).toFixed(1), crt: Math.min(40, 3 + promo * 3), cmb: Math.min(40, 2 + promo * 3),
@@ -362,7 +382,7 @@ export const LEAGUES = [
   { name: 'Legende', min: 4000, color: '#FF6AD5', reward: 1000 },
 ];
 export const leagueOf = (t) => { let i = 0; LEAGUES.forEach((l, k) => { if (t >= l.min) i = k; }); return i; };
-export const PVP_PER_DAY = 30;
+export const PVP_PER_DAY = 100;
 export function trophyDelta(myT, oppT, win) {
   const d = Math.max(-200, Math.min(200, oppT - myT));
   return win ? Math.max(2, Math.round(10 + d / 25)) : -Math.max(2, Math.round(8 - d / 30));
@@ -377,7 +397,7 @@ export function simulate(a, b, seed, opts = {}) {
   const mk = (f, side) => ({
     side, name: f.name, st: f.st, hp: f.st.hp, max: f.st.hp, next: 0.4 + r() * 0.6, stun: 0,
     moves: (f.moves || []).map((id) => SKILLS.find((s) => s.id === id)).filter((s) => s && s.move),
-    pets: (f.pets || []).filter((p) => p && PETS[p.id]).map((p) => ({ ...PETS[p.id], star: p.star || 1, next: 1 + r() * 1.5 })),
+    pets: (f.pets || []).filter((p) => p && PETS[p.id]).map((p) => ({ ...PETS[p.id], id: p.id, star: p.star || 1, next: 1 + r() * 1.5 })),
   });
   const A = mk(a, 'a'), B = mk(b, 'b');
   const ev = [];
@@ -417,7 +437,7 @@ export function simulate(a, b, seed, opts = {}) {
           pet.next = pet.int;
           const d = Math.max(1, Math.round(x.st.atk * pet.dmg * (1 + (pet.star - 1) * 0.35)));
           y.hp -= d;
-          ev.push({ t, s: x.side, k: 'pet', d, l: pet.atk, hp: Math.max(0, y.hp) });
+          ev.push({ t, s: x.side, k: 'pet', d, l: pet.atk, id: pet.id, hp: Math.max(0, y.hp) });
         }
       }
     }
@@ -445,9 +465,24 @@ export const CARD_SETS = [
   ['Tour', ['Bus', 'Flugzeug', 'Hotel', 'Tokio', 'Mexiko', 'New York', 'London', 'Berlin', 'Rio']],
   ['Fans', ['Plakat', 'Maske', 'Trikot', 'Autogramm', 'Selfie', 'Schaumhand', 'Trommel', 'Fahne', 'Welle']],
   ['Training', ['Seilspringen', 'Kniebeugen', 'Bankdrücken', 'Sprint', 'Proteinshake', 'Dehnen', 'Sparring', 'Eisbad', 'Schlaf']],
-  ['Maskottchen', ['Corgi', 'Katze', 'Mops', 'Gans', 'Eule', 'Igel', 'Krokodil', 'Adler', 'Drache']],
+  ['Maskottchen', ['Frosch', 'Bulldogge', 'Waschbär', 'Papagei', 'Känguru', 'Krake', 'Kobra', 'Gorilla', 'Drache']],
   ['Legenden', ['Der Riese', 'Der Showman', 'Die Bestie', 'Der Flieger', 'Die Königin', 'Der Techniker', 'Der Rebell', 'Der Clown', 'Die Legende']],
   ['Kosmos', ['Mond-Ring', 'Sternen-Seil', 'Komet', 'Nebel', 'Planet', 'Rakete', 'Satellit', 'Galaxie', 'Urknall']],
+];
+// Bild je Sammelkarte (Set-Index -> 9 Bilder aus img/, 'gear:belt:3' = eingefärbtes Ausrüstungsteil)
+export const CARD_ART = [
+  ['venue1', 'i-trophy', 's-bump', 'e-tag', 'pet-raccoon', 's-promo', 'e-hardcore', 's-cardio', 'venue5'],
+  ['venue4', 'venue7', 'venue2', 'venue3', 's-promo', 's-crowd', 'i-card', 'i-fame', 's-tv'],
+  ['s-powerbomb', 's-suplex', 's-moonsault', 's-spear', 's-bump', 's-chokeslam', 's-flurry', 's-clothes', 's-dropkick'],
+  ['s-scout', 's-merch', 's-heel', 'gear:tape:1', 's-hulk', 's-promo', 's-scout', 'koffer2', 's-tv'],
+  ['gear:belt:0', 'gear:belt:1', 'gear:belt:2', 'gear:belt:3', 'gear:belt:5', 'gear:belt:4', 'gear:belt:6', 'gear:belt:3', 'gear:belt:7'],
+  ['e-hardcore', 'e-ladder', 'e-hardcore', 's-chain', 'e-cage', 's-chain', 's-iron', 's-heel', 'e-royal'],
+  ['venue0', 'venue6', 'venue2', 'venue5', 'venue1', 'venue3', 'venue4', 'venue7', 'venue6'],
+  ['s-crowd', 'gear:mask:2', 'gear:tights:1', 'i-card', 's-crowd', 's-jab', 's-flurry', 'e-royal', 's-crowd'],
+  ['s-cardio', 's-hulk', 's-hulk', 's-second', 'i-protein', 's-roll', 's-jab', 's-iron', 's-second'],
+  ['pet-frog', 'pet-bulldog', 'pet-raccoon', 'pet-parrot', 'pet-kangaroo', 'pet-octopus', 'pet-cobra', 'pet-gorilla', 'pet-dragon'],
+  ['wr-brecher', 'wr-blitz', 'wr-wikinger', 'wr-lucha', 'wr-titanin', 'wr-samurai', 'wr-phantom', 'wr-rookie', 'wr-kaiser'],
+  ['koffer3', 'l-4', 'i-fame', 'venue6', 'i-gem', 's-legend', 's-moonsault', 'koffer3', 's-legend'],
 ];
 export const CARD_PACK = { cost: 100, n: 5 };
 export function openPack(rand) {
@@ -491,7 +526,7 @@ export function eventOpponent(evIdx, stage) {
 }
 export function eventReward(evIdx, stage) {
   const e = EVENTS[evIdx];
-  const n = { gems: 20 + stage * 10, cans: 1 + Math.floor(stage / 2), hearts: 5 + stage * 3, chest: 1, protein: 400 + stage * 200 }[e.reward];
+  const n = { gems: Math.min(150, 20 + stage * 4), cans: 1 + Math.floor(stage / 5), hearts: 5 + stage, chest: 1, protein: 400 + stage * 200 }[e.reward];
   return { k: e.reward, n };
 }
 
@@ -506,14 +541,15 @@ export const trainTime = (lv) => Math.min(8 * 3600, Math.round(60 * Math.pow(1.6
 export const PROTEIN_PER_H = 120, PROTEIN_CAP_H = 8;
 
 /* ---------- Stables (Teams) ---------- */
-export const STABLE_MAX = 30;
-export const stableLvXp = (lv) => Math.round(1000 * Math.pow(1.6, lv - 1));
-export const stableBoostOf = (lv) => Math.min(0.5, (lv - 1) * 0.03);
-export const STABLE_XP = { workout: 30, pvp: 10, quests: 250, gift: 400 };
+export const STABLE_MAX = 50; // Mitglieder
+export const STABLE_LV_MAX = 100;
+export const stableLvXp = (lv) => Math.round(1000 * Math.pow(1.12, lv - 1));
+export const stableBoostOf = (lv) => Math.min(0.6, (lv - 1) * 0.006);
+export const STABLE_XP = { workout: 30, pvp: 15, quests: 250, gift: 100 };
 
 /* ---------- Tagesquests ---------- */
 export const QUESTS = [
-  { id: 'win', name: 'Gewinne 60 Matches', n: 60, pts: 25 },
+  { id: 'win', name: 'Gewinne 20 Matches', n: 20, pts: 25 },
   { id: 'pvp', name: 'Gewinne 5 Ranglisten-Kämpfe', n: 5, pts: 25 },
   { id: 'roll', name: 'Öffne 150 Koffer', n: 150, pts: 25 },
   { id: 'skill', name: 'Verbessere 2 Skills', n: 2, pts: 25 },
@@ -523,9 +559,9 @@ export const QUESTS = [
 export const QUEST_MILESTONES = [{ pts: 25, k: 'gems', n: 20 }, { pts: 50, k: 'keys', n: 1 }, { pts: 100, k: 'gems', n: 60 }, { pts: 150, k: 'chest', n: 1 }];
 
 /* ---------- Prestige (Koffer) ---------- */
-export const PRESTIGE_LV = 40; // ab Koffer-Lv 40: Koffer zurück auf 1, dafür +25 % Geld und +4 Gegenstand-Level dauerhaft, Edelsteine
-export const PRESTIGE_ILV = 4;
-export const prestigeGems = (n) => 300 + n * 200;
+export const PRESTIGE_LV = 55; // ab Koffer-Lv 40: Koffer zurück auf 1, dafür +25 % Geld und +4 Gegenstand-Level dauerhaft, Edelsteine
+export const PRESTIGE_ILV = 2;
+export const prestigeGems = (n) => Math.min(500, 200 + n * 50);
 
 /* ---------- Zahlen schön anzeigen ---------- */
 export function fmt(n) {
@@ -545,7 +581,7 @@ export function newPlayer(name = 'Rookie') {
     money: 50, gems: 100, fame: 0, hearts: 10, cans: 3, protein: 0, keys: {},
     koffer: 1, charges: 10, chargeT: 0, rolls: 0, auto: false, autoMin: 0,
     gear: {}, promo: 0, idx: 0, wins: 0, losses: 0, titles: 0, loop: 0,
-    skills: {}, moves: [], mgr: null, mgrs: {}, pets: [], petBox: {}, train: {}, trainJob: null, proteinT: Date.now(),
+    skills: {}, moves: [], mgr: null, mgrs: {}, pets: [], petBox: {}, train: {}, jobs: [], proteinT: Date.now(),
     trophies: 0, pvpDay: '', pvpLeft: PVP_PER_DAY, bestLeague: 0,
     cards: {}, setsDone: {}, quests: null, wheelFree: '', daily: {}, events: {},
     stableBoost: 0, prestige: 0, speedUntil: 0, cloverUntil: 0, look: { skin: 0, hair: 0, color: 0 },

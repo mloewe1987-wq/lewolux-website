@@ -210,6 +210,8 @@ export function drawWrestler(c, f, x, y, s, dir, pose, opt = {}) {
 }
 
 const VIMG = [];
+const PIMG = {};
+function petImg(id) { if (!PIMG[id]) { const im = new Image(); im.src = `img/pet-${id}.webp?v=2`; PIMG[id] = im; } return PIMG[id]; }
 export function preloadVenues(onload) {
   for (let i = 0; i < 8; i++) { const im = new Image(); im.decoding = 'async'; im.onload = () => onload && onload(i); im.src = `img/venue${i}.webp?v=1`; VIMG[i] = im; }
 }
@@ -219,7 +221,7 @@ export class RingScene {
     this.cv = canvas; this.c = canvas.getContext('2d');
     this.venue = 0; this.bg = null; this.t = 0; this.fx = []; this.texts = []; this.shake = 0; this.flash = 0;
     this.A = null; this.B = null; this.ref = { x: 0, pose: 'stand', count: 0 };
-    this.crowdSeed = 1; this.hype = 0.3; this.confetti = [];
+    this.crowdSeed = 1; this.hype = 0.3; this.confetti = []; this.flyers = [];
     this.resize();
     if (document.fonts) document.fonts.load('40px Bebas').then(() => { this.bg = null; }).catch(() => {});
   }
@@ -475,6 +477,11 @@ export class RingScene {
     this.ref = { x: G.cx, pose: 'stand' };
   }
   posed(f, name, dur = 0.18) { if (f.target === name || !POSES[name]) return; f.from = { ...f.pose }; f.target = name; f.pt = 0; f.pd = dur; }
+  spawnPet(id, side, tx, ty) {
+    const G = this.geo(), im = petImg(id);
+    const sx = side === 'a' ? G.left + G.ringW * 0.05 : G.right - G.ringW * 0.05, sy = G.h * 0.96;
+    this.flyers.push({ im, sx, sy, tx, ty, t: 0, dir: side === 'a' ? 1 : -1, hit: 0 });
+  }
   popText(text, x, y, col = '#fff', big = false) { this.texts.push({ text, x, y, col, t: 0, big }); }
   burst(x, y, col = '#fff', n = 10) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 60 + Math.random() * 160; this.fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, t: 0, life: 0.5 + Math.random() * 0.3, col, s: 2 + Math.random() * 3 }); } }
   party() { const G = this.geo(); for (let i = 0; i < 90; i++) this.confetti.push({ x: Math.random() * G.w, y: -Math.random() * G.h * 0.5, vy: 60 + Math.random() * 90, vx: -30 + Math.random() * 60, r: Math.random() * 6, col: ['#ffd23f', '#ff2d7a', '#22d3ee', '#7c5cff', '#ffffff'][i % 5], t: 0 }); }
@@ -530,6 +537,16 @@ export class RingScene {
       c.restore();
     }
     this.drawRingFront(c, G, V);
+    // Maskottchen springen von der Ringseite zum Gegner
+    for (const f of this.flyers) {
+      f.t += dt;
+      const sz = 62 * G.s * 1.15;
+      let x, y, a = 1, rot = 0;
+      if (f.t < 0.42) { const u = f.t / 0.42; x = f.sx + (f.tx - f.sx) * u; y = f.sy + (f.ty - f.sy) * u - Math.sin(u * Math.PI) * G.h * 0.28; rot = f.dir * u * 0.5; }
+      else { if (!f.hit) { f.hit = 1; this.burst(f.tx, f.ty, '#ffd23f', 12); this.shake = Math.max(this.shake, 0.35); } const u = (f.t - 0.42) / 0.5; x = f.tx - f.dir * u * G.ringW * 0.12; y = f.ty - Math.sin(Math.min(1, u) * Math.PI) * G.h * 0.12 + u * G.h * 0.1; a = Math.max(0, 1 - u); rot = -f.dir * u * 0.6; }
+      if (f.im.complete && f.im.naturalWidth) { c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(rot); c.scale(f.dir, 1); c.drawImage(f.im, -sz / 2, -sz / 2, sz, sz); c.restore(); }
+    }
+    this.flyers = this.flyers.filter((f) => f.t < 0.95);
     if (this.deco) this.decoFront(c, G);
     // Effekte
     for (const p of this.fx) {
@@ -598,7 +615,7 @@ export class Director {
       this.later(0.35, () => { if (!this.fin) { f.down = 0; this.S.posed(f, 'guard', 0.3); } });
     });
   }
-  head(f) { const G = this.S.geo(); return { x: f.x, y: G.mat - 112 * G.s - (f.lift > 0 ? f.lift : 0) }; }
+  head(f) { const G = this.S.geo(); return { x: f.x, y: G.mat - 132 * G.s - (f.lift > 0 ? f.lift : 0) }; }
   base(f) {
     const G = this.S.geo(), gap = G.ringW * 0.3;
     const sway = Math.sin(this.t * 1.1 + (f.side === 'b' ? 2 : 0)) * G.ringW * 0.012;
@@ -647,8 +664,9 @@ export class Director {
       return;
     }
     if (e.k === 'pet') {
-      S.popText(`${e.l} −${shortN(e.d)}`, H.x, H.y - 30, '#ffd23f');
-      S.burst(H.x, H.y + 30, '#ffd23f', 8); this.sx('pet');
+      S.popText(`${e.l}! −${shortN(e.d)}`, H.x, H.y - 30, '#ffd23f');
+      if (e.id) S.spawnPet(e.id, e.s, H.x, H.y + 36 * S.geo().s); else S.burst(H.x, H.y + 30, '#ffd23f', 8);
+      this.sx('pet'); this.onPet && this.onPet(e.s, e.id);
     } else if (e.k === 'move') {
       S.popText(e.l.toUpperCase() + '!', S.geo().cx, S.geo().h * 0.24, '#ff4fa3', true);
       S.hype = Math.min(1, S.hype + 0.15);
@@ -766,7 +784,7 @@ export class Director {
       };
     } else if (n.includes('moon')) {
       // erst umhauen, dann auf die Ecke und Rückwärtssalto
-      const cornerX = a.side === 'a' ? G.left + G.inset * 0.55 : G.right - G.inset * 0.55, top = 62 * s;
+      const cornerX = a.side === 'a' ? G.left + G.ringW * 0.07 : G.right - G.ringW * 0.07, top = 58 * s;
       run = (dt) => {
         k += dt;
         if (k < 0.2) { S.posed(a, 'elbow', 0.07); if (!d._f) { d._f = 1; S.burst(d.x, G.mat - 100 * s, '#ffffff', 6); this.sx('hit'); } const u = clamp01(k / 0.2); d.rot = -PI / 2 * u; d.lift = this.lieLift(d) * u; }
@@ -810,7 +828,7 @@ export class Director {
     W.dir = W.home; Lz.dir = Lz.home;
     let k = 0, counted = 0; const R = S.ref;
     this.lock = 1;
-    const raise = () => { this.sx('bell'); S.posed(W, 'win', 0.35); R.pose = 'raise'; R.tx = W.x + W.dir * -40 * G.s; R.dir = W.dir; S.hype = 1; };
+    const raise = () => { this.sx('bell'); S.posed(W, 'win', 0.35); R.pose = 'raise'; R.tx = W.x - W.dir * 78 * G.s; R.dir = W.dir; S.hype = 1; };
     this.fin = (dt) => {
       k += dt;
       if (res.method === 'decision') {
@@ -828,22 +846,30 @@ export class Director {
         if (k > 2.6) S.posed(W, Math.floor(k * 1.4) % 2 ? 'win' : 'taunt', 0.25);
         return k > 3.7;
       }
-      // Pin: Cover, Ringrichter zählt mit Mattenschlägen 1-2-3
-      if (k > 0.7 && !this._cover) { this._cover = 1; W.ctl = 1; W.x = Lz.x - W.dir * 6 * G.s; S.posed(W, 'kneel', 0.25); R.pose = 'count'; R.tx = Lz.x + Lz.dir * -60 * G.s; R.dir = W.dir; }
-      const slapT = [1.15, 1.75, 2.35];
-      if (counted < 3 && k > slapT[counted]) {
-        counted++; R.slap = 1; setTimeout(() => { R.slap = 0; }, 140);
-        S.popText(String(counted), G.cx, G.h * 0.3, counted === 3 ? '#ffd23f' : '#ffffff', true); this.sx('count', counted);
-        if (counted === 3) S.hype = 1;
+      // Pin: Cover (Sieger liegt quer auf dem Gegner), Ringrichter zählt mit Mattenschlägen – manchmal Kickout bei 2!
+      if (this._kick == null) this._kick = Math.random() < 0.38 ? 1 : 0;
+      const T0 = this._kick ? 2.6 : 0; // Zeitversatz durch den Kickout
+      const cover = () => { W.ctl = 1; W.x = Lz.x + W.dir * 4 * G.s; W.rot = PI / 2 * 0.92; W.lift = this.lieLift(W) + 20 * G.s; S.posed(W, 'lie', 0.2); R.pose = 'count'; R.tx = Lz.x - Lz.dir * 70 * G.s; R.dir = -Lz.dir; };
+      const uncover = () => { W.rot = 0; W.lift = 0; W.ctl = 0; W.x = Lz.x - W.dir * 70 * G.s; S.posed(W, 'guard', 0.2); R.pose = 'stand'; };
+      const slap = (n, t) => { if (counted < n && k > t) { counted = n; R.slap = 1; setTimeout(() => { R.slap = 0; }, 140); S.popText(String(n), G.cx, G.h * 0.3, n === 3 ? '#ffd23f' : '#ffffff', true); this.sx('count', n); if (n === 3) S.hype = 1; } };
+      if (k > 0.7 && !this._cover) { this._cover = 1; cover(); }
+      if (this._kick) {
+        if (this._cover === 1) { slap(1, 1.15); slap(2, 1.75); }
+        if (k > 2.15 && this._cover === 1) { this._cover = 2; counted = 0; uncover(); Lz.rot = -PI / 2 + 0.5; S.popText('KICKOUT!', G.cx, G.h * 0.36, '#2fd3ff', true); S.hype = 1; S.shake = 0.5; this.sx('whoosh'); }
+        if (k > 2.45 && k < 2.6) Lz.rot = -PI / 2;
+        if (k > 2.6 && this._cover === 2) { this._cover = 3; S.posed(W, 'taunt', 0.2); S.popText('NOCHMAL!', G.cx, G.h * 0.26, '#ff4fa3', true); }
+        if (k > 3.1 && this._cover === 3) { this._cover = 4; S.shake = 0.8; S.burst(Lz.x, G.mat - 8, '#ffffff', 14); this.sx('slam'); S.posed(W, 'smash', 0.08); }
+        if (k > 3.35 && this._cover === 4) { this._cover = 5; cover(); }
       }
-      if (k > 2.75 && !this._raised) { this._raised = 1; W.ctl = 0; W.x = this.base(W); raise(); }
-      if (k > 3.1) S.posed(W, Math.floor(k * 1.4) % 2 ? 'win' : 'taunt', 0.25);
-      return k > 4.0;
+      if (!this._kick || this._cover >= 5) { slap(1, 1.15 + T0 + (this._kick ? 0.1 : 0)); slap(2, 1.75 + T0 + (this._kick ? 0.1 : 0)); slap(3, 2.35 + T0 + (this._kick ? 0.1 : 0)); }
+      if (counted >= 3 && k > 2.75 + T0 && !this._raised) { this._raised = 1; W.ctl = 0; W.rot = 0; W.lift = 0; W.x = this.base(W); raise(); }
+      if (k > 3.1 + T0) S.posed(W, Math.floor(k * 1.4) % 2 ? 'win' : 'taunt', 0.25);
+      return k > 4.0 + T0;
     };
   }
   end() {
     if (this.done) return; this.done = true;
-    this._raised = this._cover = this._fall = this._hold = this._tap = this._d = 0;
+    this._raised = this._cover = this._fall = this._hold = this._tap = this._d = 0; this._kick = null;
     const S = this.S; S.hype = 0.35; S.ref.pose = 'stand'; S.ref.tx = null; S.ref.slap = 0;
     this.fin = null; this.acts = []; this.timers = []; this.lock = 0; this.busy = 0;
     this.onEnd && this.onEnd(this.res);
