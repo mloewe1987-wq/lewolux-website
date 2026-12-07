@@ -30,7 +30,7 @@ export class Builder {
       sb.off = new THREE.Vector3(bb.x1 + 3 - x0, -y0 * PH, (bb.z0 + bb.z1) / 2 - (z0 + z1) / 2);
       sb.w = x1 - x0; extra = Math.max(extra, x1 - x0 + 3);
     }
-    this.fbb = { ...bb, x1: bb.x1 + extra };
+    this.fbb = { ...bb, x1: bb.x1 + extra, x0: bb.x0 - 9 };
     this.tick = (dt, now) => this.update(dt, now);
     S.tickers.add(this.tick);
     frame(this.fbb, { snap: true });
@@ -123,30 +123,33 @@ export class Builder {
     if (!gr.has(this.selKey)) { this.selKey = gr.keys().next().value || null; this.markSel(); }
   }
   bindItem(b, k) {
-    let down = null, lp = 0, dragging = false;
+    // Teile müssen selbst gezogen werden: Antippen wählt nur aus und zeigt den Platz
+    let down = null, dragging = false, scrolling = false, sl0 = 0;
     b.addEventListener('pointerdown', (e) => {
       if (this.waiting) return;
       e.preventDefault();
-      down = { x: e.clientX, y: e.clientY, t: performance.now() }; dragging = false;
+      down = { x: e.clientX, y: e.clientY, t: performance.now() }; dragging = false; scrolling = false; sl0 = this.o.tray.scrollLeft;
       this.selKey = k; this.markSel(); SFX.pick();
       b.setPointerCapture(e.pointerId);
-      clearTimeout(lp);
-      lp = setTimeout(() => { if (down && !dragging) { down = null; this.placeAll(k); } }, 520);
     });
     b.addEventListener('pointermove', (e) => {
       if (!down) return;
-      if (!dragging && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) { dragging = true; clearTimeout(lp); this.startDrag(k, e); }
+      const dx = e.clientX - down.x, dy = e.clientY - down.y;
+      if (!dragging && !scrolling) {
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.3) scrolling = true;
+        else if (Math.hypot(dx, dy) > 8) { dragging = true; this.startDrag(k, e); }
+      }
+      if (scrolling) this.o.tray.scrollLeft = sl0 - dx;
       if (dragging) this.moveDrag(e);
     });
     const up = (e) => {
-      clearTimeout(lp);
       if (!down) return;
       if (dragging) this.endDrag(e);
-      else this.placeNext(k);
-      down = null; dragging = false;
+      else if (!scrolling) { this.hint(); this.o.tapHint && this.o.tapHint(); }
+      down = null; dragging = false; scrolling = false;
     };
     b.addEventListener('pointerup', up);
-    b.addEventListener('pointercancel', () => { clearTimeout(lp); if (dragging) this.cancelDrag(); down = null; dragging = false; });
+    b.addEventListener('pointercancel', () => { if (dragging) this.cancelDrag(); down = null; dragging = false; });
   }
   candidates(k) { return this.cur ? this.cur.filter((p) => !p._done && !p._busy && trayKey(p) === k) : []; }
   centerOf(p) { const [fw, fd] = footprint(p); const v = new THREE.Vector3(p.x + fw / 2, (p.y + p.h / 2) * PH, p.z + fd / 2); if (p.sub && this.subName === p.sub) v.add(this.subs.get(p.sub).off); return v; }
@@ -154,18 +157,19 @@ export class Builder {
   startDrag(k, e) {
     const c = this.candidates(k); if (!c.length) return;
     S.dragLock = true;
-    this.drag = { k, mesh: partMesh({ ...c[0], x: 0, z: 0 }), y: c[0].y * PH, near: null };
+    const it = this.o.tray.querySelector('.titem.sel'), r = it ? it.getBoundingClientRect() : null;
+    this.drag = { k, mesh: partMesh({ ...c[0], x: 0, z: 0 }), y: c[0].y * PH, near: null, home: r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null };
     this.drag.mesh.scale.setScalar(1.08);
     this.group.add(this.drag.mesh);
     this.moveDrag(e);
   }
   moveDrag(e) {
     const d = this.drag; if (!d) return;
-    const px = e.clientX, py = e.clientY - 46;
+    const px = e.clientX, py = e.clientY - 70;
     // nächstes Ziel auf dem Bildschirm suchen
     let best = null, bd = 1e9;
     for (const p of this.candidates(d.k)) { const c = this.centerOf(p), s = toScreen(c.x, c.y, c.z); const dd = Math.hypot(s.x - px, s.y - py); if (dd < bd) { bd = dd; best = p; } }
-    const snapR = Math.max(46, Math.min(S.w, S.h) * 0.09);
+    const snapR = Math.max(56, Math.min(S.w, S.h) * 0.11);
     d.near = bd < snapR ? best : null;
     const target = d.near ? d.near : (best || this.candidates(d.k)[0]);
     if (target) d.y = target.y * PH + this.offOf(target).y;
@@ -185,9 +189,17 @@ export class Builder {
     S.dragLock = false; this.drag = null;
     for (const g of this.ghosts.values()) g.scale.setScalar(1);
     if (d.near) { this.group.remove(d.mesh); this.place(d.near, d.mesh.position.clone().sub(this.offOf(d.near))); }
-    else { SFX.wrong(); this.flyAway(d.mesh); }
+    else { SFX.wrong(); this.flyBack(d); }
   }
   cancelDrag() { const d = this.drag; if (!d) return; S.dragLock = false; this.drag = null; this.flyAway(d.mesh); }
+  flyBack(d) {
+    // Teil fliegt zurück in die Ablage
+    const mesh = d.mesh, p0 = mesh.position.clone();
+    const ray = new THREE.Raycaster(), h = d.home || { x: S.w / 2, y: S.h - 60 };
+    ray.setFromCamera(new THREE.Vector2(h.x / S.w * 2 - 1, -(h.y / S.h) * 2 + 1), S.camera);
+    const p1 = ray.ray.origin.clone().addScaledVector(ray.ray.direction, 6);
+    this.anim(0.32, (t) => { const e = ease(t); mesh.position.lerpVectors(p0, p1, e); mesh.position.y += Math.sin(t * Math.PI) * 1.5; mesh.scale.setScalar(1.08 * (1 - e * 0.8)); }, () => this.group.remove(mesh));
+  }
   flyAway(mesh) {
     const p0 = mesh.position.clone();
     this.anim(0.28, (t) => { mesh.position.y = p0.y + t * 3; mesh.scale.setScalar(1.08 * (1 - t)); }, () => this.group.remove(mesh));

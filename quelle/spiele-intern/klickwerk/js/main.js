@@ -9,6 +9,8 @@ import { SFX, AUDIO, unlock, setMusic, haptic } from './audio.js';
 import * as G from './state.js';
 import { initPad } from './pad.js';
 import { FreeBuild } from './free.js';
+import { makeBox, makeBag, placeBags, ripBag } from './unbox.js';
+import { modelThumb as mthumb } from './icons.js';
 
 const P = G.P;
 const $ = (s, el = document) => el.querySelector(s);
@@ -97,6 +99,7 @@ function home() {
   T.screen = 'home'; ui.innerHTML = '';
   if (builder) { builder.destroy(); builder = null; }
   if (free) { free.destroy(); free = null; }
+  clearBags(); swipeOff();
   const next = P.build ? P.build.id : G.nextCareer();
   const disp = P.display && SET[P.display] ? P.display : null;
   if (disp) showModel(disp, { snap: true, zoom: 1.3 });
@@ -147,7 +150,7 @@ function intro() {
   P.seen.intro = 1; G.save();
   const l = layer(`<div class="panel intro"><div class="ph">Willkommen bei Klickwerk!</div>
     <p class="big">🧱 Bau berühmte Modelle Stein für Stein nach.</p>
-    <ul class="how"><li><b>Antippen</b> – das Teil springt an seinen Platz</li><li><b>Ziehen</b> – selbst einsetzen, es rastet ein</li><li><b>Gedrückt halten</b> – alle gleichen Teile auf einmal</li><li><b>Wischen</b> – Modell drehen, mit zwei Fingern zoomen</li></ul>
+    <ul class="how"><li><b>Wischen</b> – Karton aufschlitzen und Tüten aufreißen</li><li><b>Ziehen</b> – jedes Teil mit dem Finger auf seinen leuchtenden Platz ziehen, es rastet mit Klick ein</li><li><b>Antippen</b> – zeigt dir, wo das Teil hingehört</li><li><b>Wischen auf dem Tisch</b> – Modell drehen, mit zwei Fingern zoomen</li></ul>
     <label class="nm">Wie heißt du? <input id="nm" maxlength="14" value="${esc(P.name)}" autocomplete="off"></label>
     <div class="avs">${AVATARS.map((a, i) => `<button class="avp ${i === P.av ? 'sel' : ''}" data-av="${i}" data-nav>${a}</button>`).join('')}</div>
     <button class="btn y" data-close data-nav data-default>Los geht's!</button></div>`, 'modal');
@@ -182,26 +185,49 @@ function openBox(id) {
   // Prüfen: Karriere, besessen oder schon gebaut
   const ok = G.nextCareer() === id || P.owned[id] || P.done[id];
   if (!ok) return toast('Dieses Set hast du noch nicht.', '🔒');
-  const m = model(id), r = G.rarity(id);
+  const m = model(id), r = G.rarity(id), sr = SERIES.find((s) => s.id === st.s);
   ui.querySelectorAll('.screen,.layer').forEach((x) => x.remove());
-  const l = layer(`<div class="unbox" style="--sc:${SERIES.find((s) => s.id === st.s).c}">
-    <button class="x" data-back aria-label="Schließen">✕</button>
-    <div class="cube"><div class="lid"></div><div class="front">${boxCard(id, { cls: 'big' })}</div><div class="bags">${m.bags.map((b, i) => `<div class="bag" style="--i:${i}"><b>${i + 1}</b></div>`).join('')}</div></div>
-    <div class="ub-info"><h2>${st.n}</h2><p>${st.o} · <span class="rar r-${r}">${r}</span> ${RAR[r]}</p><p class="ub-n"><b>${m.total}</b> Teile · <b>${m.bags.length}</b> ${m.bags.length > 1 ? 'Tüten' : 'Tüte'} · <b>${m.steps.length}</b> Schritte</p></div>
-    <button class="btn y huge" id="open" data-nav data-default>Karton öffnen</button></div>`, 'unboxL');
-  fillThumbs(l);
-  showModel(id, { snap: false, spin: 0.12 }); view.visible = false; S.plinth.visible = false; S.matM.visible = true;
-  $('[data-back]', l).onclick = () => { closeLayer(l); home(); };
-  $('#open', l).onclick = () => {
-    SFX.box(); haptic(20); l.classList.add('opening');
-    setTimeout(() => SFX.bag(), 500);
-    setTimeout(() => { closeLayer(l); P.build = { id, step: 0, done: 0, t: 0 }; G.save(); startBuild(id, false); }, 1500);
+  clearView(); S.matM.visible = true; frame(m.bb, { snap: true });
+  const img = new Image(); img.src = mthumb(id, m.parts, 512);
+  const bagParts = m.bags.map((bg) => bg.flat());
+  const go = () => {
+    const box = makeBox({ id, name: st.n, series: sr.n, color: sr.c, parts: m.total, rar: r, rarC: { R: '#3aa6dd', SR: '#8a4fd0', SSR: '#e2563f', UR: '#d9a72e' }[r], img, bags: m.bags.map((_, i) => i + 1), bagParts, cx: (m.bb.x0 + m.bb.x1) / 2, cz: (m.bb.z0 + m.bb.z1) / 2, size: m.bb.size, bagSpots: bagSpots(m) });
+    const l = layer(`<div class="gest"><div class="gtop"><b>${st.n}</b><small>${m.total} Teile · ${m.bags.length} ${m.bags.length > 1 ? 'Tüten' : 'Tüte'} · <span class="rar r-${r}">${r}</span></small></div>
+      <div class="ghint"><span class="swipe"><i></i></span><b>Wisch über das Klebeband, um den Karton zu öffnen</b><button class="btn sm" id="open" data-nav data-default>Öffnen</button></div>
+      <button class="x" data-back aria-label="Schließen">✕</button></div>`, 'gestL');
+    $('[data-back]', l).onclick = () => { swipeOff(); box.dispose(); closeLayer(l); home(); };
+    const doOpen = async () => {
+      swipeOff(); l.classList.add('busy');
+      P.build = { id, step: 0, done: 0, t: 0 }; G.save();
+      const bags = await box.open();
+      closeLayer(l);
+      startBuild(id, false, bags);
+    };
+    $('#open', l).onclick = doOpen;
+    swipeOn(doOpen);
   };
+  if (img.complete) go(); else { img.onload = go; img.onerror = go; }
 }
+/** Liegeplätze der Tüten links neben der Bauunterlage */
+function bagSpots(m) {
+  const list = [];
+  m.bags.forEach((_, i) => { const col = Math.floor(i / 4); const v = new THREE.Vector3(m.bb.x0 - 3.5 - col * 5.4, 0, m.bb.z0 + 2.5 + (i % 4) * 6); v.ry = (i % 2 ? 0.25 : -0.2); list.push(v); });
+  return list;
+}
+/* Wischgeste auf der 3D-Fläche */
+let swipeFn = null;
+const cv = $('#c3d'); let sw0 = null;
+cv.addEventListener('pointerdown', (e) => { if (swipeFn) sw0 = { x: e.clientX, y: e.clientY }; });
+cv.addEventListener('pointermove', (e) => { if (swipeFn && sw0 && Math.hypot(e.clientX - sw0.x, e.clientY - sw0.y) > 70) { const f = swipeFn; sw0 = null; f(); } });
+cv.addEventListener('pointerup', () => { sw0 = null; });
+function swipeOn(fn) { swipeFn = () => { swipeOff(); fn(); }; S.dragLock = true; }
+function swipeOff() { swipeFn = null; S.dragLock = false; }
+let tableBags = [];
+function clearBags() { tableBags.forEach((b) => b && S.root.remove(b)); tableBags = []; }
 
 /* ================= BAUEN ================= */
 let buildT0 = 0, hud = null;
-function startBuild(id, resume) {
+function startBuild(id, resume, bags) {
   clearView(); ui.innerHTML = ''; T.screen = 'build';
   S.matM.visible = true;
   const st = SET[id];
@@ -219,10 +245,16 @@ function startBuild(id, resume) {
     tray: $('#tray', hud), marker: $('#marker'), startStep: P.build ? P.build.step : 0,
     progress: () => updHud(), stepDone: (s) => { P.build.step = s; P.build.done = builder.partsDone; G.partPlaced(0); G.save(); },
     bagDone: (b) => bagOverlay(b), done: () => finished(id),
+    tapHint: () => { if (!P.seen.drag) { P.seen.drag = 1; G.save(); } toast('Zieh das Teil mit dem Finger auf den leuchtenden Platz', '👆'); },
     subDone: (n) => toast(`${n} fertig – wird aufgesetzt!`, '🧩'),
   });
   buildT0 = performance.now();
   const startBag = builder.bagOf[builder.step] ?? 0;
+  // Tüten auf dem Tisch: aus dem Karton oder (beim Weiterbauen) direkt hinlegen
+  clearBags();
+  const spots = bagSpots(builder.m);
+  if (bags) tableBags = bags;
+  else { tableBags = builder.m.bags.map((bg, i) => (i < startBag || (i === startBag && builder.step !== builder.bagStart[startBag]) ? null : makeBag(i + 1, bg.flat()))); placeBags(tableBags.filter(Boolean), spots.filter((_, i) => tableBags[i])); }
   if (builder.step === 0 || builder.step === builder.bagStart[startBag]) bagOverlay(startBag); else builder.showStep();
   $('#pause', hud).onclick = pauseMenu;
   $('#hint', hud).onclick = () => { builder.hint(); SFX.tick(); };
@@ -241,20 +273,22 @@ function updHud() {
   hud.classList.toggle('subm', !!b.subName);
   $('#bpbar', hud).style.width = (done / tot * 100) + '%';
 }
-function bagOverlay(bi) {
+async function bagOverlay(bi) {
   const b = builder; if (!b) return;
-  const n = b.m.bags[bi].reduce((a, s) => a + s.length, 0);
-  const cols = [...new Set(b.m.bags[bi].flat().map((p) => p.c))].slice(0, 8);
-  const l = layer(`<div class="bagL"><div class="bagbig" id="bag"><div class="bagshine"></div><b>${bi + 1}</b><div class="bagparts">${cols.map((c, i) => `<i style="--c:${COLORS[c].hex};--i:${i}"></i>`).join('')}</div></div>
-    <p>Tüte <b>${bi + 1}</b> von ${b.m.bags.length} · ${n} Teile</p><button class="btn y" id="rip" data-nav data-default>Tüte aufreißen</button></div>`, 'bagLayer');
+  const n = b.m.bags[bi].reduce((a, st) => a + st.length, 0);
+  let bag = tableBags[bi];
+  if (!bag) { bag = makeBag(bi + 1, b.m.bags[bi].flat()); const sp = bagSpots(b.m)[bi]; bag.position.copy(sp); S.root.add(bag); tableBags[bi] = bag; }
+  const bb = b.m.bb;
+  const rip = await ripBag(bag, b.m.bags[bi].flat(), { x: (bb.x0 + bb.x1) / 2, z: (bb.z0 + bb.z1) / 2 + (bb.z1 - bb.z0) / 2 + 2 });
+  if (builder !== b) return;
+  const l = layer(`<div class="gest"><div class="ghint"><span class="swipe"><i></i></span><b>Tüte ${bi + 1} von ${b.m.bags.length} · ${n} Teile<br>Wisch über die Tüte, um sie aufzureißen</b><button class="btn sm" id="rip" data-nav data-default>Aufreißen</button></div></div>`, 'gestL');
   l.dataset.back = 'no';
-  const open = () => {
-    if (l.classList.contains('ripping')) return;
-    l.classList.add('ripping'); SFX.rip(); haptic(25);
-    setTimeout(() => SFX.pour(), 250);
-    setTimeout(() => { closeLayer(l); b.showStep(); }, 900);
+  const doRip = async () => {
+    if (l.classList.contains('busy')) return; swipeOff(); l.classList.add('busy'); closeLayer(l);
+    await rip.rip(); tableBags[bi] = null;
+    if (builder === b) { frame(b.fbb); b.showStep(); }
   };
-  $('#rip', l).onclick = open; $('#bag', l).onclick = open;
+  $('#rip', l).onclick = doRip; swipeOn(doRip);
 }
 function pauseMenu() {
   if (!builder) return;
@@ -276,7 +310,7 @@ const COMMENTS = ['Wow, so viele Details! 😍', 'Das steht jetzt in meinem Rega
 function finished(id) {
   const secs = Math.round((performance.now() - buildT0) / 1000);
   const res = G.finishSet(id, secs);
-  builder.destroy(); builder = null; hud = null; lastParts = 0;
+  builder.destroy(); builder = null; hud = null; lastParts = 0; clearBags();
   ui.innerHTML = '';
   showModel(id, { spin: 0.45 });
   SFX.done(); haptic(40);
@@ -537,7 +571,7 @@ function settings() {
     <button class="btn" id="mus" data-nav>${AUDIO.music ? '🎵 Musik an' : '🎵 Musik aus'}</button>
     <button class="btn" id="full" data-nav>⛶ Vollbild</button>
     <button class="btn red" id="reset" data-nav>Spielstand löschen</button></div>
-    <p class="hint">Steuerung: Antippen = einsetzen · Ziehen = selbst platzieren · Halten = alle gleichen Teile · Controller: A einsetzen, Y alle, LB/RB Teil wählen, rechter Stick dreht, LT/RT zoomt.</p>
+    <p class="hint">Steuerung: Teil auf seinen leuchtenden Platz ziehen · Antippen zeigt den Platz · Wischen öffnet Karton und Tüten · Controller: A einsetzen, Y alle gleichen Teile, LB/RB Teil wählen, rechter Stick dreht, LT/RT zoomt.</p>
     <button class="btn y" data-back data-nav data-default>Fertig</button></div>`, 'modal');
   $('[data-back]', l).onclick = () => closeLayer(l);
   $('#snd', l).onclick = (e) => { AUDIO.sfx = P.set.sfx = !AUDIO.sfx; G.save(); e.target.textContent = AUDIO.sfx ? '🔊 Klänge an' : '🔇 Klänge aus'; };

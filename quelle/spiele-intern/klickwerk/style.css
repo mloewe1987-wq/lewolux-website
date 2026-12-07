@@ -360,3 +360,21 @@ img.th.dark.ok { opacity: .9; }
 .subm .tl { background: var(--r); }
 .trayw:has(.tray:empty) .stepno { opacity: 0; }
 @media (max-width: 380px) { .stepno { min-width: 50px; font-size: 26px; } }
+
+/* Gesten-Hinweise (Karton / Tüte) */
+.layer.gestL { pointer-events: none !important; align-items: stretch; justify-content: stretch; }
+.gest { position: absolute; inset: 0; pointer-events: none; }
+.gest > * { pointer-events: auto; }
+.gtop { position: absolute; top: calc(10px + var(--sat)); left: 50%; transform: translateX(-50%); background: var(--cream); border-radius: 18px; padding: 8px 18px; box-shadow: var(--sh); text-align: center; display: flex; flex-direction: column; max-width: calc(100% - 120px); }
+.gtop b { font-family: 'Lilita'; font-weight: 400; font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gtop small { font-size: 12px; color: #8a6a4a; display: flex; gap: 6px; justify-content: center; align-items: center; }
+.gest .x { position: absolute; top: calc(12px + var(--sat)); right: 12px; }
+.ghint { position: absolute; left: 50%; bottom: calc(20px + var(--sab)); transform: translateX(-50%); background: rgba(43, 29, 20, .88); color: #fff; border-radius: 22px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 24px); box-shadow: var(--sh); }
+.ghint b { font-size: 15px; line-height: 1.3; }
+.ghint .btn { flex: none; }
+.swipe { position: relative; width: 54px; height: 40px; flex: none; }
+.swipe::before { content: ''; position: absolute; left: 4px; right: 4px; top: 18px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .3); }
+.swipe i { position: absolute; top: 4px; left: 0; font-style: normal; font-size: 26px; animation: swipe 1.3s infinite ease-in-out; }
+.swipe i::before { content: '👆'; }
+@keyframes swipe { 0% { transform: translateX(0) rotate(-10deg); opacity: 0 } 15% { opacity: 1 } 70% { transform: translateX(30px) rotate(10deg); opacity: 1 } 100% { transform: translateX(34px); opacity: 0 } }
+.gestL.busy .ghint { opacity: 0; transition: opacity .2s; }
+.ghint .btn { color: var(--ink); }
