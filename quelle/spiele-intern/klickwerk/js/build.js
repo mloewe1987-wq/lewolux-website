@@ -1,0 +1,318 @@
+// Klickwerk – Bau-Modus: Schritt für Schritt, Teile ziehen oder antippen, Einrasten mit Klick
+import * as THREE from '../vendor/three.module.min.js';
+import { S, frame, toScreen, screenToPlane, nudgeOrbit } from './scene.js';
+import { partMesh, bakeModel, mat, trayKey, partLabel, footprint, PH, COLORS } from './bricks.js';
+import { model } from './sets.js';
+import { partIcon } from './icons.js';
+import { SFX, haptic } from './audio.js';
+
+const ease = (t) => 1 - Math.pow(1 - t, 3);
+const back = (t) => { const c = 1.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+
+export class Builder {
+  constructor(id, o) {
+    this.id = id; this.o = o; // o: {tray, marker, stepDone(stepIdx), bagDone(bagIdx), done(), progress()}
+    this.m = model(id);
+    this.steps = this.m.steps; this.bagOf = [];
+    this.m.bags.forEach((b, bi) => b.forEach(() => this.bagOf.push(bi)));
+    this.bagStart = []; let acc = 0; this.m.bags.forEach((b) => { this.bagStart.push(acc); acc += b.length; });
+    this.group = new THREE.Group(); S.root.add(this.group);
+    this.bagChunks = []; this.anims = new Set(); this.ghosts = new Map(); this.real = new Map();
+    this.step = o.startStep || 0; this.waiting = false;
+    // Unterbauten: wo werden sie gebaut (neben dem Modell), wann sind sie fertig
+    this.subs = new Map();
+    const bb = this.m.bb;
+    this.steps.forEach((st, i) => { if (!st.sub) return; let sb = this.subs.get(st.sub); if (!sb) { sb = { first: i, last: i, parts: [] }; this.subs.set(st.sub, sb); } sb.last = i; sb.parts.push(...st); });
+    let extra = 0;
+    for (const sb of this.subs.values()) {
+      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y0 = 1e9;
+      for (const p of sb.parts) { const [fw, fd] = footprint(p); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x + fw); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z + fd); y0 = Math.min(y0, p.y); }
+      sb.off = new THREE.Vector3(bb.x1 + 3 - x0, -y0 * PH, (bb.z0 + bb.z1) / 2 - (z0 + z1) / 2);
+      sb.w = x1 - x0; extra = Math.max(extra, x1 - x0 + 3);
+    }
+    this.fbb = { ...bb, x1: bb.x1 + extra };
+    this.tick = (dt, now) => this.update(dt, now);
+    S.tickers.add(this.tick);
+    frame(this.fbb, { snap: true });
+    // fertige Schritte backen
+    for (let bi = 0; bi < this.m.bags.length; bi++) this.rebakeBag(bi, this.step);
+    this.selKey = null; this.pulse = 0;
+  }
+  get bag() { return this.bagOf[Math.min(this.step, this.steps.length - 1)]; }
+  get partsDone() { let n = 0; for (let i = 0; i < this.step; i++) n += this.steps[i].length; return n + (this.cur ? this.cur.filter((p) => p._done).length : 0); }
+  get total() { return this.m.total; }
+
+  rebakeBag(bi, uptoStep) {
+    const old = this.bagChunks[bi];
+    if (old) { this.group.remove(old); old.traverse((x) => { if (x.isMesh) x.geometry.dispose(); }); this.bagChunks[bi] = null; }
+    const s0 = this.bagStart[bi], s1 = Math.min(uptoStep, s0 + this.m.bags[bi].length);
+    if (s1 <= s0) return;
+    const parts = []; for (let s = s0; s < s1; s++) { const st = this.steps[s]; if (st.sub && this.subs.get(st.sub).last >= uptoStep) continue; parts.push(...st); }
+    const g = bakeModel(parts); this.group.add(g); this.bagChunks[bi] = g;
+  }
+  /** Schritt anzeigen: Geisterbilder + Ablage */
+  showStep() {
+    this.clearStep();
+    if (this.step >= this.steps.length) return;
+    const st = this.steps[this.step];
+    this.cur = st.map((p) => ({ ...p, _done: false }));
+    this.setSub(st.sub);
+    for (const p of this.cur) { const g = partMesh(p, { ghost: true }); g.renderOrder = 3; this.par.add(g); this.ghosts.set(p, g); }
+    this.renderTray();
+    this.focusStep();
+    this.o.progress && this.o.progress();
+  }
+  /** aktiven Unterbau-Bereich setzen (Teile werden dort gebaut) */
+  setSub(name) {
+    this.subName = name || null;
+    if (!name) { this.par = this.group; return; }
+    const sb = this.subs.get(name);
+    if (!sb.g) { sb.g = new THREE.Group(); sb.g.position.copy(sb.off); this.group.add(sb.g); }
+    this.par = sb.g;
+    this.rebakeSub(name, this.step);
+  }
+  rebakeSub(name, upto) {
+    const sb = this.subs.get(name);
+    if (sb.bake) { sb.g.remove(sb.bake); sb.bake.traverse((x) => { if (x.isMesh) x.geometry.dispose(); }); sb.bake = null; }
+    const parts = []; for (let i = sb.first; i < Math.min(upto, sb.last + 1); i++) if (this.steps[i].sub === name) parts.push(...this.steps[i]);
+    if (parts.length) { sb.bake = bakeModel(parts); sb.g.add(sb.bake); }
+  }
+  clearStep() {
+    for (const g of this.ghosts.values()) g.parent && g.parent.remove(g);
+    for (const g of this.real.values()) g.parent && g.parent.remove(g);
+    this.ghosts.clear(); this.real.clear(); this.cur = null;
+  }
+  focusStep() {
+    const bb = this.m.bb; let cx = 0, cy = 0, cz = 0;
+    for (const p of this.cur) { const c = this.centerOf(p); cx += c.x; cy += c.y; cz += c.z; }
+    const n = this.cur.length; cx /= n; cy /= n; cz /= n;
+    if (this.subName) { S.orbit.tTarget.set(cx * 0.7 + (bb.x0 + bb.x1) / 2 * 0.3, Math.max(1.2, cy + 0.6), cz); return; }
+    const mx = (bb.x0 + bb.x1) / 2, mz = (bb.z0 + bb.z1) / 2;
+    S.orbit.tTarget.set(mx + (cx - mx) * 0.45, Math.max(1.2, cy * 0.85 + 0.6), mz + (cz - mz) * 0.45);
+  }
+  groups() {
+    const map = new Map();
+    for (const p of this.cur) {
+      if (p._done) continue;
+      const k = trayKey(p); if (!map.has(k)) map.set(k, []); map.get(k).push(p);
+    }
+    return map;
+  }
+  renderTray() {
+    const tray = this.o.tray; tray.innerHTML = '';
+    const gr = this.groups();
+    for (const [k, list] of gr) {
+      const p = list[0];
+      const b = document.createElement('button');
+      b.className = 'titem'; b.dataset.k = k; b.dataset.nav = 'tray';
+      b.innerHTML = `<img alt="" src="${partIcon(p)}"><b>${list.length}×</b><span style="--c:${COLORS[p.c].hex}"></span>`;
+      b.title = `${partLabel(p)} · ${COLORS[p.c].name}`;
+      this.bindItem(b, k);
+      tray.appendChild(b);
+    }
+    if (!this.selKey || !gr.has(this.selKey)) this.selKey = gr.keys().next().value || null;
+    this.markSel();
+  }
+  markSel() { this.o.tray.querySelectorAll('.titem').forEach((b) => b.classList.toggle('sel', b.dataset.k === this.selKey)); }
+  updateTrayCounts() {
+    const gr = this.groups();
+    this.o.tray.querySelectorAll('.titem').forEach((b) => {
+      const l = gr.get(b.dataset.k);
+      if (!l) { b.classList.add('gone'); setTimeout(() => b.remove(), 260); } else b.querySelector('b').textContent = l.length + '×';
+    });
+    if (!gr.has(this.selKey)) { this.selKey = gr.keys().next().value || null; this.markSel(); }
+  }
+  bindItem(b, k) {
+    let down = null, lp = 0, dragging = false;
+    b.addEventListener('pointerdown', (e) => {
+      if (this.waiting) return;
+      e.preventDefault();
+      down = { x: e.clientX, y: e.clientY, t: performance.now() }; dragging = false;
+      this.selKey = k; this.markSel(); SFX.pick();
+      b.setPointerCapture(e.pointerId);
+      clearTimeout(lp);
+      lp = setTimeout(() => { if (down && !dragging) { down = null; this.placeAll(k); } }, 520);
+    });
+    b.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      if (!dragging && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) { dragging = true; clearTimeout(lp); this.startDrag(k, e); }
+      if (dragging) this.moveDrag(e);
+    });
+    const up = (e) => {
+      clearTimeout(lp);
+      if (!down) return;
+      if (dragging) this.endDrag(e);
+      else this.placeNext(k);
+      down = null; dragging = false;
+    };
+    b.addEventListener('pointerup', up);
+    b.addEventListener('pointercancel', () => { clearTimeout(lp); if (dragging) this.cancelDrag(); down = null; dragging = false; });
+  }
+  candidates(k) { return this.cur ? this.cur.filter((p) => !p._done && !p._busy && trayKey(p) === k) : []; }
+  centerOf(p) { const [fw, fd] = footprint(p); const v = new THREE.Vector3(p.x + fw / 2, (p.y + p.h / 2) * PH, p.z + fd / 2); if (p.sub && this.subName === p.sub) v.add(this.subs.get(p.sub).off); return v; }
+  offOf(p) { return p.sub && this.subName === p.sub ? this.subs.get(p.sub).off : new THREE.Vector3(); }
+  startDrag(k, e) {
+    const c = this.candidates(k); if (!c.length) return;
+    S.dragLock = true;
+    this.drag = { k, mesh: partMesh({ ...c[0], x: 0, z: 0 }), y: c[0].y * PH, near: null };
+    this.drag.mesh.scale.setScalar(1.08);
+    this.group.add(this.drag.mesh);
+    this.moveDrag(e);
+  }
+  moveDrag(e) {
+    const d = this.drag; if (!d) return;
+    const px = e.clientX, py = e.clientY - 46;
+    // nächstes Ziel auf dem Bildschirm suchen
+    let best = null, bd = 1e9;
+    for (const p of this.candidates(d.k)) { const c = this.centerOf(p), s = toScreen(c.x, c.y, c.z); const dd = Math.hypot(s.x - px, s.y - py); if (dd < bd) { bd = dd; best = p; } }
+    const snapR = Math.max(46, Math.min(S.w, S.h) * 0.09);
+    d.near = bd < snapR ? best : null;
+    const target = d.near ? d.near : (best || this.candidates(d.k)[0]);
+    if (target) d.y = target.y * PH + this.offOf(target).y;
+    const hit = screenToPlane(px, py, d.y + (d.near ? 0 : 0.8));
+    if (hit) {
+      const [fw, fd] = footprint(target || {});
+      let x = hit.x - (fw || 1) / 2, z = hit.z - (fd || 1) / 2, y = d.y + 0.8;
+      if (d.near) { const of = this.offOf(d.near); x = d.near.x + of.x; z = d.near.z + of.z; y = d.y + 0.25; }
+      d.mesh.position.set(x + (fw || 1) / 2, y, z + (fd || 1) / 2);
+      d.mesh.rotation.y = target ? -(target.r || 0) * Math.PI / 2 : 0;
+    }
+    const gh = d.near && this.ghosts.get(d.near);
+    for (const [p, g] of this.ghosts) g.scale.setScalar(g === gh ? 1.06 : 1);
+  }
+  endDrag() {
+    const d = this.drag; if (!d) return;
+    S.dragLock = false; this.drag = null;
+    for (const g of this.ghosts.values()) g.scale.setScalar(1);
+    if (d.near) { this.group.remove(d.mesh); this.place(d.near, d.mesh.position.clone().sub(this.offOf(d.near))); }
+    else { SFX.wrong(); this.flyAway(d.mesh); }
+  }
+  cancelDrag() { const d = this.drag; if (!d) return; S.dragLock = false; this.drag = null; this.flyAway(d.mesh); }
+  flyAway(mesh) {
+    const p0 = mesh.position.clone();
+    this.anim(0.28, (t) => { mesh.position.y = p0.y + t * 3; mesh.scale.setScalar(1.08 * (1 - t)); }, () => this.group.remove(mesh));
+  }
+  placeNext(k) {
+    const c = this.candidates(k); if (!c.length) return false;
+    // bevorzugt das Teil, das der Kamera am nächsten ist → gut sichtbar
+    let best = c[0], bd = 1e9;
+    for (const p of c) { const ce = this.centerOf(p); const dd = ce.distanceTo(S.camera.position) - ce.y * 0.6; if (dd < bd) { bd = dd; best = p; } }
+    this.place(best);
+    return true;
+  }
+  placeAll(k) {
+    const c = this.candidates(k); if (!c.length) return;
+    haptic(15);
+    c.forEach((p, i) => { p._busy = true; setTimeout(() => { p._busy = false; if (!p._done && this.cur && this.cur.includes(p)) this.place(p); }, i * 110); });
+  }
+  place(p, from) {
+    if (!this.cur || p._done) return;
+    p._done = true;
+    const g = this.ghosts.get(p); if (g) { g.parent && g.parent.remove(g); this.ghosts.delete(p); }
+    const mesh = partMesh(p); this.par.add(mesh); this.real.set(p, mesh);
+    const end = mesh.position.clone(), start = from ? from.clone() : end.clone().add(new THREE.Vector3(0, 3.2 + Math.random(), 0));
+    mesh.position.copy(start);
+    const dur = from ? 0.16 : 0.32;
+    this.anim(dur, (t) => {
+      const e = from ? ease(t) : ease(t);
+      mesh.position.lerpVectors(start, end, e);
+      mesh.scale.setScalar(1 + (1 - t) * 0.06);
+    }, () => {
+      mesh.position.copy(end);
+      SFX.snap(p.w * p.d * (p.h / 3)); haptic(9);
+      this.squash(mesh); this.puff(end.clone().add(this.offOf(p)), p);
+      this.updateTrayCounts();
+      this.o.progress && this.o.progress();
+      p._landed = true;
+      if (this.cur && this.cur.includes(p) && !this.waiting && this.cur.every((q) => q._landed)) this.finishStep();
+    });
+  }
+  squash(mesh) {
+    this.anim(0.22, (t) => { const s = 1 + Math.sin(t * Math.PI) * 0.06 * (1 - t); mesh.scale.set(1 + (s - 1) * 0.6, 2 - s, 1 + (s - 1) * 0.6); }, () => mesh.scale.setScalar(1));
+  }
+  puff(pos, p) {
+    const n = 6, geo = new THREE.SphereGeometry(0.09, 6, 4), m = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 });
+    const [fw, fd] = footprint(p);
+    for (let i = 0; i < n; i++) {
+      const s = new THREE.Mesh(geo, m); const a = (i / n) * Math.PI * 2;
+      const r0 = Math.max(fw, fd) * 0.55;
+      s.position.set(pos.x + Math.cos(a) * r0, pos.y + 0.05, pos.z + Math.sin(a) * r0); this.group.add(s);
+      const v = new THREE.Vector3(Math.cos(a), 0.5, Math.sin(a)).multiplyScalar(1.6);
+      this.anim(0.35, (t) => { s.position.addScaledVector(v, 0.016); m.opacity = 0.9 * (1 - t); s.scale.setScalar(1 + t); }, () => this.group.remove(s));
+    }
+  }
+  finishStep() {
+    this.waiting = true;
+    SFX.step();
+    const bi = this.bag, st = this.steps[this.step];
+    const lastInBag = this.step + 1 >= this.bagStart[bi] + this.m.bags[bi].length;
+    const sb = st.sub ? this.subs.get(st.sub) : null, subDone = sb && sb.last === this.step;
+    const next = () => {
+      this.step++;
+      for (const g of this.real.values()) g.parent && g.parent.remove(g); this.real.clear();
+      if (sb && !subDone) this.rebakeSub(st.sub, this.step);
+      if (subDone) for (let b2 = 0; b2 <= bi; b2++) this.rebakeBag(b2, this.step); else this.rebakeBag(bi, this.step);
+      this.o.stepDone && this.o.stepDone(this.step);
+      this.waiting = false;
+      if (this.step >= this.steps.length) { this.clearStep(); this.o.tray.innerHTML = ''; this.o.done && this.o.done(); }
+      else if (lastInBag) { this.clearStep(); this.o.tray.innerHTML = ''; this.o.bagDone && this.o.bagDone(bi + 1); }
+      else this.showStep();
+    };
+    if (subDone) {
+      // Unterbau fertig: anheben und aufs Modell setzen
+      setTimeout(() => {
+        this.rebakeSub(st.sub, this.step + 1);
+        for (const g of this.real.values()) g.parent && g.parent.remove(g); this.real.clear();
+        this.o.subDone && this.o.subDone(st.sub);
+        const p0 = sb.g.position.clone(), lift = Math.max(4, this.m.bb.y1 * 0.4);
+        S.orbit.tTarget.set((this.m.bb.x0 + this.m.bb.x1) / 2, Math.max(2, this.m.bb.y1 * 0.6), (this.m.bb.z0 + this.m.bb.z1) / 2);
+        this.anim(1.1, (t) => { const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; sb.g.position.lerpVectors(p0, new THREE.Vector3(), e); sb.g.position.y += Math.sin(t * Math.PI) * lift; }, () => {
+          sb.g.position.set(0, 0, 0); SFX.snap(6); haptic(25);
+          if (sb.bake) { sb.g.remove(sb.bake); sb.bake.traverse((x) => { if (x.isMesh) x.geometry.dispose(); }); sb.bake = null; }
+          this.group.remove(sb.g); sb.g = null;
+          setTimeout(next, 150);
+        });
+      }, 260);
+      return;
+    }
+    setTimeout(next, 260);
+  }
+  /** Tipp: Kamera zum Schritt drehen und Geister aufblitzen lassen */
+  hint() {
+    if (!this.cur) return;
+    const p = this.cur.find((q) => !q._done && trayKey(q) === this.selKey) || this.cur.find((q) => !q._done); if (!p) return;
+    const c = this.centerOf(p), o = S.orbit;
+    o.tTheta = Math.atan2(c.x - o.target.x, c.z - o.target.z) || o.tTheta; o.tPhi = 0.9;
+    this.flash = 1.4;
+  }
+  anim(dur, fn, done) { this.anims.add({ t: 0, dur, fn, done }); }
+  update(dt, now) {
+    for (const a of [...this.anims]) { a.t += dt; const k = Math.min(1, a.t / a.dur); a.fn(k); if (k >= 1) { this.anims.delete(a); a.done && a.done(); } }
+    // Geister pulsieren
+    this.pulse += dt * (this.flash ? 9 : 3.2); if (this.flash) this.flash = Math.max(0, this.flash - dt);
+    const op = 0.22 + (Math.sin(this.pulse) * 0.5 + 0.5) * (this.flash ? 0.6 : 0.3);
+    for (const g of this.ghosts.values()) g.children.forEach((m) => { m.material.opacity = op; });
+    // Markierung über dem nächsten Ziel
+    const mk = this.o.marker;
+    if (mk) {
+      const p = this.cur && !this.drag && this.cur.find((q) => !q._done && trayKey(q) === this.selKey);
+      if (p) { const c = this.centerOf(p); const s = toScreen(c.x, c.y + p.h * PH * 0.5 + 0.4, c.z); mk.style.transform = `translate(${s.x}px,${s.y}px)`; mk.hidden = false; }
+      else mk.hidden = true;
+    }
+  }
+  /** Controller: Auswahl wechseln */
+  cycle(dir) {
+    const keys = [...this.groups().keys()]; if (!keys.length) return;
+    const i = Math.max(0, keys.indexOf(this.selKey)); this.selKey = keys[(i + dir + keys.length) % keys.length]; this.markSel(); SFX.tick();
+    const el = this.o.tray.querySelector('.titem.sel'); el && el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }
+  placeSel() { if (!this.waiting && this.selKey) this.placeNext(this.selKey); }
+  placeSelAll() { if (!this.waiting && this.selKey) this.placeAll(this.selKey); }
+  destroy() {
+    S.tickers.delete(this.tick); S.dragLock = false;
+    S.root.remove(this.group);
+    this.group.traverse((x) => { if (x.isMesh && this.bagChunks.some((c) => c && c.children.includes(x))) x.geometry.dispose(); });
+    if (this.o.marker) this.o.marker.hidden = true;
+  }
+}
+export { nudgeOrbit };
