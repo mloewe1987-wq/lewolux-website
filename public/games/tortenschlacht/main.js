@@ -200,7 +200,7 @@ const WHEEL=[['ui_stern',50,'stars'],['ui_bonbon',5,'bon'],['ui_stern',120,'star
 function wheelPanel(){const p=panel('🎡 Glücksrad',()=>go(mapScreen));const c=mk('canvas','',p,{width:'520px',height:'520px',margin:'0 auto'});c.width=c.height=640;const g=c.getContext('2d');let ang=0,spin=false;
  const draw=()=>{g.clearRect(0,0,640,640);g.save();g.translate(320,330);g.rotate(ang);WHEEL.forEach((w,i)=>{const a0=i/WHEEL.length*Math.PI*2;g.fillStyle=i%2?'#ffd45c':'#ff8fc8';g.beginPath();g.moveTo(0,0);g.arc(0,0,290,a0,a0+Math.PI*2/WHEEL.length);g.fill();g.strokeStyle='#fff';g.lineWidth=6;g.stroke();
   g.save();g.rotate(a0+Math.PI/WHEEL.length);const im=img(w[0]);if(ok(im))g.drawImage(im,170,-35,70,70);g.fillStyle='#5a3418';g.font='700 40px Fredoka';g.textAlign='center';g.save();g.translate(130,14);g.rotate(Math.PI/2);g.fillText(mult(w),0,0);g.restore();g.restore()});
-  g.restore();g.fillStyle='#fff';g.beginPath();g.arc(320,330,50,0,7);g.fill();g.fillStyle='#e2412f';g.beginPath();g.moveTo(320,10);g.lineTo(290,70);g.lineTo(350,70);g.fill();if(p.isConnected)requestAnimationFrame(draw)};
+  g.restore();g.fillStyle='#fff';g.beginPath();g.arc(320,330,50,0,7);g.fill();g.fillStyle='#e2412f';g.beginPath();g.moveTo(320,78);g.lineTo(290,16);g.lineTo(350,16);g.closePath();g.fill();g.strokeStyle='#fff';g.lineWidth=5;g.stroke();if(p.isConnected)requestAnimationFrame(draw)};
  const mult=w=>w[2]==='stars'?Math.round(w[1]*AGEF(S.maxAge)*.6):w[1];draw();
  const b=mk('button','big gelb'+(S.wheelDay!==today()?' pulse':''),p,{position:'relative',margin:'10px auto 0',fontSize:'44px'});b.textContent=S.wheelDay===today()?'Morgen wieder!':'Drehen!';
  if(S.wheelDay!==today())say('rad');
@@ -255,7 +255,7 @@ function battleStart(a,l){window.scene='battle';stage.classList.add('kampf');con
  for(let i=1;i<=3;i++)S.album[A.id+'_k'+i]=1;save();
  music(boss?'boss':'kampf');
  const g=GEN;(async()=>{if(!S.st.battles){await say('intro3');if(g!==GEN)return;say('intro4')}else say('start');stat('battles');battle&&(battle.started=true)})();battle.started=true}
-function askHome(){const B=battle;if(!B||B.over||document.querySelector('.ask'))return;B.paused=true;const d=mk('div','ask',ui);const q=mk('div','q',d);q.textContent='🏠 Zurück zur Karte?';const r=mk('div','row',d);
+function askHome(){const B=battle;if(B&&B.over){document.querySelectorAll('.panel').forEach(x=>x.remove());go(mapScreen);return}if(!B||document.querySelector('.ask'))return;B.paused=true;const d=mk('div','ask',ui);const q=mk('div','q',d);q.textContent='🏠 Zurück zur Karte?';const r=mk('div','row',d);
  const ja=mk('button','ja',r);ja.textContent='✔';const ne=mk('button','nein',r);ne.textContent='✖';
  ja.onclick=()=>{sfx('tipp');if(B.earned>0){S.stars+=B.earned;stat('starsTotal',B.earned);save()}B.over=true;go(mapScreen)};ne.onclick=()=>{sfx('tipp');d.remove();B.paused=false}}
 function spawnP(i){const B=battle;if(!B||B.over||B.paused)return;const st=unitStats('p',B.a,i,0);if(B.keks<st.cost){sfx('boing',.6);const b=B.btns[i];b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}
