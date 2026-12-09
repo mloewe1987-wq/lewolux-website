@@ -23,6 +23,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .drag.lift{filter:drop-shadow(0 18px 14px rgba(0,0,0,.35));z-index:500!important}
 .glow{animation:glow 1.1s ease-in-out infinite}
 @keyframes glow{0%,100%{filter:drop-shadow(0 0 0 rgba(255,236,120,0))}50%{filter:drop-shadow(0 0 14px rgba(255,236,120,1)) drop-shadow(0 0 4px #fff)}}
+.pop{animation:pop .45s ease-out}@keyframes pop{40%{transform:scale(1.18)}}
 .bob{animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translate(-50%,-100%) scale(1,1)}50%{transform:translate(-50%,-100%) scale(1.015,.985)}}
 .hop{animation:hop .55s ease-out 2}
@@ -30,6 +31,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .wig{animation:wig .4s ease-in-out infinite}
 @keyframes wig{0%,100%{transform:translate(-50%,-100%) rotate(0)}25%{transform:translate(-50%,-100%) rotate(-6deg)}75%{transform:translate(-50%,-100%) rotate(6deg)}}
 .chew{animation:chew .35s ease-in-out infinite}
+.walk img{animation:wstep .32s ease-in-out infinite}@keyframes wstep{50%{transform:translateY(-7px) rotate(.6deg)}}
 @keyframes chew{50%{transform:translate(-50%,-100%) scale(1.01,.99) translateY(4px)}}
 .peck{animation:peck .5s ease-in-out infinite}
 @keyframes peck{0%,100%{transform:translate(-50%,-100%) rotate(0)}50%{transform:translate(-50%,-100%) rotate(-22deg) translateY(10px)}}
@@ -38,6 +40,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 /* UI */
 #ui{position:absolute;inset:0;pointer-events:none;z-index:900}
 #ui>*{pointer-events:auto}
+.pulse{animation:pulse 1.1s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 7px 0 #c99b5a,0 0 0 14px rgba(255,214,90,.55),0 12px 20px rgba(0,0,0,.25)}}
 .rb{position:absolute;width:104px;height:104px;border-radius:50%;background:#fffdf3;box-shadow:0 7px 0 #c99b5a,0 12px 20px rgba(0,0,0,.25);display:grid;place-items:center;font-size:52px;transition:transform .12s}
 .rb:active{transform:translateY(5px);box-shadow:0 2px 0 #c99b5a}
 .pill{position:absolute;display:flex;align-items:center;gap:12px;background:rgba(255,253,243,.96);border-radius:60px;padding:8px 26px 8px 10px;font-size:46px;box-shadow:0 6px 0 #c99b5a,0 10px 18px rgba(0,0,0,.2)}
@@ -90,10 +93,10 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #load .chars img{height:100%}
 #load .chars img+img{height:62%}
 .crate{position:absolute;width:210px;height:150px;z-index:420}
-.crate .box{position:absolute;inset:auto 0 0 0;height:96px;border-radius:14px;background:linear-gradient(#c98a4b,#a86a32);box-shadow:inset 0 0 0 6px #8c5424,0 6px 0 #6e3f18}
-.crate .box::before{content:"";position:absolute;left:10px;right:10px;top:40px;height:8px;background:#8c5424;border-radius:4px}
-.crate img.it{position:absolute;left:50%;bottom:50px;height:110px;transform:translateX(-50%);z-index:1}
-.crate .n{position:absolute;right:-12px;top:6px;min-width:64px;height:64px;border-radius:32px;background:#ff7a5c;color:#fff;font-size:40px;display:grid;place-items:center;box-shadow:0 4px 0 #b8462c;z-index:2;padding:0 10px}
+.crate .box{position:absolute;inset:auto 0 0 0;height:132px;background:url(assets/kiste.webp) center bottom/contain no-repeat}
+.crate .fr{position:absolute;inset:auto 0 0 0;height:132px;background:url(assets/kiste_vorne.webp) center bottom/contain no-repeat;z-index:1;pointer-events:none}
+.crate img.it{position:absolute;left:50%;bottom:48px;height:104px;transform:translateX(-50%);z-index:0}
+.crate .n{z-index:3;position:absolute;right:-12px;top:6px;min-width:64px;height:64px;border-radius:32px;background:#ff7a5c;color:#fff;font-size:40px;display:grid;place-items:center;box-shadow:0 4px 0 #b8462c;z-index:2;padding:0 10px}
 .wish{position:absolute;background:#fffdf3;border-radius:40px;padding:16px 26px;display:flex;gap:18px;box-shadow:0 6px 0 #c99b5a,0 12px 20px rgba(0,0,0,.25);z-index:410;align-items:center}
 .wish::after{content:"";position:absolute;left:-28px;top:60px;border:20px solid transparent;border-right:34px solid #fffdf3;border-left:0}
 .wish .w{position:relative;width:120px;height:120px;display:grid;place-items:center}
@@ -104,11 +107,10 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .chip{position:absolute;width:150px;height:150px;border-radius:30px;background:#fffdf3;box-shadow:0 6px 0 #c99b5a;display:grid;place-items:center;z-index:430}
 .chip img{max-width:120px;max-height:120px}
 .chip.lockd{filter:grayscale(1) opacity(.5)}
-.furrow{position:absolute;height:64px;border-radius:30px;background:repeating-linear-gradient(90deg,#7a4a24 0 22px,#93613a 22px 44px);box-shadow:inset 0 8px 0 rgba(0,0,0,.18),0 3px 0 rgba(255,255,255,.2);transform-origin:0 50%;z-index:20}
+.furrow{position:absolute;height:64px;background:url(assets/furche_lang.webp) center/100% 100% no-repeat;z-index:20}
 .wet{filter:brightness(.78) saturate(1.2)}
 .pile{position:absolute;width:230px;height:110px;margin-left:-115px;margin-top:-110px;cursor:pointer;z-index:60}
-.pile i{position:absolute;left:0;right:0;bottom:0;height:100%;border-radius:50% 50% 30% 30%/80% 80% 20% 20%;background:radial-gradient(ellipse at 50% 90%,#e6c35b,#d8a83a 55%,#b9872a);box-shadow:inset 0 -10px 0 rgba(0,0,0,.12)}
-.pile i::before,.pile i::after{content:"";position:absolute;inset:6px 10px;background:repeating-linear-gradient(115deg,transparent 0 9px,rgba(255,240,170,.75) 9px 12px),repeating-linear-gradient(65deg,transparent 0 13px,rgba(150,100,20,.35) 13px 15px);border-radius:inherit}
+.pile i{position:absolute;left:-10px;right:-10px;bottom:0;height:100%;background:url(assets/stroh.webp) center bottom/100% auto no-repeat}
 .prog{position:absolute;left:50%;top:26px;transform:translateX(-50%);display:flex;gap:16px;z-index:910;pointer-events:none}
 .prog i{width:58px;height:58px;border-radius:50%;background:rgba(255,253,243,.75);box-shadow:0 4px 0 rgba(0,0,0,.15);display:grid;place-items:center;font-style:normal;font-size:34px;color:#fff}
 .prog i.on{background:#ffc93a;box-shadow:0 4px 0 #c98f0c}
@@ -164,6 +166,9 @@ function spr(name,x,y,h,opt={}){const d=mk('div','spr'+(opt.cls?' '+opt.cls:''),
  return d}
 function setSpr(d,name){d.name=name;d.img.src=A(name)}
 function moveSpr(d,x,y){d.x=x;d.y=y;d.style.left=x+'px';d.style.top=y+'px';if(d.shadowEl){const w=parseFloat(d.shadowEl.style.width);d.shadowEl.style.left=(x-w/2)+'px';d.shadowEl.style.top=(y-d.h*.07)+'px'}}
+function walkTo(d,x,y,h,ms=1600){return new Promise(res=>{const t=`left ${ms}ms ease-in-out,top ${ms}ms ease-in-out,height ${ms}ms ease-in-out`;d.style.transition=t;d.classList.add('walk');
+ if(d.shadowEl){d.shadowEl.style.transition=t+`,width ${ms}ms ease-in-out`;const k=parseFloat(d.shadowEl.style.width)/d.h;d.h=h;d.shadowEl.style.width=h*k+'px';d.shadowEl.style.height=h*.14+'px'}
+ d.h=h;d.style.height=h+'px';moveSpr(d,x,y);sfx('schritt',.8);setTimeout(()=>{d.style.transition='';d.classList.remove('walk');if(d.shadowEl)d.shadowEl.style.transition='';res()},ms+30)})}
 function sprW(d){const im=d.img;return im.naturalWidth?d.h*im.naturalWidth/im.naturalHeight:d.h}
 function box(d){const w=sprW(d);return{x:d.x-w/2,y:d.y-d.h,w,h:d.h}}
 function inR(p,r){return p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h}
@@ -174,7 +179,7 @@ const DEF={day:1,coins:10,inv:{},owned:{},album:{},babies:[],done:{},seeds:{moeh
 let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=Object.assign({},DEF)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 /* ================= Audio ================= */
-let AC=null;const BUF={};const SFX=['muh1','muh2','muh3','gack1','gack2','gack3','hahn','piep1','piep2','grunz1','grunz2','grunz3','maeh1','maeh2','wieher1','wieher2','schnaub','wuff1','wuff2','mampf1','mampf2','knack','melk1','melk2','melk3','spritz','buerst1','buerst2','scher','traktor','plopp1','plopp2','funkel1','funkel2','muenze1','muenze2','kasse','knacks','giess','wachs','tada1','tada2','tipp','boing','zupf1','zupf2','quak','meck','iah','miau','summ','hoppel','streu','wusch'];
+let AC=null;const BUF={};const SFX=['schritt','muh1','muh2','muh3','gack1','gack2','gack3','hahn','piep1','piep2','grunz1','grunz2','grunz3','maeh1','maeh2','wieher1','wieher2','schnaub','wuff1','wuff2','mampf1','mampf2','knack','melk1','melk2','melk3','spritz','buerst1','buerst2','scher','traktor','plopp1','plopp2','funkel1','funkel2','muenze1','muenze2','kasse','knacks','giess','wachs','tada1','tada2','tipp','boing','zupf1','zupf2','quak','meck','iah','miau','summ','hoppel','streu','wusch'];
 function initAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return}
  SFX.forEach(n=>fetch('sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b,d=>BUF[n]=d,()=>{})).catch(()=>{}))}
 const loops={};
@@ -194,7 +199,7 @@ function music(n,amb){if(!S.sound){Object.values(MUS).concat(Object.values(AMB))
  curMus=m;curAmb=b;if(m){if(m.paused){const p=m.play();if(p&&p.catch)p.catch(()=>{})}fadeTo(m,duck?MV*.4:MV)}if(b){if(b.paused){const p=b.play();if(p&&p.catch)p.catch(()=>{})}fadeTo(b,AV)}}
 function setDuck(on){duck=on;if(curMus&&S.sound&&!curMus.paused)fadeTo(curMus,on?MV*.4:MV)}
 /* Sprache */
-const VTXT={"intro1": "Hallo! Ich bin Lotte. Willkommen auf unserem Hof Sonnenschein!", "intro2": "Und das ist Bello, unser Hofhund.", "intro3": "Die Tiere warten schon auf uns. Hilfst du mir?", "hub_tipp": "Tipp auf einen Ort, über dem eine Blase hüpft.", "hub_morgen": "Guten Morgen! Ein neuer Tag auf dem Hof beginnt.", "hub_wahl": "Wohin gehen wir als Nächstes?", "hub_kuh": "Ab in den Kuhstall!", "hub_huhn": "Ab in den Hühnerstall!", "hub_schwein": "Wir gehen zu den Schweinen!", "hub_schaf": "Auf zur Schafweide!", "hub_pferd": "Wir besuchen unser Pferd!", "hub_feld": "Ab aufs Feld!", "hub_markt": "Auf zum Markt!", "hub_alles": "Super! Alle Tiere sind versorgt. Jetzt können wir auf dem Markt verkaufen.", "hub_feierabend": "Was für ein toller Tag! Tipp auf den Mond, dann machen wir Feierabend.", "hub_laden": "Im Hofladen kannst du mit deinen Münzen tolle Sachen kaufen.", "hub_album": "Das ist dein Sammelalbum. Hier sammelst du alle Tiere.", "bello_wuff": "Bello freut sich, dass du da bist!", "kuh_hallo": "Das ist Berta, unsere Kuh. Sie hat Hunger!", "kuh_heu": "Zieh das Heu in den Futtertrog.", "kuh_mehr": "Noch mehr Heu!", "kuh_frisst": "Lecker! Berta frisst ihr Heu.", "kuh_buerste": "Berta ist ganz schmutzig. Nimm die Bürste und bürste sie sauber.", "kuh_sauber": "Jetzt glänzt sie richtig schön!", "kuh_eimer": "Jetzt wird gemolken! Stell den Eimer unter das Euter.", "kuh_melk": "Wisch am Euter nach unten. So kommt die Milch.", "kuh_voll": "Der Eimer ist voll! Wir haben frische Milch.", "kuh_danke": "Muh! Berta sagt danke.", "huhn_hallo": "Gack gack! Die Hühner sind schon wach.", "huhn_futter": "Streu die Körner auf den Boden. Wisch mit dem Sack hin und her.", "huhn_picken": "Die Hühner picken die Körner. Lecker!", "huhn_eier": "Jetzt sammeln wir die Eier ein. Leg sie in den Korb.", "huhn_stroh": "Im Stroh sind auch noch Eier versteckt. Tipp auf das Stroh!", "huhn_gold": "Wow, ein goldenes Ei! Das bringt extra Münzen.", "huhn_kueken": "Schau mal, ein Ei wackelt! Ein Küken schlüpft!", "huhn_fertig": "Alle Eier sind im Korb. Toll gemacht!", "schwein_hallo": "Oh nein, Rosi hat sich im Matsch gewälzt!", "schwein_dusche": "Nimm den Schlauch und spritz sie sauber.", "schwein_sauber": "Blitzblank! Aber Schweine lieben Matsch. Morgen ist sie bestimmt wieder dreckig.", "schwein_aepfel": "Rosi hat Hunger. Leg die Äpfel in den Trog.", "schwein_mampf": "Mampf, mampf! Das schmeckt.", "schwein_kraulen": "Kraul Rosi mal am Bauch. Das mag sie am liebsten.", "schwein_froh": "Grunz! Rosi ist glücklich.", "schaf_hallo": "Das ist Wolke, unser Schaf. Ihre Wolle ist ganz dick geworden.", "schaf_scheren": "Nimm die Schermaschine und schere die Wolle ab. Keine Angst, das tut nicht weh.", "schaf_fast": "Fast geschafft!", "schaf_fertig": "Fertig! Jetzt ist Wolke schön leicht. Die Wolle kommt in den Korb.", "schaf_wolle": "Aus Wolle macht man warme Pullover und Socken.", "schaf_danke": "Mäh! Wolke hüpft vor Freude.", "pferd_hallo": "Hallo Blitz! Unser Pferd möchte heute schön aussehen.", "pferd_striegel": "Bürste das Fell, bis der ganze Staub weg ist.", "pferd_maehne": "Jetzt die Mähne! Bürste sie schön glatt.", "pferd_moehre": "Zur Belohnung bekommt Blitz eine Möhre. Halt sie an sein Maul.", "pferd_froh": "Wieher! Blitz ist so schön wie noch nie.", "feld_hallo": "Willkommen auf unserem Feld!", "feld_pfluegen": "Zuerst pflügen wir. Fahr mit dem Traktor über das Feld.", "feld_reihe": "Noch eine Reihe!", "feld_saat": "Jetzt säen wir. Such dir Samen aus und zieh sie auf die Erde.", "feld_giessen": "Die Samen brauchen Wasser. Nimm die Gießkanne.", "feld_wachsen": "Sonne und Wasser. Jetzt wächst alles ganz schnell!", "feld_ernten": "Alles ist reif! Zieh das Gemüse aus der Erde.", "feld_fertig": "Was für eine tolle Ernte!", "markt_hallo": "Willkommen auf dem Markt! Gleich kommen die ersten Kunden.", "markt_leer": "Wir haben noch nichts zum Verkaufen. Lass uns erst auf dem Hof arbeiten.", "markt_hilfe": "Schau in die Blase, was sich der Kunde wünscht. Zieh es zu ihm hin.", "markt_falsch": "Hm, das möchte er nicht. Schau noch mal in die Blase.", "markt_fertig": "Alle Kunden sind zufrieden. Schau mal, wie viele Münzen wir haben!", "markt_aus": "Unser Stand ist leer. Alles verkauft!", "k_baer": "Da kommt Herr Brumm!", "k_fuchs": "Da kommt Frau Fuchs!", "k_hase": "Da kommt der kleine Hoppel!", "k_igel": "Da kommt Opa Igel!", "k_katze": "Da kommt Mieze!", "k_ente": "Da kommt Mama Ente!", "w_milch": "Milch", "w_ei": "Eier", "w_wolle": "Wolle", "w_moehre": "Möhren", "w_kuerbis": "Kürbisse", "w_erdbeere": "Erdbeeren", "w_mais": "Mais", "w_honig": "Honig", "laden_hallo": "Was möchtest du kaufen? Tipp auf eine Sache.", "laden_kauf": "Gekauft! Schau mal auf den Hof.", "laden_geld": "Dafür brauchen wir noch mehr Münzen. Verkauf noch mehr auf dem Markt.", "laden_samen": "Neue Samen! Die kannst du jetzt auf dem Feld pflanzen.", "s_muehle": "Eine Windmühle", "s_vogelscheuche": "Eine Vogelscheuche", "s_blumen": "Ein Blumenbeet", "s_bienen": "Ein Bienenstock. Die Bienen machen Honig!", "s_teich": "Ein Ententeich", "s_baum": "Ein Apfelbaum", "s_vogelhaus": "Ein Vogelhaus", "s_kuerbisse": "Ein Kürbisstapel", "s_ziege": "Eine Ziege", "s_ente": "Eine Ente", "s_hase": "Ein Hase", "s_esel": "Ein Esel", "s_katze": "Eine Katze", "s_samen_kuerbis": "Kürbissamen", "s_samen_erdbeere": "Erdbeersamen", "s_samen_mais": "Maissamen", "album_neu": "Ein neuer Sticker für dein Album!", "album_leer": "Die grauen Felder fehlen noch. Spiel weiter, dann findest du sie!", "abend_hallo": "Die Sonne geht unter. Was für ein schöner Tag!", "abend_baby": "Überraschung! Heute ist ein Tierbaby geboren!", "baby_kalb": "Ein kleines Kälbchen!", "baby_ferkel": "Ein süßes Ferkel!", "baby_lamm": "Ein flauschiges Lämmchen!", "baby_fohlen": "Ein kleines Fohlen!", "baby_welpe": "Ein kleiner Welpe!", "abend_nacht": "Gute Nacht, liebe Tiere! Bis morgen!", "lob1": "Super!", "lob2": "Toll gemacht!", "lob3": "Klasse!", "lob4": "Prima!", "lob5": "Du bist ein richtiger Hof-Profi!", "lob6": "Wunderbar!", "nochmal": "Probier es noch mal!", "zurueck": "Zurück zum Hof!", "fertig_station": "Geschafft! Hier ist alles erledigt."};
+const VTXT={"intro1": "Hallo! Ich bin Lotte. Willkommen auf unserem Hof Sonnenschein!", "intro2": "Und das ist Bello, unser Hofhund.", "intro3": "Die Tiere warten schon auf uns. Hilfst du mir?", "hub_tipp": "Tipp auf einen Ort, über dem eine Blase hüpft.", "hub_morgen": "Guten Morgen! Ein neuer Tag auf dem Hof beginnt.", "hub_wahl": "Wohin gehen wir als Nächstes?", "hub_kuh": "Ab in den Kuhstall!", "hub_huhn": "Ab in den Hühnerstall!", "hub_schwein": "Wir gehen zu den Schweinen!", "hub_schaf": "Auf zur Schafweide!", "hub_pferd": "Wir besuchen unser Pferd!", "hub_feld": "Ab aufs Feld!", "hub_markt": "Auf zum Markt!", "hub_alles": "Super! Alle Tiere sind versorgt. Jetzt können wir auf dem Markt verkaufen.", "hub_feierabend": "Was für ein toller Tag! Tipp auf den Mond, dann machen wir Feierabend.", "hub_laden": "Im Hofladen kannst du mit deinen Münzen tolle Sachen kaufen.", "hub_album": "Das ist dein Sammelalbum. Hier sammelst du alle Tiere.", "bello_wuff": "Bello freut sich, dass du da bist!", "kuh_hallo": "Das ist Berta, unsere Kuh. Sie hat Hunger!", "kuh_heu": "Zieh das Heu in den Futtertrog.", "kuh_mehr": "Noch mehr Heu!", "kuh_frisst": "Lecker! Berta frisst ihr Heu.", "kuh_buerste": "Berta ist ganz schmutzig. Nimm die Bürste und bürste sie sauber.", "kuh_sauber": "Jetzt glänzt sie richtig schön!", "kuh_eimer": "Jetzt wird gemolken! Stell den Eimer unter das Euter.", "kuh_melk": "Wisch am Euter nach unten. So kommt die Milch.", "kuh_voll": "Der Eimer ist voll! Wir haben frische Milch.", "kuh_danke": "Muh! Berta sagt danke.", "huhn_hallo": "Gack gack! Die Hühner sind schon wach.", "huhn_futter": "Streu die Körner auf den Boden. Wisch mit dem Sack hin und her.", "huhn_picken": "Die Hühner picken die Körner. Lecker!", "huhn_eier": "Jetzt sammeln wir die Eier ein. Leg sie in den Korb.", "huhn_stroh": "Im Stroh sind auch noch Eier versteckt. Tipp auf das Stroh!", "huhn_gold": "Wow, ein goldenes Ei! Das bringt extra Münzen.", "huhn_kueken": "Schau mal, ein Ei wackelt! Ein Küken schlüpft!", "huhn_fertig": "Alle Eier sind im Korb. Toll gemacht!", "schwein_hallo": "Oh nein, Rosi hat sich im Matsch gewälzt!", "schwein_dusche": "Nimm den Schlauch und spritz sie sauber.", "schwein_sauber": "Blitzblank! Aber Schweine lieben Matsch. Morgen ist sie bestimmt wieder dreckig.", "schwein_aepfel": "Rosi hat Hunger. Leg die Äpfel in den Trog.", "schwein_mampf": "Mampf, mampf! Das schmeckt.", "schwein_kraulen": "Kraul Rosi mal am Bauch. Das mag sie am liebsten.", "schwein_froh": "Grunz! Rosi ist glücklich.", "schaf_hallo": "Das ist Wolke, unser Schaf. Ihre Wolle ist ganz dick geworden.", "schaf_scheren": "Nimm die Schermaschine und schere die Wolle ab. Keine Angst, das tut nicht weh.", "schaf_fast": "Fast geschafft!", "schaf_fertig": "Fertig! Jetzt ist Wolke schön leicht. Die Wolle kommt in den Korb.", "schaf_wolle": "Aus Wolle macht man warme Pullover und Socken.", "schaf_danke": "Mäh! Wolke hüpft vor Freude.", "pferd_hallo": "Hallo Blitz! Unser Pferd möchte heute schön aussehen.", "pferd_striegel": "Bürste das Fell, bis der ganze Staub weg ist.", "pferd_maehne": "Jetzt die Mähne! Bürste sie schön glatt.", "pferd_moehre": "Zur Belohnung bekommt Blitz eine Möhre. Halt sie an sein Maul.", "pferd_froh": "Wieher! Blitz ist so schön wie noch nie.", "feld_hallo": "Willkommen auf unserem Feld!", "feld_pfluegen": "Zuerst pflügen wir. Fahr mit dem Traktor über das Feld.", "feld_reihe": "Noch eine Reihe!", "feld_saat": "Jetzt säen wir. Such dir Samen aus und zieh sie auf die Erde.", "feld_giessen": "Die Samen brauchen Wasser. Nimm die Gießkanne.", "feld_wachsen": "Sonne und Wasser. Jetzt wächst alles ganz schnell!", "feld_ernten": "Alles ist reif! Zieh das Gemüse aus der Erde.", "feld_fertig": "Was für eine tolle Ernte!", "markt_hallo": "Willkommen auf dem Markt! Gleich kommen die ersten Kunden.", "markt_leer": "Wir haben noch nichts zum Verkaufen. Lass uns erst auf dem Hof arbeiten.", "markt_hilfe": "Schau in die Blase, was sich der Kunde wünscht. Zieh es zu ihm hin.", "markt_falsch": "Hm, das möchte er nicht. Schau noch mal in die Blase.", "markt_fertig": "Alle Kunden sind zufrieden. Schau mal, wie viele Münzen wir haben!", "markt_aus": "Unser Stand ist leer. Alles verkauft!", "k_baer": "Da kommt Herr Brumm!", "k_fuchs": "Da kommt Frau Fuchs!", "k_hase": "Da kommt der kleine Hoppel!", "k_igel": "Da kommt Opa Igel!", "k_katze": "Da kommt Mieze!", "k_ente": "Da kommt Mama Ente!", "w_milch": "Milch", "w_ei": "Eier", "w_wolle": "Wolle", "w_moehre": "Möhren", "w_kuerbis": "Kürbisse", "w_erdbeere": "Erdbeeren", "w_mais": "Mais", "w_honig": "Honig", "laden_hallo": "Was möchtest du kaufen? Tipp auf eine Sache.", "laden_kauf": "Gekauft! Schau mal auf den Hof.", "laden_geld": "Dafür brauchen wir noch mehr Münzen. Verkauf noch mehr auf dem Markt.", "laden_samen": "Neue Samen! Die kannst du jetzt auf dem Feld pflanzen.", "s_muehle": "Eine Windmühle", "s_vogelscheuche": "Eine Vogelscheuche", "s_blumen": "Ein Blumenbeet", "s_bienen": "Ein Bienenstock. Die Bienen machen Honig!", "s_teich": "Ein Ententeich", "s_baum": "Ein Apfelbaum", "s_vogelhaus": "Ein Vogelhaus", "s_kuerbisse": "Ein Kürbisstapel", "s_ziege": "Eine Ziege", "s_ente": "Eine Ente", "s_hase": "Ein Hase", "s_esel": "Ein Esel", "s_katze": "Eine Katze", "s_samen_kuerbis": "Kürbissamen", "s_samen_erdbeere": "Erdbeersamen", "s_samen_mais": "Maissamen", "album_neu": "Ein neuer Sticker für dein Album!", "album_leer": "Die grauen Felder fehlen noch. Spiel weiter, dann findest du sie!", "abend_hallo": "Die Sonne geht unter. Was für ein schöner Tag!", "abend_baby": "Überraschung! Heute ist ein Tierbaby geboren!", "baby_kalb": "Ein kleines Kälbchen!", "baby_ferkel": "Ein süßes Ferkel!", "baby_lamm": "Ein flauschiges Lämmchen!", "baby_fohlen": "Ein kleines Fohlen!", "baby_welpe": "Ein kleiner Welpe!", "abend_nacht": "Gute Nacht, liebe Tiere! Bis morgen!", "lob1": "Super!", "lob2": "Toll gemacht!", "lob3": "Klasse!", "lob4": "Prima!", "lob5": "Du bist ein richtiger Hof-Profi!", "lob6": "Wunderbar!", "nochmal": "Probier es noch mal!", "zurueck": "Zurück zum Hof!", "fertig_station": "Geschafft! Hier ist alles erledigt.", "fertig_haus": "Tipp auf das Haus, dann gehen wir zurück zum Hof."};
 const vA=new Audio();let vTok=0,lastSay=null,sayCb=null;
 const sayEl=$('#say'),lotte=$('#lotte'),lotteImg=$('#lotteImg');
 function say(key,opt={}){const t=VTXT[key]||'';vTok++;const tok=vTok;if(!opt.noRepeat)lastSay=key;
@@ -222,7 +227,7 @@ function flyTo(imgName,from,to,h=90,cb,dur=700){const p=mk('img','part',world);p
 function coinsFly(n,from){const pc=$('#pCoin').getBoundingClientRect();const to={x:(pc.left+40-OX)/SC,y:(pc.top+40-OY)/SC};
  for(let i=0;i<Math.min(n,12);i++)setTimeout(()=>flyTo('muenze',{x:from.x+rnd(-40,40),y:from.y+rnd(-30,30)},to,70,()=>{sfx('muenze',.5,rnd(.95,1.15))},650),i*90);
  setTimeout(()=>{addCoins(n)},Math.min(n,12)*90+650)}
-function addCoins(n){S.coins+=n;S.dayCoins=(S.dayCoins||0)+Math.max(0,n);save();updUI();cls($('#pCoin'),'hop')}
+function addCoins(n){S.coins+=n;S.dayCoins=(S.dayCoins||0)+Math.max(0,n);save();updUI();cls($('#pCoin'),'pop',500)}
 function bigText(t,ms=1500){const b=mk('div','big',stage);b.textContent=t;b.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:0},{transform:'translate(-50%,-50%) scale(1.1)',opacity:1,offset:.3},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.8},{transform:'translate(-50%,-60%) scale(1)',opacity:0}],{duration:ms}).onfinish=()=>b.remove()}
 /* Hilfe-Hand */
 const hand=$('#hand');let handT=null,handAnim=null;
@@ -235,7 +240,7 @@ function progress(n,cur){if(!progEl)progEl=mk('div','prog',stage);progEl.innerHT
 /* ================= Drag & Reiben ================= */
 let busy=false;
 function draggable(el,o){el.classList.add('drag');let st=null;
- el.addEventListener('pointerdown',e=>{if(el._off||busy)return;e.preventDefault();e.stopPropagation();clearHint();el.setPointerCapture(e.pointerId);const p=toStage(e);st={px:p.x,py:p.y,x:el.x,y:el.y};el.classList.add('lift');el.style.zIndex=600;sfx('tipp',.5);o.start&&o.start(p)});
+ el.addEventListener('pointerdown',e=>{if(el._off||busy)return;e.preventDefault();e.stopPropagation();clearHint();el.setPointerCapture(e.pointerId);const p=toStage(e);st={px:p.x,py:p.y,x:el.x,y:el.y};el.classList.add('lift');el.style.zIndex=5000;sfx('tipp',.5);o.start&&o.start(p)});
  el.addEventListener('pointermove',e=>{if(!st)return;const p=toStage(e);const nx=st.x+p.x-st.px,ny=st.y+p.y-st.py;moveSpr(el,nx,ny);o.move&&o.move(p,{x:nx,y:ny})});
  const up=e=>{if(!st)return;const p=toStage(e);const s=st;st=null;el.classList.remove('lift');
   const ok=o.drop?o.drop(p,{x:el.x,y:el.y}):false;
@@ -280,9 +285,14 @@ async function finishStation(id,product,from){progress(0);clearHint();const firs
  sfx('tada');bigText(first?'⭐ Super! ⭐':'Super!');burst(960,540,{n:26,size:30,max:320,up:60});
  if(product){for(const [k,n] of product){give(k,n);for(let i=0;i<Math.min(n,4);i++)later(()=>flyTo(ITEMS[k].img,from,{x:1660,y:120},100),i*160)}}
  if(first)later(()=>coinsFly(3,{x:960,y:500}),600);
- await wait(1600);await say('fertig_station',{face:'lotte_2'});
- const b=mk('button','rb',world,{left:'1680px',top:'880px',width:'200px',height:'150px',borderRadius:'75px',fontSize:'86px',zIndex:1600});b.innerHTML='🏠';b.classList.add('glow');
- b.onclick=()=>{sfx('tipp');go('hof')};later(()=>{if(sceneId===id)say('zurueck')},6000)}
+ await wait(1600);
+ const b=mk('button','rb homego',world,{left:'1650px',top:'840px',width:'250px',height:'190px',borderRadius:'60px',zIndex:1600,flexDirection:'column'});
+ b.innerHTML='<span style="font-size:96px;line-height:1">🏠</span><span style="font-size:34px;font-weight:700;color:#7a4a1c;margin-top:-6px">Zum Hof</span>';b.style.display='flex';b.style.alignItems='center';b.style.justifyContent='center';
+ b.animate([{transform:'scale(0)'},{transform:'scale(1.15)',offset:.7},{transform:'scale(1)'}],{duration:500,easing:'ease-out'});b.classList.add('pulse');sfx('plopp');
+ b.onclick=()=>{sfx('tipp');clearHint();go('hof')};
+ const point=()=>{if(sceneId!==id)return;hint({x:1350,y:700},{x:1745,y:875},0)};
+ await say('fertig_station',{face:'lotte_2'});if(sceneId!==id)return;point();await say('fertig_haus',{face:'lotte_1'});
+ const again=()=>later(async()=>{if(sceneId!==id)return;point();await say('fertig_haus');again()},9000);again()}
 const SCN={};
 /* ---------------- Hof (Übersicht) ---------------- */
 const STATIONS={
@@ -327,37 +337,57 @@ SCN.hof=function(){bg('bg_hof');music('hof','tag');
  else later(()=>say('hub_wahl'),700)};
 /* ---------------- Kuhstall ---------------- */
 SCN.kuh=function(){bg('bg_kuh');music('hof',null);stickerUnlock('kuh');
- const cow=spr('kuh',930,985,600,{shadow:.85,cls:'bob'});
- progress(3,0);const TR={x:150,y:600,w:560,h:280};
+ const HOME={x:930,y:985,h:600};const cow=spr('kuh',HOME.x,HOME.y,HOME.h,{shadow:.85,cls:'bob',z:850});
+ const front=spr('kuh_trog_vorne',475,945,305,{z:900});front.style.pointerEvents='none';
+ progress(3,0);const TR={x:150,y:560,w:580,h:300};
+ const rimY=x=>x<400?820-(x-300)*.5:x<500?770-(x-400)*.5:720-(x-500)*.4;
+ const SPOT=[[475],[532],[588]].map(([x])=>({x,y:rimY(x)+20}));
  const hayIn=[];let step=0;
- /* Schritt 1: Heu */
+ /* Schritt 1: Heu in den Trog */
  const hays=[];[[1560,1010],[1700,1000],[1830,1015]].forEach(([x,y])=>{const h=spr('heu',x,y,120,{shadow:.9});hays.push(h);
-  draggable(h,{drop:(p,pos)=>{if(inR(p,TR)||inR({x:pos.x,y:pos.y-60},TR)){const tx=[400,505,605][hayIn.length],ty=842-(tx-300)*.36;h._off=1;h.classList.remove('drag');moveSpr(h,tx,ty);h.style.zIndex=690;h.style.height='88px';h.style.clipPath='inset(0 0 26% 0)';if(h.shadowEl)h.shadowEl.remove();hayIn.push(h);sfx('plopp');burst(tx,ty-40,{n:8,color:'#e9c95a',size:12});
+  draggable(h,{drop:(p,pos)=>{if(inR(p,TR)||inR({x:pos.x,y:pos.y-60},TR)){const sp=SPOT[hayIn.length];h._off=1;h.classList.remove('drag');moveSpr(h,sp.x,sp.y);h.style.zIndex=840;h.style.height='80px';h.h=80;if(h.shadowEl)h.shadowEl.remove();hayIn.push(h);sfx('plopp');burst(sp.x,sp.y-40,{n:8,color:'#e9c95a',size:12});
    if(hayIn.length<3){say('kuh_mehr',{noRepeat:1})}else eat();return true}return false}})});
- say('kuh_hallo').then(()=>{if(step===0)say('kuh_heu')});hint({x:1700,y:950},{x:500,y:760},5000);
- async function eat(){step=1;busy=true;progress(3,1);cow.classList.remove('bob');cls(cow,'chew');sfx('mampf');await say('kuh_frisst',{face:'lotte_2'});
-  for(let i=0;i<3;i++){await wait(500);hayIn[i].animate([{opacity:1},{opacity:0}],{duration:400,fill:'forwards'});sfx('mampf',.6)}
-  await wait(400);cow.classList.remove('chew');cow.classList.add('bob');sfx('muh');busy=false;brush()}
+ say('kuh_hallo').then(()=>{if(step===0)say('kuh_heu')});hint({x:1700,y:950},{x:530,y:720},5000);
+ async function eat(){step=1;busy=true;progress(3,1);cow.classList.remove('bob');sfx('muh');
+  /* Berta läuft zum Trog */
+  cow.style.transform='translate(-50%,-100%)';await walkTo(cow,800,805,510,1700);
+  /* Kopf runter in den Trog */
+  const EH=377;setSpr(cow,'kuh_frisst');cow.h=EH;cow.style.height=EH+'px';const ew=EH*1000/556;moveSpr(cow,590-(0.113-.5)*ew,805);
+  if(cow.shadowEl){cow.shadowEl.style.width=ew*.8+'px';cow.shadowEl.style.left=(cow.x-ew*.4)+'px';cow.shadowEl.style.top=(805-EH*.09)+'px'}
+  const mouth={x:590,y:805-EH*.247};cls(cow,'chew');sfx('mampf');say('kuh_frisst',{face:'lotte_2'});
+  for(let i=2;i>=0;i--){const h=hayIn[i];await wait(i===2?500:250);
+   const dx=mouth.x-h.x,dy=mouth.y+10-h.y;h.animate([{transform:'translate(-50%,-100%)'},{transform:`translate(calc(-50% + ${dx}px),calc(-100% + ${dy}px)) scale(.75)`,offset:.35},{transform:`translate(calc(-50% + ${dx}px),calc(-100% + ${dy}px)) scale(.05)`,opacity:.3}],{duration:1500,fill:'forwards',easing:'ease-in'});
+   for(let k=0;k<3;k++)later(()=>{sfx('mampf',.6);burst(mouth.x,mouth.y,{n:4,color:'#e9c95a',size:10,max:50,up:20})},500+k*400);await wait(1500)}
+  await wait(500);cow.classList.remove('chew');hayIn.forEach(h=>h.remove());
+  /* zurück auf den Platz */
+  setSpr(cow,'kuh');cow.h=510;cow.style.height='510px';moveSpr(cow,800,805);if(cow.shadowEl){cow.shadowEl.style.width=510*.85+'px';cow.shadowEl.style.height=510*.14+'px';moveSpr(cow,800,805)}
+  sfx('muh');await walkTo(cow,HOME.x,HOME.y,HOME.h,1600);cow.classList.add('bob');busy=false;brush()}
  /* Schritt 2: Bürsten */
  let dirt;function brush(){step=2;const img=cow.img;dirt=overlay(cow,(g,w,h)=>mudOnto(g,w,h,img,['rgba(110,72,34,.92)','rgba(126,86,40,.9)','rgba(92,60,28,.9)'],16,[.03,.06],[.15,.2,.9,.72]));
   const br=spr('buerste',1650,1000,120,{shadow:.8});let done=false;
   say('kuh_buerste');hint({x:1650,y:950},{x:1100,y:650},5000);
   rubTool(br,cow,{tip:{x:0,y:-40},inside:t=>inR(t,box(cow)),rub:(t)=>{erase(dirt,t.x,t.y,72);if(Math.random()<.3)burst(t.x,t.y,{n:2,color:'#8a5a2a',size:10,max:60})},snd:()=>sfx('buerst',.6),
    end:()=>{if(done)return;if(left(dirt)<.25){done=true;dirt.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'});br.remove();br.shadowEl&&br.shadowEl.remove();sparkle(cow.x,cow.y-300);sfx('muh');cls(cow,'hop',1200);progress(3,2);say('kuh_sauber',{face:'lotte_2'}).then(milk)}}})}
- /* Schritt 3: Melken */
- function milk(){step=3;const b=box(cow);const ud={x:b.x+b.w*.76,y:b.y+b.h*.74};
-  const bucket=spr('eimer',1700,1010,150,{shadow:.9});const meter=mk('div','meter',world,{left:(ud.x+150)+'px',top:'640px',display:'none'});const mi=mk('i','',meter);
-  const TG={x:ud.x-170,y:ud.y-40,w:340,h:330};let placed=false,n=0,need=8;
-  say('kuh_eimer');hint({x:1700,y:960},{x:ud.x,y:b.y+b.h-20},4000);
-  draggable(bucket,{drop:(p,pos)=>{if(inR(p,TG)){placed=true;bucket._off=1;bucket.classList.remove('drag');moveSpr(bucket,ud.x+10,985);bucket.style.zIndex=1100;sfx('plopp');meter.style.display='block';say('kuh_melk');hint({x:ud.x,y:ud.y-10},{x:ud.x,y:ud.y+90},3500);setupPull();return true}return false}});
-  function setupPull(){const z=mk('div','hot',world,{left:(ud.x-110)+'px',top:(ud.y-70)+'px',width:'220px',height:'200px',zIndex:1200,cursor:'grab'});let sy=null;
+ /* Schritt 3: Melken – Eimer genau unter das Euter */
+ function milk(){step=3;const b=box(cow);const teat={x:b.x+b.w*.75,y:b.y+b.h*.785};
+  const BH=118,BY=teat.y+BH+34;
+  const bucket=spr('eimer',1700,1010,150,{shadow:.9});
+  const TG={x:teat.x-200,y:teat.y-120,w:400,h:340};let placed=false,n=0,need=8,milkL=null;
+  say('kuh_eimer');hint({x:1700,y:960},{x:teat.x,y:BY-40},4000);
+  draggable(bucket,{drop:(p,pos)=>{if(inR(p,TG)){placed=true;bucket._off=1;bucket.classList.remove('drag');bucket.h=BH;bucket.style.height=BH+'px';moveSpr(bucket,teat.x,BY);bucket.style.zIndex=1100;
+    if(bucket.shadowEl){bucket.shadowEl.style.width=BH*.9+'px';bucket.shadowEl.style.height=BH*.14+'px';moveSpr(bucket,teat.x,BY)}
+    milkL=spr('eimer_voll',teat.x,BY,BH,{z:1101});milkL.style.opacity=0;milkL.style.pointerEvents='none';
+    sfx('plopp');say('kuh_melk');hint({x:teat.x,y:teat.y-50},{x:teat.x,y:teat.y+30},3500);setupPull();return true}return false}});
+  function setupPull(){const z=mk('div','hot',world,{left:(teat.x-120)+'px',top:(teat.y-110)+'px',width:'240px',height:'150px',zIndex:1200,cursor:'grab'});let sy=null;
    z.addEventListener('pointerdown',e=>{e.stopPropagation();clearHint();z.setPointerCapture(e.pointerId);sy=toStage(e).y});
-   z.addEventListener('pointermove',e=>{if(sy==null)return;const y=toStage(e).y;if(y-sy>45){sy=null;squirt()}});
+   z.addEventListener('pointermove',e=>{if(sy==null)return;const y=toStage(e).y;if(y-sy>40){sy=null;squirt()}});
    z.addEventListener('pointerup',()=>{sy=null});}
-  function squirt(){if(n>=need)return;n++;sfx('melk');cls(cow,'chew',360);for(let i=0;i<7;i++){const d=mk('div','part',world,{left:(ud.x+rnd(-10,10))+'px',top:(ud.y+20)+'px',width:'14px',height:'26px',borderRadius:'50%',background:'#fff',boxShadow:'0 0 0 2px #dde6ee'});
-    d.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${rnd(-8,18)}px,${985-130-ud.y-20+rnd(-10,10)}px)`,opacity:.9}],{duration:280+i*40,easing:'ease-in'}).onfinish=()=>d.remove()}
-   mi.style.height=(n/need*100)+'%';
-   if(n===need){setSpr(bucket,'eimer_voll');later(async()=>{meter.remove();sparkle(bucket.x,bucket.y-90);progress(3,3);sfx('muh');cls(cow,'hop',1200);await say('kuh_voll',{face:'lotte_2'});
+  function squirt(){if(n>=need)return;n++;sfx('melk');
+   const top=teat.y-4,surf=BY-BH*.82;const st=mk('div','part',world,{left:(teat.x-5+(n%2?-10:10))+'px',top:top+'px',width:'10px',height:(surf-top)+'px',borderRadius:'6px',background:'linear-gradient(#fff,#f4f7fb)',boxShadow:'0 0 0 2px rgba(200,215,230,.8)',transformOrigin:'50% 0',zIndex:1099});
+   st.animate([{transform:'scaleY(0)',opacity:1},{transform:'scaleY(1)',opacity:1,offset:.35},{transform:'scaleY(1) translateY(30%)',opacity:0}],{duration:520,easing:'ease-in'}).onfinish=()=>st.remove();
+   later(()=>burst(teat.x,surf,{n:4,color:'#ffffff',size:10,max:40,up:25}),190);
+   milkL.style.transition='opacity .35s';milkL.style.opacity=Math.min(1,n/need);
+   if(n===need){later(async()=>{setSpr(bucket,'eimer_voll');milkL.remove();sparkle(bucket.x,bucket.y-90);progress(3,3);sfx('muh');cls(cow,'hop',1200);await say('kuh_voll',{face:'lotte_2'});
     flyTo('kanne',{x:bucket.x,y:bucket.y-80},{x:1660,y:120},120);await say('kuh_danke');finishStation('kuh',[['milch',3]],{x:bucket.x,y:bucket.y-80})},500)}}}
 };
 /* ---------------- Hühnerstall ---------------- */
@@ -399,13 +429,23 @@ SCN.schwein=function(){bg('bg_schwein');music('hof',null);stickerUnlock('schwein
     d.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${rnd(-110,-40)}px,${rnd(-20,60)}px)`,opacity:.2}],{duration:350}).onfinish=()=>d.remove()}
    if(inR({x:tx,y:ty},b))erase(mud,tx,ty,70)},
   end:()=>{if(washed)return;if(left(mud)<.25){washed=true;mud.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'});hose.remove();hose.shadowEl&&hose.shadowEl.remove();sparkle(pig.x,pig.y-250);sfx('grunz');cls(pig,'hop',1200);progress(3,1);say('schwein_sauber',{face:'lotte_2'}).then(feed)}}});
- function feed(){const TR={x:1480,y:580,w:340,h:240};let n=0;const apples=[[520,1000],[640,1010],[760,995]].map(([x,y])=>spr('apfel',x,y,90,{shadow:.9}));
-  say('schwein_aepfel');hint({x:640,y:960},{x:1640,y:690},4500);
-  apples.forEach(a=>draggable(a,{drop:(p)=>{if(inR(p,TR)){a._off=1;a.classList.remove('drag');a.shadowEl&&a.shadowEl.remove();moveSpr(a,1560+n*70,735);a.style.height='70px';a.style.zIndex=740;n++;sfx('plopp');if(n===3)walk();return true}return false}}));
-  async function walk(){busy=true;pig.classList.remove('bob');pig.style.transition='left 1.6s ease-in-out,top 1.6s ease-in-out';pig.shadowEl.style.transition='left 1.6s ease-in-out,top 1.6s ease-in-out';pig.style.transform='translate(-50%,-100%) scaleX(-1)';moveSpr(pig,1420,880);sfx('grunz');
-   await wait(1700);pig.style.transition='';cls(pig,'chew');sfx('mampf');later(()=>sfx('mampf'),1600);await say('schwein_mampf',{face:'lotte_2'});
-   for(const a of world.querySelectorAll('.spr')){if(a.name==='apfel'){a.animate([{opacity:1},{opacity:0}],{duration:400,fill:'forwards'});await wait(450)}}
-   pig.classList.remove('chew');progress(3,2);busy=false;rub()}}
+ function feed(){const TR={x:1440,y:540,w:420,h:300};let n=0;const apples=[[520,1000],[640,1010],[760,995]].map(([x,y])=>spr('apfel',x,y,90,{shadow:.9}));
+  const front=spr('schwein_trog_vorne',1657,815,210,{z:900});front.style.pointerEvents='none';
+  const rimY=x=>618+(x-1502)*.52;const SPOT=[1585,1545,1625].map(x=>({x,y:rimY(x)+16}));
+  say('schwein_aepfel');hint({x:640,y:960},{x:1600,y:660},4500);
+  apples.forEach(a=>draggable(a,{drop:(p)=>{if(inR(p,TR)){const sp=SPOT[n];a._off=1;a.classList.remove('drag');a.shadowEl&&a.shadowEl.remove();a.h=58;a.style.height='58px';moveSpr(a,sp.x,sp.y);a.style.zIndex=880;n++;sfx('plopp');if(n===3)walk();return true}return false}}));
+  async function walk(){busy=true;pig.classList.remove('bob');const HOME={x:pig.x,y:pig.y,h:pig.h};
+   pig.img.style.scale='-1 1';pig.style.zIndex=850;sfx('grunz');await walkTo(pig,1330,722,330,1700);
+   const EH=245,ew=EH*1000/568;setSpr(pig,'schwein_frisst');pig.h=EH;pig.style.height=EH+'px';moveSpr(pig,1530-(.834-.5)*ew,722);
+   if(pig.shadowEl){pig.shadowEl.style.width=ew*.75+'px';pig.shadowEl.style.height=EH*.14+'px';moveSpr(pig,pig.x,722)}
+   const mouth={x:1530,y:722-EH*.26};cls(pig,'chew');sfx('mampf');later(()=>sfx('grunz',.7),900);say('schwein_mampf',{face:'lotte_2'});
+   const apl=[...world.querySelectorAll('.spr')].filter(e=>e.name==='apfel'&&e._off).sort((p,q)=>p.x-q.x);
+   for(const a of apl){const dx=mouth.x-a.x,dy=mouth.y+20-a.y;a.animate([{transform:'translate(-50%,-100%)'},{transform:`translate(calc(-50% + ${dx}px),calc(-100% + ${dy}px)) scale(.8)`,offset:.4},{transform:`translate(calc(-50% + ${dx}px),calc(-100% + ${dy}px)) scale(.05)`,opacity:.2}],{duration:1200,fill:'forwards',easing:'ease-in'});
+    later(()=>{sfx('knack',.6);burst(mouth.x,mouth.y,{n:5,color:'#ffe9a8',size:10,max:50,up:20})},600);later(()=>sfx('mampf',.6),900);await wait(1300)}
+   await wait(500);pig.classList.remove('chew');apl.forEach(a=>a.remove());
+   setSpr(pig,'schwein');pig.h=330;pig.style.height='330px';if(pig.shadowEl){pig.shadowEl.style.width=330*.75+'px';pig.shadowEl.style.height=330*.14+'px'}moveSpr(pig,1330,722);
+   sfx('grunz');pig.img.style.scale='';await walkTo(pig,HOME.x,HOME.y,HOME.h,1700);pig.style.zIndex=Math.round(HOME.y);pig.classList.add('bob');
+   progress(3,2);busy=false;rub()}}
  function rub(){say('schwein_kraulen');let acc=0,done=false,last=null;const b=box(pig);const belly={x:b.x+b.w*.2,y:b.y+b.h*.35,w:b.w*.6,h:b.h*.5};
   hint({x:belly.x+belly.w*.3,y:belly.y+belly.h*.5},{x:belly.x+belly.w*.7,y:belly.y+belly.h*.5},4000);
   const z=mk('div','hot',world,{left:belly.x+'px',top:belly.y+'px',width:belly.w+'px',height:belly.h+'px',zIndex:2000});
@@ -450,8 +490,9 @@ SCN.pferd=function(){bg('bg_pferd');music('hof',null);stickerUnlock('pferd');
    end:()=>{if(done)return;if(acc0>1800){done=true;mcv.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'});messy.remove();br.remove();br.shadowEl&&br.shadowEl.remove();sparkle(mane.x+mane.w/2,mane.y+100);progress(3,2);step3()}}})}
  function step3(){const b=box(horse);const mouth={x:b.x+b.w*.06,y:b.y+b.h*.44};const car=spr('moehre',1550,1010,130,{shadow:.8});
   say('pferd_moehre');hint({x:1550,y:950},mouth,4000);
-  draggable(car,{drop:(p)=>{if(Math.hypot(p.x-mouth.x,p.y-mouth.y)<150){car._off=1;car.remove();car.shadowEl&&car.shadowEl.remove();sfx('knack');later(()=>sfx('mampf'),300);cls(horse,'chew',1500);
-   later(async()=>{hearts(mouth.x+60,mouth.y,6);sfx('wieher');cls(horse,'hop',1200);progress(3,3);await say('pferd_froh',{face:'lotte_2'});finishStation('pferd',null,{x:horse.x,y:horse.y-300})},1500);return true}return false}})}
+  draggable(car,{drop:(p)=>{if(Math.hypot(p.x-mouth.x,p.y-mouth.y)<150){car._off=1;car.classList.remove('drag');car.shadowEl&&car.shadowEl.remove();moveSpr(car,mouth.x+28,mouth.y+62);car.style.zIndex=2000;car.style.transformOrigin='30% 20%';car.style.transition='transform .25s';cls(horse,'chew',2600);
+   [0,1,2].forEach(k=>later(()=>{sfx(k%2?'mampf':'knack');burst(mouth.x,mouth.y+10,{n:6,color:'#f39a2b',size:11,max:60,up:20});car.style.transform=`translate(-50%,-100%) scale(${[.68,.38,0][k]})`;if(k===2)later(()=>car.remove(),260)},250+k*520));
+   later(async()=>{hearts(mouth.x+60,mouth.y,6);sfx('wieher');cls(horse,'hop',1200);progress(3,3);await say('pferd_froh',{face:'lotte_2'});finishStation('pferd',null,{x:horse.x,y:horse.y-300})},1900);return true}return false}})}
 };
 /* ---------------- Feld ---------------- */
 const CROPS=['moehre','kuerbis','erdbeere','mais'];
@@ -459,13 +500,13 @@ SCN.feld=function(){bg('bg_feld');music('hof',null);
  const ROWS=[{y:760,x0:470,x1:1490,xs:[600,860,1120,1380],h:56},{y:970,x0:330,x1:1630,xs:[470,800,1130,1460],h:70}];
  progress(5,0);const plots=[];
  /* Schritt 1: Pflügen */
- const furrows=ROWS.map(r=>{const f=mk('div','furrow',world,{left:r.x0+'px',top:(r.y-r.h/2-6)+'px',width:(r.x1-r.x0)+'px',height:r.h+'px',transform:'scaleX(0)'});f.prog=0;return f});
+ const furrows=ROWS.map(r=>{const f=mk('div','furrow',world,{left:r.x0+'px',top:(r.y-r.h/2-6)+'px',width:(r.x1-r.x0)+'px',height:(r.h+22)+'px',marginTop:'-11px',clipPath:'inset(0 100% 0 0)'});f.prog=0;return f});
  let row=0;const tr=spr('traktor',ROWS[0].x0-40,ROWS[0].y+10,230,{shadow:.85,z:1200});
  say('feld_hallo').then(()=>say('feld_pfluegen'));hint({x:ROWS[0].x0,y:ROWS[0].y-60},{x:ROWS[0].x1,y:ROWS[0].y-60},5000);
  let trSnd=false;
  draggable(tr,{start:()=>{if(!trSnd){trSnd=true;loopStart('tr','traktor',.45)}},move:(p,pos)=>{const r=ROWS[row];if(!r||tr._snap)return;const x=Math.max(r.x0-40,Math.min(r.x1+60,pos.x));moveSpr(tr,x,r.y+10);
-   const pr=Math.max(0,Math.min(1,(x-r.x0)/(r.x1-r.x0)));if(pr>furrows[row].prog){furrows[row].prog=pr;furrows[row].style.transform=`scaleX(${pr})`;if(Math.random()<.4)burst(x-90,r.y,{n:2,color:'#8a5a30',size:14,max:60,up:10})}
-   if(furrows[row].prog>.97){furrows[row].style.transform='scaleX(1)';row++;sfx('plopp');if(row<ROWS.length){say('feld_reihe',{noRepeat:1});const n=ROWS[row];tr._snap={x:n.x0-40,y:n.y+10}}}},
+   const pr=Math.max(0,Math.min(1,(x-r.x0)/(r.x1-r.x0)));if(pr>furrows[row].prog){furrows[row].prog=pr;furrows[row].style.clipPath=`inset(0 ${(100-pr*100).toFixed(1)}% 0 0)`;if(Math.random()<.4)burst(x-90,r.y,{n:2,color:'#8a5a30',size:14,max:60,up:10})}
+   if(furrows[row].prog>.97){furrows[row].style.clipPath='inset(0 0 0 0)';row++;sfx('plopp');if(row<ROWS.length){say('feld_reihe',{noRepeat:1});const n=ROWS[row];tr._snap={x:n.x0-40,y:n.y+10}}}},
   drop:()=>{loopStop('tr');trSnd=false;if(tr._snap){moveSpr(tr,tr._snap.x,tr._snap.y);tr.style.zIndex=1200;tr._snap=null;if(ROWS[row])hint({x:ROWS[row].x0,y:ROWS[row].y-60},{x:ROWS[row].x1,y:ROWS[row].y-60},4000)}
    if(row>=ROWS.length){tr._off=1;tr.style.transition='left 1.2s ease-in,opacity 1.2s';tr.style.left='2200px';tr.shadowEl&&tr.shadowEl.remove();sfx('traktor',.4);progress(5,1);later(()=>{tr.remove();sow()},900)}return true}});
  /* Schritt 2: Säen */
@@ -492,11 +533,11 @@ SCN.feld=function(){bg('bg_feld');music('hof',null);
   for(const pl of plots){setSpr(pl.el,pl.crop+'_3');pl.el.style.height=(pl.crop==='mais'?260:pl.crop==='moehre'?200:180)+'px';pl.el.h=200;cls(pl.el,'hop',1200);sfx('plopp',.4,rnd(1,1.4));burst(pl.x,pl.y-100,{n:5,txt:'✨',size:26});await wait(140)}
   sun.remove();busy=false;harvest()}
  /* Schritt 5: Ernten */
- function harvest(){progress(5,4);say('feld_ernten');const crate={x:1790,y:960};const cr=mk('div','crate',world,{left:(crate.x-105)+'px',top:(crate.y-110)+'px',zIndex:1300});mk('div','box',cr);let got={},n=0;
+ function harvest(){progress(5,4);say('feld_ernten');const crate={x:1790,y:960};const cr=mk('div','crate',world,{left:(crate.x-105)+'px',top:(crate.y-110)+'px',zIndex:1300});mk('div','box',cr);mk('div','fr',cr);let got={},n=0;
   hint({x:plots[0].x,y:plots[0].y-80},{x:plots[0].x,y:plots[0].y-300},3500);
   plots.forEach(pl=>{const el=pl.el;el.style.pointerEvents='auto';el.style.cursor='grab';let sy=null;
    const pull=()=>{if(pl.done)return;pl.done=true;n++;sfx('zupf');burst(pl.x,pl.y,{n:8,color:'#6b3f1d',size:14,max:90});el.animate([{transform:'translate(-50%,-100%)'},{transform:'translate(-50%,-140%) scale(1.1)'},{transform:'translate(-50%,-140%) scale(.2)',opacity:0}],{duration:450,fill:'forwards'});
-    later(()=>flyTo(pl.crop,{x:pl.x,y:pl.y-150},crate,90,()=>sfx('plopp',.5)),300);got[pl.crop]=(got[pl.crop]||0)+2;if(n===plots.length)later(fin,1200)};
+    later(()=>flyTo(pl.crop,{x:pl.x,y:pl.y-150},crate,90,()=>{sfx('plopp',.5);const k=cr.querySelectorAll('img.it').length;if(k<8){const im=document.createElement('img');im.className='it';im.src=A(pl.crop);Object.assign(im.style,{height:'80px',bottom:(52+Math.floor(k/4)*14)+'px',left:(26+(k%4)*22)+'%',transform:`translateX(-50%) rotate(${(k%2?1:-1)*(8+k*3)}deg)`});cr.insertBefore(im,cr.querySelector('.fr'))}}),300);got[pl.crop]=(got[pl.crop]||0)+2;if(n===plots.length)later(fin,1200)};
    el.addEventListener('pointerdown',e=>{e.stopPropagation();clearHint();el.setPointerCapture(e.pointerId);sy=toStage(e).y});
    el.addEventListener('pointermove',e=>{if(sy==null)return;if(sy-toStage(e).y>40){sy=null;pull()}});
    el.addEventListener('pointerup',()=>{if(sy!=null)pull();sy=null})});
@@ -509,7 +550,7 @@ SCN.markt=function(){bg('bg_markt');music('hof','tag');
  const stock=Object.keys(ITEMS).filter(k=>S.inv[k]>0);
  if(!stock.length){say('markt_leer',{face:'lotte_3'});const b=mk('button','rb',world,{left:'860px',top:'470px',width:'200px',height:'200px',fontSize:'110px',zIndex:950});b.textContent='🏠';b.classList.add('glow');b.onclick=()=>go('hof');return}
  const crates={};const xs=[];const n=stock.length;for(let i=0;i<n;i++)xs.push(960+(i-(n-1)/2)*Math.min(250,1500/n));
- stock.forEach((k,i)=>{const c=mk('div','crate',world,{left:(xs[i]-105)+'px',top:'905px'});mk('div','box',c);const it=mk('img','it',c);it.src=A(ITEMS[k].img);const nb=mk('div','n',c);nb.textContent=S.inv[k];crates[k]={c,nb,x:xs[i]};
+ stock.forEach((k,i)=>{const c=mk('div','crate',world,{left:(xs[i]-105)+'px',top:'905px'});mk('div','box',c);const it=mk('img','it',c);it.src=A(ITEMS[k].img);mk('div','fr',c);const nb=mk('div','n',c);nb.textContent=S.inv[k];crates[k]={c,nb,x:xs[i]};
   c.addEventListener('pointerdown',e=>{e.stopPropagation();if(busy||!S.inv[k])return;clearHint();say('w_'+k,{noRepeat:1});const g=spr(ITEMS[k].img,xs[i],1000,110,{z:700});g.classList.add('lift');const pp=toStage(e);c.setPointerCapture(e.pointerId);
    const mv=ev=>{const q=toStage(ev);moveSpr(g,q.x,q.y+55)};const upf=ev=>{c.removeEventListener('pointermove',mv);c.removeEventListener('pointerup',upf);const q=toStage(ev);give2(k,g,q)};
    c.addEventListener('pointermove',mv);c.addEventListener('pointerup',upf)})});
