@@ -44,8 +44,8 @@ button{font-family:inherit;cursor:pointer;border:0}
 #say.on{opacity:1;transform:none}
 #say::before{content:'';position:absolute;left:-22px;bottom:30px;border:16px solid transparent;border-right:24px solid #fff}
 #pia{position:absolute;left:20px;bottom:20px;width:170px;height:170px;border-radius:50%;background:#ffe9b3;border:6px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.2);z-index:91;font-size:110px;line-height:156px;text-align:center;pointer-events:none;transition:transform .2s}
-#stage.kampf #pia{bottom:auto;top:140px;width:130px;height:130px;font-size:84px;line-height:118px}
-#stage.kampf #say{bottom:auto;top:150px;left:170px}
+#stage.kampf #pia{bottom:auto;top:178px;width:130px;height:130px;font-size:84px;line-height:118px}
+#stage.kampf #say{bottom:auto;top:188px;left:170px}
 #stage.kampf #say::before{bottom:auto;top:30px}
 #pia{opacity:0;transform:scale(.5);transition:opacity .25s,transform .25s}
 #pia.on{opacity:1;transform:none}
@@ -63,6 +63,20 @@ button{font-family:inherit;cursor:pointer;border:0}
 .shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
 #toast{position:absolute;left:50%;top:150px;transform:translateX(-50%) scale(0);background:#fff8e8;border:6px solid #ffc94d;border-radius:40px;padding:16px 34px;font-size:40px;z-index:120;display:flex;align-items:center;gap:14px;transition:transform .3s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+#banner{position:absolute;left:50%;top:400px;transform:translate(-50%,-50%) scale(0);font-size:96px;color:#fff;font-weight:700;white-space:nowrap;text-shadow:0 6px 0 #b8392c,0 10px 24px rgba(0,0,0,.45);-webkit-text-stroke:3px #b8392c;z-index:95;pointer-events:none;transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .3s;opacity:0}
+#banner.on{transform:translate(-50%,-50%) scale(1);opacity:1}
+#stage.karte #pia{bottom:auto;top:130px;width:130px;height:130px;font-size:84px;line-height:118px}
+#stage.karte #say{bottom:auto;top:140px;left:170px;max-width:900px}
+#stage.karte #say::before{bottom:auto;top:30px}
+.ask{position:absolute;inset:0;background:rgba(30,15,5,.55);z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:50px}
+.ask .q{background:#fff8e8;border-radius:50px;padding:30px 60px;font-size:60px;color:#7a4a1c;box-shadow:0 10px 0 #c99b5a}
+.ask .row{display:flex;gap:80px}
+.ask button{width:230px;height:230px;border-radius:50%;font-size:120px;line-height:230px;padding:0;color:#fff}
+.ask .ja{background:linear-gradient(#7fdc5a,#46b33a);box-shadow:0 12px 0 #2d7d24}
+.ask .nein{background:linear-gradient(#ff8a7a,#e2412f);box-shadow:0 12px 0 #9e2a1d}
+.ubar{position:absolute;left:0;right:0;bottom:0;border-radius:0 0 36px 36px;background:linear-gradient(rgba(255,214,110,.75),rgba(255,180,60,.9));pointer-events:none;transition:height .15s}
+.tile .buy{display:flex;align-items:center;gap:6px;background:linear-gradient(#7fdc5a,#46b33a);color:#fff;border-radius:30px;padding:4px 18px;box-shadow:0 5px 0 #2d7d24;font-size:32px}
+.tile .buy img{height:38px}
 #toast.on{transform:translateX(-50%) scale(1)}
 #toast img{height:70px}
 .bar{height:34px;border-radius:20px;background:#e8d7b4;overflow:hidden;box-shadow:inset 0 3px 0 rgba(0,0,0,.12)}
@@ -76,13 +90,15 @@ button{font-family:inherit;cursor:pointer;border:0}
  <div id="ui" class="scr"></div>
  <div id="pia">👧</div>
  <div id="say"></div>
- <div id="toast"></div>
+ <div id="banner"></div>
+<div id="toast"></div>
  <div id="fade"></div>
 </div>
 <div id="rot"><div class="ph">📱</div><p>Bitte dreh das Gerät quer. ↻</p></div>
 <script src="data.js"></script>
 <script src="imeta.js"></script>
 <script src="fit.js"></script>
+<script src="anim.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

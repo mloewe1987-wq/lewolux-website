@@ -1,7 +1,7 @@
 /* Tortenschlacht durch die Zeit – Spieldaten */
 'use strict';
 const AGES=[
- {id:'dino',name:'Dino-Zeit',proj:'p_matsch',splat:'#7a4f2a',col:'#8fbf4a',boss:'Häuptling Plüsch-Rex'},
+ {id:'dino',name:'Dino-Zeit',proj:'p_matsch',splat:'#ffb3d4',col:'#8fbf4a',boss:'Häuptling Plüsch-Rex'},
  {id:'hof',name:'Bauernhof',proj:'p_tomate',splat:'#e2412f',col:'#f2c14e',boss:'Traktor-Toni'},
  {id:'aegypten',name:'Pyramiden',proj:'p_sand',splat:'#e7c27d',col:'#e8b04a',boss:'Pharao Kicherkopf'},
  {id:'ritter',name:'Ritterburg',proj:'p_torte',splat:'#fff6e8',col:'#7f9cd9',boss:'König Kissenpo'},
@@ -21,11 +21,23 @@ const UNAMES={
 };
 /* Grundwerte der drei Figurenarten */
 const UT=[
- {t:'tank',cost:10,hp:70,dmg:6,range:70,speed:78,rate:1.0,h:190},
- {t:'werfer',cost:16,hp:34,dmg:8,range:430,speed:70,rate:1.5,h:190},
- {t:'reiter',cost:42,hp:150,dmg:17,range:80,speed:100,rate:1.1,h:235}
+ {t:'tank',cost:10,hp:70,dmg:12,range:95,speed:78,rate:1.0,h:162},
+ {t:'werfer',cost:15,hp:40,dmg:14,range:430,speed:70,rate:1.5,h:162},
+ {t:'reiter',cost:35,hp:170,dmg:30,range:110,speed:100,rate:1.1,h:200}
 ];
 const AGEF=a=>Math.pow(1.62,a);
+/* Balance – alle wichtigen Zahlen an einem Ort */
+const BAL={
+ kRate:3.2,kAge:.1,kStart:30,kMax:150,
+ pHP:260,upBurgX:1.08,upUnitX:1.07,kUpgX:1.06,
+ e0:.65,eL:.06,eAge:1.08,eL0:.4,soft0:.7,softA:.1,
+ eHP:550,eHPAge:1.28,eHPL:.2,bossHP:1.15,
+ w0:3,wL:.25,wX:.5,wGap:11,wGapL:.5,wGapMin:5.5,wFirst:3,wSpace:.75,
+ bossT:12,boss0:.36,bossA:.12,bossHPm:5,bossDmgm:1.8,
+ rWin:18,rWinL:8,rAgeX:1.45,rLaugh:.6,tired:70,tiredK:30,
+ uBase:1.3,uMul:2.2,gapSame:.6,gapAdj:0,
+ fEvery:3,fN:1,fNL:.34,fSpeed:2.1,fHP:1.0,fDmg:1.5,defDmg:.35,defRate:1.4,defRange:330
+};
 const LEVELS_PER_AGE=6;
 
 /* Kleidung: Hüte (h_), Brillen (b_), Hals (n_). Freischaltung: age = nach Zeitalter-Boss, shop = Bonbons, ach = Erfolg */
