@@ -1,6 +1,17 @@
 # Inhalte der Website: Spiele, Software, FAQ
 # ratio = Seitenverhältnis des Spiels im Browser (RPG Maker MZ Standard: 816/624). Hochkant-Spiele z. B. 9/16.
 GAMES = [
+ dict(id="hof-sonnenschein", group="kinder", orient="any", ratio="16/9", scene="kritzel", demo="none", accent="#7cc46a", src="spiele-intern/hof-sonnenschein", nodl=True,
+  title="Hof Sonnenschein", short="Hof Sonnenschein", tagline="Das große Bauernhof-Spiel!",
+  desc="Kinderspiel ohne Werbung: Mit Lotte und Hofhund Bello kümmerst du dich um den Bauernhof. Kuh füttern, bürsten und melken, Eier im Stroh suchen, das Schwein abduschen, das Schaf scheren, das Pferd striegeln, mit dem Traktor pflügen, säen, gießen und ernten. Danach verkaufst du alles auf dem Markt. Alles vorgelesen, ohne Lesen spielbar.",
+  genres=["Kinder","Bauernhof","Tiere"], cats="family", status="Neu",
+  plats=["web","mobile"], tech=["HTML5","Web Audio","Offline"],
+  story="Auf dem Hof Sonnenschein warten Kuh Berta, die Hühner, Schwein Rosi, Schaf Wolke und Pferd Blitz schon auf dich. Jeden Tag gibt es neue Arbeit: füttern, pflegen, ernten und auf dem Markt verkaufen. Mit den verdienten Münzen baust du deinen Hof aus, und jeden Abend wartet eine Überraschung.",
+  controls=[["Ort wählen","Auf eine hüpfende Blase tippen"],["Füttern und pflegen","Sachen mit dem Finger ziehen oder über das Tier reiben"],["Ernten und verkaufen","Gemüse nach oben ziehen, Waren zum Kunden ziehen"]],
+  features=["7 Stationen: Kuhstall, Hühnerstall, Schweine, Schafe, Pferd, Feld und Markt","Echte Bauernhof-Arbeit: melken, Eier sammeln, scheren, striegeln, pflügen, säen, gießen, ernten","Markt mit 6 Tier-Kunden und Münzen","Hofladen mit Deko, neuen Tieren und Samen","Sammelalbum mit Tierbabys, die abends geboren werden","Alles vorgelesen, ohne Werbung und ohne Käufe"],
+  shots=["Der Hof Sonnenschein","Eier sammeln im Hühnerstall","Reife Möhren auf dem Feld"],
+  reel=["Family","Füttern, ernten, verkaufen","Das große Bauernhof-Spiel."],
+  download=dict(file="downloads/hof-sonnenschein.html", format="Online im Browser spielen, kein Download nötig")),
  dict(id="pfoetchen-doc", group="kinder", orient="any", ratio="16/10", scene="kritzel", demo="none", accent="#5aa9e6", src="spiele-intern/pfoetchen-doc", nodl=True,
   title="Pfötchen-Doc", short="Pfötchen-Doc", tagline="Tierarzt für Kuscheltiere!",
   desc="Kinderspiel ohne Werbung: Mit Doktor Mia, der Katzen-Tierärztin, machst du kranke Kuscheltiere wieder gesund. Fieber messen, Pflaster kleben, Zähne putzen, Splitter ziehen und Matsch abwaschen. Geheilte Tiere ziehen ins Kuschelzimmer. Alles vorgelesen, ohne Lesen spielbar.",
@@ -315,6 +326,12 @@ DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2
 
 # SEO: Seitentitel (max. ~60 Zeichen), Meta-Beschreibung (~150 Zeichen), Langtext für die Spielseite
 SEO = {
+ "hof-sonnenschein": dict(
+  title="Hof Sonnenschein – Bauernhof-Spiel für Kinder kostenlos",
+  meta="Hof Sonnenschein: Kinder versorgen Kuh, Hühner, Schwein, Schaf und Pferd, ernten auf dem Feld und verkaufen auf dem Markt. Alles vorgelesen, ohne Werbung, ab 5.",
+  long=["<strong>Hof Sonnenschein</strong> ist ein großes Bauernhof-Spiel für Kinder von 5 bis 8 Jahren aus <strong>Lewolux Kids</strong>. Die junge Bäuerin Lotte und Hofhund Bello zeigen, was auf einem Bauernhof jeden Tag zu tun ist.",
+        "Kinder ziehen mit dem Finger das Heu in den Futtertrog, bürsten Kuh Berta sauber und <strong>melken</strong> sie, suchen <strong>Eier</strong> in Nestern und im Stroh, spritzen Schwein Rosi ab, <strong>scheren</strong> Schaf Wolke und striegeln Pferd Blitz. Auf dem Feld wird mit dem <strong>Traktor</strong> gepflügt, gesät, gegossen und geerntet.",
+        "Auf dem <strong>Markt</strong> verkaufen Kinder Milch, Eier, Wolle und Gemüse an lustige Tier-Kunden. Mit den Münzen kaufen sie im Hofladen Windmühle, Ententeich, neue Tiere und Samen. Jeden Abend wird ein <strong>Tierbaby</strong> geboren und kommt ins Sammelalbum. Kostenlos, ohne Werbung, ohne Käufe, auf Handy, Tablet und PC."]),
  "pfoetchen-doc": dict(
   title="Pfötchen-Doc – Tierarzt-Spiel für Kinder kostenlos",
   meta="Pfötchen-Doc: Kinder machen als Tierarzt kranke Kuscheltiere gesund. Fieber messen, Pflaster kleben, Zähne putzen. Alles vorgelesen, ohne Werbung, ab 4.",
@@ -489,6 +506,11 @@ NEWS = [
 # c1/c2 = Farben der Karte, emoji = großes Symbol, age = Altersempfehlung
 # Spiele in dieser Liste werden im Kids-Modus NICHT gesperrt; alle anderen Spiele schon.
 KIDS = [
+ dict(id="hof-sonnenschein", title="Hof Sonnenschein", emoji="🐄", c1="#7cc46a", c2="#ffcf4a", age="ab 5 Jahren",
+  line="Tiere versorgen, ernten und auf dem Markt verkaufen",
+  learn="Tiere und Bauernhof kennenlernen, Feinmotorik, zuordnen",
+  say="Hallo! Ich bin Lotte. Willkommen auf unserem Hof Sonnenschein!",
+  crowd=1),
  dict(id="pfoetchen-doc", title="Pfötchen-Doc", emoji="🩺", c1="#5aa9e6", c2="#ff8fb8", age="ab 4 Jahren",
   line="Mach kranke Kuscheltiere wieder gesund",
   learn="Fürsorge, Werkzeuge erkennen, genau hinschauen",
