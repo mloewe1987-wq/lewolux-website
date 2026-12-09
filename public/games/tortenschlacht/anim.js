@@ -10,10 +10,11 @@ AN.get=function(k,h){const key=k+'@'+Math.round(h);let e=AN.cache[key];if(e)retu
  e={cv,wh,w,h:H};AN.cache[key]=e;return e};
 /* Bild zeichnen: Füße bei (0,0), legs = Beinschwung (-1..1) bei geteiltem Sprite */
 AN.blit=function(c,src,w,h,legs,hip){if(!legs){c.drawImage(src,-w/2,-h);return}
- const hy=Math.round(h*hip);/* Oberkörper */c.drawImage(src,0,0,w,hy+2,-w/2,-h,w,hy+2);
- const lh=h-hy,half=Math.round(w/2),s=legs*.3;
- c.save();c.translate(0,-lh);c.transform(1,0,s,1,0,0);c.drawImage(src,0,hy,half+1,lh,-w/2,0,half+1,lh);c.restore();
- c.save();c.translate(0,-lh);c.transform(1,0,-s,1,0,0);c.drawImage(src,half,hy,w-half,lh,-w/2+half,0,w-half,lh);c.restore()};
+ /* weiche Verformung statt Schnitt: Unterkörper in feine Streifen, jeder Streifen leicht versetzt und gespreizt */
+ const hy=Math.round(h*Math.min(hip,.62));c.drawImage(src,0,0,w,hy+1,-w/2,-h,w,hy+1);
+ const lh=h-hy,N=12,sh=lh/N;
+ for(let i=0;i<N;i++){const k=(i+.5)/N,kk=k*k;const dx=legs*lh*.16*kk;const sw=1+Math.abs(legs)*.09*kk;const y0=hy+i*sh;
+  c.drawImage(src,0,y0,w,sh+1.2,-w/2*sw+dx,-lh+i*sh,w*sw,sh+1.2)}};
 const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
 /* ---- Einheit zeichnen ---- */
 AN.drawUnit=function(c,u,t){const e=AN.get(u.k,u.h);if(!e)return;const dir=u.side==='p'?1:-1;
