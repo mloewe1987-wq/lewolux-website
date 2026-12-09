@@ -1,6 +1,17 @@
 # Inhalte der Website: Spiele, Software, FAQ
 # ratio = Seitenverhältnis des Spiels im Browser (RPG Maker MZ Standard: 816/624). Hochkant-Spiele z. B. 9/16.
 GAMES = [
+ dict(id="tortenschlacht", group="kinder", orient="any", ratio="16/9", scene="kritzel", demo="none", accent="#ff8a5c", src="spiele-intern/tortenschlacht", nodl=True,
+  title="Tortenschlacht durch die Zeit", short="Tortenschlacht", tagline="Sahne statt Schwerter: eine Zeitreise voller Torten!",
+  desc="Kinderspiel ohne Werbung: Schick deine Bande los und sahne die frechen Waschbären mit Torten, Kissen und Seifenblasen ein. Reise durch 10 Zeitalter von der Dino-Zeit bis in den Weltraum, mach deine Figuren in der Werkstatt stärker und zieh deinem Kind lustige Hüte, Brillen und Umhänge an. Alles vorgelesen.",
+  genres=["Kinder","Strategie","Lustig"], cats="family", status="Neu",
+  plats=["web","mobile"], tech=["HTML5","Web Audio","Offline"],
+  story="Pia, die Zeit-Erfinderin, braucht Hilfe: Freche Waschbären wollen in jeder Zeit die Burg der Kinder mit Torte einsahnen. Mit der Badewannen-Zeitmaschine reist du von der Dino-Zeit über Bauernhof, Pyramiden, Ritterburg, Piraten-Bucht, Wilden Westen, Eiszeit und Süßigkeiten-Land bis in die Roboter-Stadt und den Weltraum.",
+  controls=[["Figur losschicken","Auf eine Figur unten tippen (kostet Kekse)"],["Spezial-Knopf","Wenn er voll ist, antippen: Torten-Regen!"],["Stärker werden","In der Werkstatt Sterne ausgeben"]],
+  features=["10 Zeitalter mit 60 Leveln und 10 lustigen Bossen","30 Figuren und eigene Burgen in jeder Zeit","32 Kleidungsstücke: Hüte, Brillen und Sachen für den Hals","Werkstatt mit 6 Verbesserungen und neue Zeitreisen mit Gold-Sternen","Album, 27 Erfolge, Tagesaufgaben, Glücksrad und Geschenk des Tages","Niemand wird verletzt: wer getroffen wird, lacht sich kaputt"],
+  shots=["Tortenschlacht in der Piraten-Bucht","Garderobe mit lustigen Sachen","Die Karte der Dino-Zeit"],
+  reel=["Family","Torten werfen, Zeitreisen, verkleiden","Sahne statt Schwerter."],
+  download=dict(file="downloads/tortenschlacht.html", format="Online im Browser spielen, kein Download nötig")),
  dict(id="hof-sonnenschein", group="kinder", orient="any", ratio="16/9", scene="kritzel", demo="none", accent="#7cc46a", src="spiele-intern/hof-sonnenschein", nodl=True,
   title="Hof Sonnenschein", short="Hof Sonnenschein", tagline="Das große Bauernhof-Spiel!",
   desc="Kinderspiel ohne Werbung: Mit Lotte und Hofhund Bello kümmerst du dich um den Bauernhof. Kuh füttern, bürsten und melken, Eier im Stroh suchen, das Schwein abduschen, das Schaf scheren, das Pferd striegeln, mit dem Traktor pflügen, säen, gießen und ernten. Danach verkaufst du alles auf dem Markt. Alles vorgelesen, ohne Lesen spielbar.",
@@ -326,6 +337,12 @@ DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2
 
 # SEO: Seitentitel (max. ~60 Zeichen), Meta-Beschreibung (~150 Zeichen), Langtext für die Spielseite
 SEO = {
+ "tortenschlacht": dict(
+  title="Tortenschlacht durch die Zeit – Kinderspiel kostenlos",
+  meta="Tortenschlacht durch die Zeit: Kinder schicken ihre Bande los und sahnen freche Waschbären mit Torte ein. 10 Zeitalter, Verkleiden, ohne Werbung, ab 5.",
+  long=["<strong>Tortenschlacht durch die Zeit</strong> ist ein lustiges Strategiespiel für Kinder ab 5 Jahren aus <strong>Lewolux Kids</strong>, gebaut wie die beliebten Lane-Battle-Spiele, aber ganz ohne Gewalt. Statt zu kämpfen werfen die Kinder Torten, Kissen und Seifenblasen, und wer getroffen wird, <strong>lacht sich kaputt</strong>.",
+        "Kinder tippen unten auf eine Figur, dann läuft sie los. Jede Figur kostet Kekse, die von selbst nachwachsen. Es gibt Kissen-Kinder vorne, Werfer und Reiter auf Dino, Schaf, Kamel oder Ufo. Ist der <strong>Spezial-Knopf</strong> voll, regnet es Torten. Mit Sternen werden Figuren, Burg und Keks-Ofen in der <strong>Werkstatt</strong> stärker.",
+        "Mit der Badewannen-<strong>Zeitmaschine</strong> geht es durch 10 Zeitalter mit 60 Leveln: Dino-Zeit, Bauernhof, Pyramiden, Ritterburg, Piraten-Bucht, Wilder Westen, Eiszeit, Süßigkeiten-Land, Roboter-Stadt und Weltraum. In der <strong>Garderobe</strong> zieht man seinem Kind Hüte, Brillen und Umhänge an. Dazu gibt es Album, Erfolge, Tagesaufgaben und ein Glücksrad. Kostenlos, ohne Werbung, ohne Käufe, auf Handy, Tablet und PC."]),
  "hof-sonnenschein": dict(
   title="Hof Sonnenschein – Bauernhof-Spiel für Kinder kostenlos",
   meta="Hof Sonnenschein: Kinder versorgen Kuh, Hühner, Schwein, Schaf und Pferd, ernten auf dem Feld und verkaufen auf dem Markt. Alles vorgelesen, ohne Werbung, ab 5.",
@@ -506,6 +523,11 @@ NEWS = [
 # c1/c2 = Farben der Karte, emoji = großes Symbol, age = Altersempfehlung
 # Spiele in dieser Liste werden im Kids-Modus NICHT gesperrt; alle anderen Spiele schon.
 KIDS = [
+ dict(id="tortenschlacht", title="Tortenschlacht durch die Zeit", emoji="🎂", c1="#ff8a5c", c2="#ffd45c", age="ab 5 Jahren",
+  line="Sahne die frechen Waschbären mit Torte ein",
+  learn="Planen und Taktik, Zählen mit Keksen, Ausdauer",
+  say="Hallo! Ich bin Pia. Hilf mir, die frechen Waschbären mit Torte einzusahnen!",
+  crowd=1),
  dict(id="hof-sonnenschein", title="Hof Sonnenschein", emoji="🐄", c1="#7cc46a", c2="#ffcf4a", age="ab 5 Jahren",
   line="Tiere versorgen, ernten und auf dem Markt verkaufen",
   learn="Tiere und Bauernhof kennenlernen, Feinmotorik, zuordnen",
