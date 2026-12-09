@@ -55,7 +55,7 @@ AN.drawUnit=function(c,u,t){const e=AN.get(u.k,u.h);if(!e)return;const dir=u.sid
  const fl=u.flash>0?u.flash/.15:0;if(fl>0){c.globalAlpha=al*fl*.45;AN.blit(c,e.wh,e.w,e.h,legs,u.hip)}
  c.restore();
  if(u.hbT>0&&!u.boss&&u.state!=='laugh'){const bw=Math.min(100,e.w*.5);c.globalAlpha=Math.min(1,u.hbT/.3);AN.bar(c,u.x-bw/2,u.y-e.h*persp-14+oy,bw,u.hp/u.max,u.side==='p'?'#5cc1ff':'#ff7a6a');c.globalAlpha=1}};
-AN.bar=function(c,x,y,w,f,col){const h=10;c.fillStyle='rgba(40,25,10,.45)';rr(c,x-2,y-2,w+4,h+4,7);c.fill();c.fillStyle=col;rr(c,x,y,Math.max(h,w*clamp(f,0,1)),h,5);c.fill()};
+AN.bar=function(c,x,y,w,f,col){const h=10;c.fillStyle='rgba(40,25,10,.45)';rr(c,x-2,y-2,w+4,h+4,7);c.fill();const fw=w*clamp(f,0,1);if(fw>.5){c.fillStyle=col;rr(c,x,y,fw,h,Math.min(5,fw/2));c.fill()}};
 /* ---- Geschosse ---- */
 AN.drawProj=function(c,p,pim){const k=p.t/p.T;const x=p.x0+(p.x1-p.x0)*k;const lin=p.y0+(p.y1-p.y0)*k;const y=lin-Math.sin(k*Math.PI)*p.arc;
  const gy=p.gy;/* Schatten am Boden */const hgt=Math.max(0,gy-y);const sr=22*(1-Math.min(.6,hgt/600));c.globalAlpha=.18;c.fillStyle='#2a1a08';c.beginPath();c.ellipse(x,gy,sr,sr*.3,0,0,7);c.fill();
