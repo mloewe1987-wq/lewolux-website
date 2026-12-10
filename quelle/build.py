@@ -190,7 +190,7 @@ def card(c, g, i):
           <div class="media" data-open="{g['id']}" data-mode="shots"{scene_attr(g)} data-v="0">{pic(c, g['id']+'-1', 'Screenshot aus '+g['short']+': '+g['shots'][0], '(max-width:680px) 100vw, (max-width:1100px) 50vw, 640px', lazy=i>1)}<span class="pill status">{e(g['status'])}</span><span class="pill free">Free</span><span class="preview-hint">Screenshots ansehen</span></div>
           <div class="body">
             <div class="genres">{genres}</div>
-            <h3><a href="{c.page(g)}">{e(g['title'])}</a></h3>
+            <h3><a href="{c.page(g)}">{e(g['title'])}</a>{(' <span class="age16" title="Ab '+str(g['age'])+' Jahren">'+str(g['age'])+'</span>') if g.get('age') else ''}</h3>
             <p class="tagline">{e(g['tagline'])}</p>
             <p class="desc">{e(g['desc'])}</p>
             <ul class="plats" aria-label="Plattformen">{plats}</ul>
@@ -845,8 +845,8 @@ def game_page(c, g):
     <div class="g-shot">{pic(c, g['id']+'-1', 'Screenshot aus '+g['short']+': '+g['shots'][0], '(max-width:900px) 100vw, 720px', lazy=False)}</div>
     <div>
       <div class="genres">{genres}</div>
-      <h1>{e(g['title'])}</h1>
-      <p class="g-tag">{e(g['tagline'])}</p>
+      <h1>{e(g['title'])}</h1>{(chr(10)+'      <p class="age16-row"><span class="age16" aria-hidden="true">'+str(g['age'])+'</span> Freigegeben ab '+str(g['age'])+' Jahren (Selbsteinstufung)</p>') if g.get('age') else ''}
+      <p class="g-tag">{e(g['tagline'])}</p>{(chr(10)+'      <div class="tp-notice" role="note"><b>Alterskennzeichnung:</b> '+e(g['notice'])+'</div>') if g.get('notice') else ''}
       <p class="desc" style="font-size:16px">{e(g['desc'])}</p>
       <dl class="g-meta"><dt>Preis</dt><dd>Kostenlos (Early Access)</dd><dt>Status</dt><dd>{e(g['status'])}</dd><dt>Plattform</dt><dd>{e(plats)}</dd><dt>Technik</dt><dd>{e(', '.join(g['tech']))}</dd><dt>Download</dt><dd>{e(g['download']['format'])}</dd></dl>
       <div class="g-actions"><button class="btn btn-play" data-open="{g['id']}" data-mode="demo">{PLAY}Jetzt im Browser spielen</button>{dl_btn(c, g, "Kostenlos herunterladen")}</div>{xbox_btn(c, g)}

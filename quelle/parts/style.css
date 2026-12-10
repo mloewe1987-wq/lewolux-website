@@ -1022,3 +1022,6 @@ html,body{overflow-x:clip}
 .xb-tips{padding:clamp(20px,3vw,32px);border-radius:var(--radius);background:linear-gradient(135deg,rgba(59,232,255,.08),rgba(155,92,255,.06));border:1px solid var(--line-2)}
 .xb-tips h2{margin:0 0 12px;font-size:clamp(20px,2.4vw,26px)}.xb-tips ul{margin:0;padding-left:1.1em;color:var(--muted);display:grid;gap:8px}.xb-tips b{color:var(--fg)}
 @media (max-width:760px){.xb-ctl-grid{grid-template-columns:1fr}}
+
+.age16{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:7px;background:#1e88e5;color:#fff;font:900 16px/1 var(--f-display);vertical-align:middle;margin-left:8px;border:2px solid #fff;box-sizing:border-box}
+.age16-row{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-weight:700}.age16-row .age16{margin-left:0}

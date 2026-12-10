@@ -1,0 +1,300 @@
+{
+ "_info": "Texte (Regie-Handbuch 70: kurze Sätze, Platzhalter {name} {er/sie} {g:a|b}). atmo[Stadtteil][Phase] + atmoWetter[Wetter]. Spiel: Pandora Street Kings, Stadt: San Moro (Land Pandora).",
+ "spiel": {
+  "titel": "Pandora Street Kings",
+  "kurz": "PSK",
+  "stadt": "San Moro",
+  "land": "Pandora",
+  "untertitel": "Kein Deckel drauf."
+ },
+ "atmo": {
+  "KAI": {
+   "morgen": [
+    "Gabelstapler piepen rückwärts. Es riecht nach Diesel und Fischbrötchen.",
+    "Nebelreste hängen zwischen den Kränen. Eine Möwe gähnt.",
+    "Hafenarbeiter schlurfen zur Schicht, Kaffee in der einen, Kippe in der anderen Hand."
+   ],
+   "tag": [
+    "Kräne drehen sich wie Giraffen aus Stahl. Ketten klirren.",
+    "Ein Schiffshorn tutet. Die Möwen tun so, als hätten sie es nicht gehört.",
+    "Die Sonne glänzt auf Ölpfützen. Fast hübsch."
+   ],
+   "abend": [
+    "Aus der Kneipe weht ein Shanty. Falsch gesungen, aber mit Herz.",
+    "Die Natriumlampen gehen an und färben alles gelb wie alte Zähne.",
+    "Frittierte Krabben, Salz, Feierabend. Der Kai atmet aus."
+   ],
+   "nacht": [
+    "Wasser klatscht gegen die Kaimauer. Irgendwo knirscht ein Container.",
+    "Gelbes Licht, schwarzes Wasser. Wer hier nachts rumläuft, hat Gründe.",
+    "Ein Transporter ohne Licht rollt vorbei. Keiner guckt hin. Das ist Kai-Kultur."
+   ],
+   "tiefnacht": [
+    "Totenstille, nur das Wasser. Selbst die Möwen schlafen. Angeblich.",
+    "Der Hafen döst. Die Kameras am Terminal nicht.",
+    "Nebel kriecht über die Container wie eine schlechte Ausrede."
+   ]
+  },
+  "BET": {
+   "morgen": [
+    "Sechzehn Stockwerke Grau erwachen. Irgendwo bohrt schon jemand.",
+    "Kohlsuppenduft aus dem Treppenhaus. Ein Hund bellt den Hausmeister an.",
+    "Rentner sichern die Parkplätze mit Klappstühlen."
+   ],
+   "tag": [
+    "Satellitenschüsseln wie Pilze an der Fassade. Ein Akkordeon jammert.",
+    "Schachuhren klacken im Park. Sonnenblumenkerne knacken im Takt.",
+    "Kinder spielen auf dem Betonspielplatz Fangen mit einem Einkaufswagen."
+   ],
+   "abend": [
+    "Männer in Trainingsanzügen stehen vor den Garagen und reparieren Bier.",
+    "Hinter tausend Fenstern flimmern tausend Fernseher. Alle zeigen PNN.",
+    "Grillrauch zieht vom Balkanfeuer durch die Höfe."
+   ],
+   "nacht": [
+    "Der Fahrstuhl piept „Außer Betrieb“ in die Nacht. Seit Jahren.",
+    "Nur die Spielothek blinkt noch. Rubel-Neon auf nassem Beton.",
+    "Hinter jedem dritten Fenster brennt noch Licht. Hinter jedem Licht ein Zeuge."
+   ],
+   "tiefnacht": [
+    "Betonia schläft mit einem Auge offen. Das andere schaut aus dem Fenster.",
+    "Ein Garagentor quietscht. Dann wieder Stille.",
+    "Nur die Straßenlaternen und ein streunender Hund sind noch wach."
+   ]
+  },
+  "sonst": {
+   "morgen": [
+    "Die Stadt reibt sich den Schlaf aus den Augen."
+   ],
+   "tag": [
+    "Verkehr, Hupen, Möwen. San Moro wie immer."
+   ],
+   "abend": [
+    "Neonreklamen springen an. Der Abend beginnt teuer."
+   ],
+   "nacht": [
+    "Blaulicht irgendwo in der Ferne. San Moro schläft nie ganz."
+   ],
+   "tiefnacht": [
+    "Leere Straßen, volle Mülltonnen."
+   ]
+  }
+ },
+ "atmoWetter": {
+  "regen": [
+   "Regen trommelt auf Autodächer.",
+   "Pfützen überall. Deine Schuhe geben auf."
+  ],
+  "gewitter": [
+   "Donner rollt über die Dächer. Alarmanlagen heulen mit.",
+   "Blitze zeigen kurz die ganze Straße. Dann wieder nichts."
+  ],
+  "nebel": [
+   "Der Nebel ist so dick, man könnte ihn verkaufen.",
+   "Drei Meter Sicht. Perfekt für Leute ohne gute Absichten."
+  ],
+  "hitze": [
+   "Der Asphalt riecht nach geschmolzenem Kaugummi.",
+   "Die Möwen hecheln. Du auch."
+  ],
+  "sonnig": [],
+  "bewoelkt": []
+ },
+ "personen": {
+  "KAI": [
+   {
+    "id": "hafenarbeiter",
+    "name": "Hafenarbeiter auf Kippenpause",
+    "gewicht": 30,
+    "phasen": [
+     "morgen",
+     "tag",
+     "abend"
+    ],
+    "saetze": [
+     "„Der Chef? Sitzt im Container und zählt Pausen.“",
+     "„Am Terminal suchen sie Leute. Musst aber was heben können.“",
+     "„Die Hafenratten? Zahl die Maut und du lebst länger.“"
+    ]
+   },
+   {
+    "id": "matrose",
+    "name": "Matrose mit Seesack",
+    "gewicht": 20,
+    "phasen": [
+     "abend",
+     "nacht",
+     "tiefnacht"
+    ],
+    "saetze": [
+     "„Drei Monate auf See. Und hier riecht's schlimmer als an Bord.“",
+     "„Im Rostigen Anker gibt's Bier und Ärger. Meistens beides.“"
+    ]
+   },
+   {
+    "id": "hafenratte",
+    "name": "Hafenratten-Wache",
+    "gewicht": 15,
+    "phasen": [
+     "abend",
+     "nacht",
+     "tiefnacht"
+    ],
+    "fraktion": "F05",
+    "saetze": [
+     "„Neu hier? Dann zahl im Anker. Ist gesünder.“",
+     "„Wir sehen alles. Die Möwen sehen den Rest.“"
+    ]
+   },
+   {
+    "id": "touristin",
+    "name": "Verirrte Touristin",
+    "gewicht": 10,
+    "phasen": [
+     "tag"
+    ],
+    "saetze": [
+     "„Wo ist hier der romantische Hafen?“ Du zeigst auf einen Ölfleck.",
+     "„Ist das der schiefe Leuchtturm? Er ist ja WIRKLICH schief!“"
+    ]
+   }
+  ],
+  "BET": [
+   {
+    "id": "trainingsanzug",
+    "name": "Typ im Trainingsanzug",
+    "gewicht": 25,
+    "fraktion": "F03",
+    "phasen": [
+     "tag",
+     "abend",
+     "nacht"
+    ],
+    "saetze": [
+     "„Wer früh aufsteht, wird früh beklaut. Sagt Oleg.“",
+     "„Dima kauft Autos. Alle. Bar. Keine Fragen.“",
+     "„Im Block 17 wird nicht geklaut. Woanders schon.“"
+    ]
+   },
+   {
+    "id": "schachrentner",
+    "name": "Schach-Rentner",
+    "gewicht": 20,
+    "phasen": [
+     "morgen",
+     "tag"
+    ],
+    "saetze": [
+     "„Früher gab's hier Ordnung. Und Kohlsuppe für alle.“",
+     "„Lack-Ludmila? Macht aus jeder Schrottkiste Kunst. Aus heißer Ware auch.“"
+    ]
+   },
+   {
+    "id": "skater",
+    "name": "Skater von Kleeblatt 44",
+    "gewicht": 15,
+    "fraktion": "F10",
+    "phasen": [
+     "tag",
+     "abend"
+    ],
+    "saetze": [
+     "„Lil Pfand ist der Größte. Sag's weiter.“",
+     "„Scooter? Gehören dem, der fährt.“"
+    ]
+   },
+   {
+    "id": "hausfrau",
+    "name": "Nachbarin mit Wäschekorb",
+    "gewicht": 15,
+    "phasen": [
+     "morgen",
+     "tag",
+     "abend"
+    ],
+    "saetze": [
+     "„Der Fahrstuhl? Außer Betrieb. Seit meiner Hochzeit.“",
+     "„Im Garagenhof stehen Kisten, die keiner vermisst.“"
+    ]
+   }
+  ]
+ },
+ "geruechte": [
+  "an der Kaimauer stehen nachts Autos ohne Alarm",
+  "im Garagenhof Sowjetstern steht ein Golfo GTi-Ja mit offenem Fenster",
+  "Dima Dobrow zahlt bar, aber er feilscht wie ein Teppichhändler",
+  "Lack-Ludmila lackiert alles, außer Silber. Silber ist Aufgeben",
+  "die Wache in Betonia ist nach 16 Uhr leer. Nur der Kaktus bleibt",
+  "die alten Ladanovs knackst du mit einem Kleiderbügel und Gottvertrauen",
+  "Pizza Paolo sucht Fahrer. Wer zu spät kommt, fährt gratis",
+  "im Nebel sieht die Polizei nur ihre eigenen Blaulichter",
+  "Oma Hildegard hat ALLE Kennzeichen. Wirklich alle"
+ ],
+ "fahndung": {
+  "eingestellt": [
+   "Fahndung eingestellt. Die Polizei hat sich einen Döner geholt.",
+   "Fahndung eingestellt. Du bist wieder ein Gesicht unter vielen."
+  ],
+  "sichtung": [
+   "Ein Streifenwagen bremst. „Da! Das ist {er/sie}!“",
+   "Ein Polizist zeigt auf dich und spricht ins Funkgerät."
+  ],
+  "verfolgungAuto": [
+   "Sirenen im Rückspiegel. Das Lenkrad schwitzt.",
+   "Blaulicht flackert über die Hauswände.",
+   "Ein Streifenwagen klebt an deiner Stoßstange."
+  ],
+  "verfolgungFuss": [
+   "Schritte hinter dir. Schwer, schnell, beamtet.",
+   "„STEHEN BLEIBEN!“ Du denkst nicht dran."
+  ]
+ },
+ "klatschr": [
+  {
+   "von": "Chantal Clickbait",
+   "text": "Morgen-Workout am Kai 💪 Die Möwe im Hintergrund hat mehr Follower als ihr. #SanMoro"
+  },
+  {
+   "von": "Bürgermeister Klüngel",
+   "text": "Die U4 eröffnet BALD. Versprochen. Wie immer. #KlüngelMachtsDoch"
+  },
+  {
+   "von": "Polizei San Moro",
+   "text": "Bitte schließen Sie Ihre Autos ab. Danke. Ach, und die Möwen auch. #Wachsam"
+  },
+  {
+   "von": "Lil Pfand",
+   "text": "Neuer Track kommt!!! BUMMS FM spielt ihn NICHT. Noch. #Kleeblatt44"
+  },
+  {
+   "von": "Oma Hildegard",
+   "text": "Heute 47 Falschparker gemeldet. Neuer Rekord. Ich gehe jetzt Kuchen essen."
+  },
+  {
+   "von": "Pizza Paolo",
+   "text": "29 Minuten oder GRATIS. Und der Fahrer muss laufen. 🍕"
+  }
+ ],
+ "prolog": [
+  {
+   "titel": "San Moro, 5:58 Uhr",
+   "text": "Der Nachtbus spuckt dich am Kai aus. Rucksack, {geld:50}, ein geliehenes Hollandrad namens „Oma Gesine“."
+  },
+  {
+   "titel": "Willkommen in Pandora",
+   "text": "Eine Möwe landet auf deinem Lenker und klaut dein letztes Brötchen. Du bist angekommen, {name}."
+  },
+  {
+   "titel": "Pssst!",
+   "text": "Handy vibriert. Benny: „Motel Seemannsruh, Zimmer 7. Und frag nicht nach Geld. Ich hab keins.“"
+  }
+ ],
+ "knast": [
+  "Die Fähre „Möwenschiss II“ bringt dich zur Möweninsel. Der Wärter grinst: „Willkommen im Hotel Gitterblick.“",
+  "Hofgang. Ein Mann mit Hantel aus Betonklötzen nickt dir zu. Du nickst zurück. Respekt.",
+  "Das Essen ist grau, die Zeit noch grauer. Dann geht das Tor wieder auf."
+ ],
+ "willkommen": [
+  "Während du weg warst …"
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "_info": "Nur noch Tagesaufträge. Missionen: data/missionen.json (tools/missionen/*.psk).",
+ "taeglich": [
+  {
+   "id": "T-essen",
+   "text": "Iss etwas Warmes",
+   "belohnung": 10
+  },
+  {
+   "id": "T-gerucht",
+   "text": "Hör dir ein Gerücht an",
+   "belohnung": 10
+  },
+  {
+   "id": "T-training",
+   "text": "Trainiere einmal",
+   "belohnung": 15
+  }
+ ]
+}

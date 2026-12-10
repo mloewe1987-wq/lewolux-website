@@ -1,0 +1,1246 @@
+{
+ "_info": "Feste Aktionen (Kategorie FE) für Hier & jetzt. Filter: orte (IDs) | ortTypen | strasse:true (nur auf Straßenabschnitten) + segTags. bed = Bedingungen (GDD 14.3). handler = Spezial-Logik im Code (js/actions.js). texte = Ergebnis-Varianten, {name} etc. erlaubt.",
+ "aktionen": [
+  {
+   "id": "kalle_essen",
+   "text": "Krabbenbrötchen essen",
+   "sub": "4 · Satt +28",
+   "orte": [
+    "KAI-01"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "gewicht": 12,
+   "sm": 15,
+   "kaufEssen": "fischbroetchen",
+   "texte": [
+    "Kalle drückt dir ein Brötchen in die Hand. Eine Möwe schaut zu wie ein Gerichtsvollzieher.",
+    "„Mit Zwiebeln, min Jung, äh, min Deern.“ Es schmeckt nach Hafen und Heimat."
+   ]
+  },
+  {
+   "id": "kalle_geruechte",
+   "text": "Kalle zuhören",
+   "sub": "Gerüchte · Reden",
+   "orte": [
+    "KAI-01"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "gewicht": 9,
+   "sm": 10,
+   "handler": "geruecht",
+   "texte": [
+    "Kalle beugt sich vor: „Hab gehört, {tipp}.“"
+   ]
+  },
+  {
+   "id": "kalle_moewen",
+   "text": "Möwen verscheuchen",
+   "sub": "Gag",
+   "orte": [
+    "KAI-01"
+   ],
+   "bed": {},
+   "gewicht": 3,
+   "sm": 3,
+   "effekte": [
+    {
+     "typ": "xp",
+     "skill": "kaempfen",
+     "wert": 4
+    }
+   ],
+   "texte": [
+    "Du fuchtelst. Die Möwen fuchteln zurück. Unentschieden.",
+    "Eine Möwe klaut dir zum Dank einen Pommes, den du nicht mal hattest."
+   ]
+  },
+  {
+   "id": "terminal_job",
+   "text": "Schicht als Hafenarbeiter",
+   "sub": "Schichtjob · ab Stärke 25",
+   "orte": [
+    "KAI-02"
+   ],
+   "bed": {},
+   "gewicht": 18,
+   "sm": 0,
+   "handler": "job:hafen",
+   "frei": "hafenjob"
+  },
+  {
+   "id": "terminal_zaun",
+   "text": "Containerlager ansehen",
+   "sub": "Akt 2",
+   "orte": [
+    "KAI-02"
+   ],
+   "bed": {},
+   "gewicht": 2,
+   "gesperrt": "Kommt später. Erst mal überleben."
+  },
+  {
+   "id": "anker_bier",
+   "text": "Bier trinken",
+   "sub": "4 · Rausch +",
+   "ortTypen": [
+    "bar"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "gewicht": 8,
+   "sm": 15,
+   "kaufEssen": "bier",
+   "texte": [
+    "Das Bier ist warm, die Stimmung kälter. Prost.",
+    "Der Wirt zapft, als würde er dafür nicht bezahlt. Wird er auch nicht."
+   ]
+  },
+  {
+   "id": "anker_dart",
+   "text": "Darts spielen",
+   "sub": "501 light · Wette",
+   "orte": [
+    "KAI-03",
+    "NEO-05",
+    "ROS-11"
+   ],
+   "bed": {
+    "offen": true,
+    "geldMin": 10
+   },
+   "gewicht": 7,
+   "sm": 20,
+   "handler": "darts"
+  },
+  {
+   "id": "anker_maut",
+   "text": "Kai-Maut zahlen",
+   "sub": "15 · Ruf Hafenratten +",
+   "orte": [
+    "KAI-03"
+   ],
+   "bed": {
+    "offen": true,
+    "geldMin": 15
+   },
+   "gewicht": 5,
+   "sm": 5,
+   "effekte": [
+    {
+     "typ": "geld",
+     "wert": -15
+    },
+    {
+     "typ": "ruf",
+     "fraktion": "F05",
+     "wert": 3
+    }
+   ],
+   "texte": [
+    "Hinnerk nickt, ohne die Pfeife rauszunehmen. „Brav. Die Möwen sehen das.“"
+   ]
+  },
+  {
+   "id": "motel_schlafen",
+   "text": "Zimmer nehmen & schlafen",
+   "sub": "Zimmer 7 · Schlaf",
+   "orte": [
+    "KAI-04"
+   ],
+   "bed": {
+    "erledigt": [
+     "P-01"
+    ]
+   },
+   "gewicht": 10,
+   "handler": "schlafen:motel"
+  },
+  {
+   "id": "motel_duschen",
+   "text": "Duschen",
+   "sub": "Gesundheit +2",
+   "orte": [
+    "KAI-04"
+   ],
+   "bed": {
+    "erledigt": [
+     "P-01"
+    ]
+   },
+   "gewicht": 3,
+   "sm": 15,
+   "effekte": [
+    {
+     "typ": "wert",
+     "feld": "gesundheit",
+     "wert": 2
+    }
+   ],
+   "texte": [
+    "Das Wasser ist braun, dann gelb, dann fast klar. Fortschritt."
+   ]
+  },
+  {
+   "id": "fiete_besuch",
+   "text": "Fiete in Zimmer 3 besuchen",
+   "sub": "Fietes Zimmer 3",
+   "orte": [
+    "KAI-04"
+   ],
+   "bed": {
+    "erledigt": [
+     "P-03"
+    ]
+   },
+   "gewicht": 16,
+   "sm": 15,
+   "handler": "fiete"
+  },
+  {
+   "id": "schuppen_garage",
+   "text": "Bootsschuppen 13 öffnen",
+   "sub": "Garage",
+   "orte": [
+    "KAI-05"
+   ],
+   "bed": {},
+   "gewicht": 14,
+   "handler": "garage"
+  },
+  {
+   "id": "markt_einkaufen",
+   "text": "Einkaufen",
+   "sub": "Laden",
+   "ortTypen": [
+    "supermarkt",
+    "kiosk"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "gewicht": 12,
+   "handler": "shop"
+  },
+  {
+   "id": "markt_klauen",
+   "text": "Ladendiebstahl",
+   "sub": "Schleichen · riskant",
+   "ortTypen": [
+    "supermarkt"
+   ],
+   "bed": {
+    "offen": true,
+    "fahndungMax": 0
+   },
+   "gewicht": 6,
+   "sm": 10,
+   "risiko": true,
+   "check": {
+    "skill": "schleichen",
+    "d": 4,
+    "erfolg": {
+     "effekte": [
+      {
+       "typ": "item",
+       "id": "kiosk_riegel",
+       "anzahl": 2
+      },
+      {
+       "typ": "item",
+       "id": "energy",
+       "anzahl": 1
+      }
+     ],
+     "text": "Zwei Riegel, ein Energy. Die Kasse piept nur für andere."
+    },
+    "fehl": {
+     "effekte": [
+      {
+       "typ": "fp",
+       "wert": 55
+      }
+     ],
+     "text": "„HALT!“ Der Kassierer brüllt. Du rennst. Die Polizei ist informiert."
+    }
+   }
+  },
+  {
+   "id": "cafe_pastel",
+   "text": "Kaffee & Törtchen",
+   "sub": "4 · Schlaf +8",
+   "orte": [
+    "KAI-07"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "gewicht": 11,
+   "sm": 15,
+   "kaufEssen": "pastel",
+   "texte": [
+    "Dona Fátima lächelt. Der Kaffee könnte Tote wecken. Du bist nur müde."
+   ]
+  },
+  {
+   "id": "cafe_fatima",
+   "text": "Dona Fátima fragen",
+   "sub": "Gerüchte",
+   "orte": [
+    "KAI-07"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "gewicht": 6,
+   "sm": 10,
+   "handler": "geruecht"
+  },
+  {
+   "id": "wache_anzeige",
+   "text": "Anzeige erstatten",
+   "sub": "Gag",
+   "orte": [
+    "KAI-08"
+   ],
+   "bed": {
+    "fahndungMax": 0
+   },
+   "gewicht": 2,
+   "sm": 20,
+   "texte": [
+    "Du zeigst eine Möwe wegen Brötchenraub an. Der Beamte nimmt es zu Protokoll. Ernsthaft."
+   ]
+  },
+  {
+   "id": "turm_aussicht",
+   "text": "Auf den Leuchtturm steigen",
+   "sub": "Aussicht",
+   "orte": [
+    "KAI-09"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "gewicht": 6,
+   "sm": 20,
+   "handler": "aussicht",
+   "texte": [
+    "Oben schaukelt die ganze Stadt. San Moro sieht von hier fast ehrlich aus."
+   ]
+  },
+  {
+   "id": "heim_schlafen",
+   "text": "Billig schlafen",
+   "sub": "15 · Diebstahlrisiko",
+   "orte": [
+    "KAI-10"
+   ],
+   "bed": {},
+   "gewicht": 8,
+   "handler": "schlafen:herberge"
+  },
+  {
+   "id": "heim_brett",
+   "text": "Schwarzes Brett lesen",
+   "sub": "Tipps",
+   "orte": [
+    "KAI-10"
+   ],
+   "bed": {},
+   "gewicht": 4,
+   "sm": 5,
+   "handler": "geruecht"
+  },
+  {
+   "id": "kleidung_kaufen",
+   "text": "Klamotten kaufen",
+   "sub": "Laden",
+   "ortTypen": [
+    "kleidung"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "gewicht": 10,
+   "handler": "shop"
+  },
+  {
+   "id": "faehre_info",
+   "text": "Fähre zur Möweninsel",
+   "sub": "Quest später",
+   "orte": [
+    "KAI-12"
+   ],
+   "bed": {},
+   "gewicht": 2,
+   "gesperrt": "Nur für Häftlinge und Wärter. Zum Glück."
+  },
+  {
+   "id": "faehre_wasser",
+   "text": "Aufs Wasser starren",
+   "sub": "Schlaf −, Ruhe",
+   "orte": [
+    "KAI-12",
+    "KAI-09"
+   ],
+   "bed": {},
+   "gewicht": 2,
+   "sm": 10,
+   "texte": [
+    "Ein Containerschiff tutet. Irgendwo da draußen ist ein Leben ohne Schulden. Vermutlich."
+   ]
+  },
+  {
+   "id": "zoll_papiere",
+   "text": "Export-Papiere besorgen",
+   "sub": "Akt 2",
+   "orte": [
+    "KAI-13"
+   ],
+   "bed": {},
+   "gewicht": 2,
+   "gesperrt": "Kommt später. Erst mal überleben."
+  },
+  {
+   "id": "fischmarkt",
+   "text": "Fischmarkt-Schnäppchen",
+   "sub": "3 · Satt +30",
+   "orte": [
+    "KAI-14"
+   ],
+   "bed": {
+    "offen": true,
+    "geldMin": 3
+   },
+   "gewicht": 10,
+   "sm": 15,
+   "effekte": [
+    {
+     "typ": "geld",
+     "wert": -3
+    },
+    {
+     "typ": "wert",
+     "feld": "hunger",
+     "wert": 30
+    },
+    {
+     "typ": "kcal",
+     "wert": 500
+    }
+   ],
+   "texte": [
+    "Aale-August brüllt dir ein Fischbrötchen ins Gesicht. Du nimmst es."
+   ]
+  },
+  {
+   "id": "hausboot",
+   "text": "Hausboot „Kajüte“ kaufen",
+   "sub": "Kapitel 2",
+   "orte": [
+    "KAI-15"
+   ],
+   "bed": {},
+   "gewicht": 2,
+   "gesperrt": "Kommt später. Erst mal überleben."
+  },
+  {
+   "id": "pizza_essen",
+   "text": "Pizza essen",
+   "sub": "10 · Satt +60",
+   "orte": [
+    "KAI-16",
+    "BEL-01"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "gewicht": 9,
+   "sm": 20,
+   "kaufEssen": "pizza",
+   "texte": [
+    "Toni wirft die Pizza auf den Tisch. „Acht Minuten! Rekord!“"
+   ]
+  },
+  {
+   "id": "pizza_job",
+   "text": "Pizza-Schicht starten",
+   "sub": "Schichtjob · Lohn aufs Konto",
+   "orte": [
+    "KAI-16",
+    "BEL-01"
+   ],
+   "bed": {},
+   "gewicht": 18,
+   "handler": "job:pizza",
+   "frei": "pizzajob"
+  },
+  {
+   "id": "block_dach",
+   "text": "Aufs Dach von Block 17",
+   "sub": "Aussicht",
+   "orte": [
+    "BET-01"
+   ],
+   "bed": {},
+   "gewicht": 5,
+   "sm": 25,
+   "handler": "aussicht",
+   "texte": [
+    "Sechzehn Stockwerke, Fahrstuhl außer Betrieb. Oben: 300 Satellitenschüsseln und ein toller Blick auf Garagen."
+   ]
+  },
+  {
+   "id": "block_hausmeister",
+   "text": "Mit Hausmeister Hammer reden",
+   "sub": "Gerüchte",
+   "orte": [
+    "BET-01"
+   ],
+   "bed": {},
+   "gewicht": 5,
+   "sm": 10,
+   "handler": "geruecht"
+  },
+  {
+   "id": "babuschka_reden",
+   "text": "Babuschka Ljuba fragen",
+   "sub": "Sie weiß alles",
+   "orte": [
+    "BET-02"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "gewicht": 8,
+   "sm": 10,
+   "handler": "geruecht"
+  },
+  {
+   "id": "rubbeln",
+   "text": "Rubbellos rubbeln",
+   "sub": "2 · Glück",
+   "orte": [
+    "BET-02"
+   ],
+   "bed": {
+    "offen": true,
+    "geldMin": 2
+   },
+   "gewicht": 6,
+   "sm": 3,
+   "handler": "rubbellos"
+  },
+  {
+   "id": "lack_umlackieren",
+   "text": "Auto umlackieren",
+   "sub": "Hitze −50",
+   "orte": [
+    "BET-04"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "gewicht": 15,
+   "handler": "lackieren"
+  },
+  {
+   "id": "sauna",
+   "text": "In die Banja",
+   "sub": "8 · Gesundheit +, Schlaf +",
+   "orte": [
+    "BET-05"
+   ],
+   "bed": {
+    "offen": true,
+    "geldMin": 8
+   },
+   "gewicht": 8,
+   "sm": 60,
+   "effekte": [
+    {
+     "typ": "geld",
+     "wert": -8
+    },
+    {
+     "typ": "wert",
+     "feld": "gesundheit",
+     "wert": 10
+    },
+    {
+     "typ": "wert",
+     "feld": "schlaf",
+     "wert": 10
+    }
+   ],
+   "texte": [
+    "Männer mit Bärten und Geheimnissen schwitzen schweigend. Niemand trägt hier ein Mikro."
+   ]
+  },
+  {
+   "id": "kosmonaut_wodka",
+   "text": "Wodka bestellen",
+   "sub": "6 · Mut +",
+   "orte": [
+    "BET-06"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "gewicht": 8,
+   "sm": 10,
+   "kaufEssen": "wodka",
+   "texte": [
+    "Igor schenkt ein. „Auf die Kosmonauten! Wir waren zuerst da.“"
+   ]
+  },
+  {
+   "id": "kosmonaut_arm",
+   "text": "Armdrücken um Geld",
+   "sub": "Einsatz 20 · Stärke",
+   "orte": [
+    "BET-06",
+    "ROS-11"
+   ],
+   "bed": {
+    "offen": true,
+    "geldMin": 20
+   },
+   "gewicht": 7,
+   "sm": 10,
+   "handler": "armdruecken"
+  },
+  {
+   "id": "grill_essen",
+   "text": "Ćevapi-Teller",
+   "sub": "9 · Satt +55",
+   "orte": [
+    "BET-07"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "gewicht": 12,
+   "sm": 20,
+   "kaufEssen": "grillteller",
+   "texte": [
+    "Dragan legt nach. „Iss, du siehst aus wie Gemüse.“",
+    "Turbofolk, Rauch, Fleisch. Ein guter Tag in Betonia."
+   ]
+  },
+  {
+   "id": "garagenhof",
+   "text": "Garage im Sowjetstern",
+   "sub": "Garage · 30/Woche",
+   "orte": [
+    "BET-08"
+   ],
+   "bed": {},
+   "gewicht": 14,
+   "handler": "garage"
+  },
+  {
+   "id": "hehler_verkauf",
+   "text": "Auto verkaufen",
+   "sub": "Hehler · bar",
+   "orte": [
+    "BET-09"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "gewicht": 20,
+   "handler": "hehler",
+   "frei": "hehler_bet"
+  },
+  {
+   "id": "hehler_export",
+   "text": "Export-Auftrag holen",
+   "sub": "Dima sucht bestimmte Autos",
+   "orte": [
+    "BET-09"
+   ],
+   "bed": {},
+   "gewicht": 2,
+   "frei": "export",
+   "handler": "export"
+  },
+  {
+   "id": "fitness_kraft",
+   "text": "Krafttraining",
+   "sub": "60 Min · Stärke +",
+   "ortTypen": [
+    "fitness"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "gewicht": 12,
+   "handler": "training:kraft"
+  },
+  {
+   "id": "fitness_cardio",
+   "text": "Laufband & Seil",
+   "sub": "60 Min · Fitness +",
+   "ortTypen": [
+    "fitness"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "gewicht": 10,
+   "handler": "training:cardio"
+  },
+  {
+   "id": "fitness_box",
+   "text": "Boxsack",
+   "sub": "60 Min · Kämpfen +",
+   "ortTypen": [
+    "fitness"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "gewicht": 9,
+   "handler": "training:box"
+  },
+  {
+   "id": "fitness_shake",
+   "text": "Protein-Shake",
+   "sub": "4 · Muskel-Bonus",
+   "ortTypen": [
+    "fitness"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "gewicht": 7,
+   "sm": 5,
+   "kaufEssen": "protein_shake",
+   "texte": [
+    "Brutus brüllt: „TRINK! Und dann NOCH EINE!“"
+   ]
+  },
+  {
+   "id": "fitness_waage",
+   "text": "Auf die Waage",
+   "sub": "Gewicht & Körper",
+   "ortTypen": [
+    "fitness"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "gewicht": 4,
+   "sm": 2,
+   "handler": "waage"
+  },
+  {
+   "id": "park_schach",
+   "text": "Schach um 10",
+   "sub": "Reden-Check",
+   "orte": [
+    "BET-12"
+   ],
+   "bed": {
+    "geldMin": 10,
+    "phase": [
+     "morgen",
+     "tag",
+     "abend"
+    ]
+   },
+   "gewicht": 6,
+   "sm": 30,
+   "check": {
+    "skill": "reden",
+    "d": 4,
+    "erfolg": {
+     "effekte": [
+      {
+       "typ": "geld",
+       "wert": 10
+      }
+     ],
+     "text": "Du bluffst, bis der Rentner seinen Läufer vergisst. Matt."
+    },
+    "fehl": {
+     "effekte": [
+      {
+       "typ": "geld",
+       "wert": -10
+      }
+     ],
+     "text": "Der Rentner gewinnt in sieben Zügen und isst dabei Kerne."
+    }
+   }
+  },
+  {
+   "id": "park_skaten",
+   "text": "Mit Kleeblatt 44 abhängen",
+   "sub": "Ruf Kleeblatt +",
+   "orte": [
+    "BET-12"
+   ],
+   "bed": {
+    "phase": [
+     "tag",
+     "abend",
+     "nacht"
+    ]
+   },
+   "gewicht": 5,
+   "sm": 30,
+   "effekte": [
+    {
+     "typ": "ruf",
+     "fraktion": "F10",
+     "wert": 2
+    },
+    {
+     "typ": "xp",
+     "skill": "reden",
+     "wert": 10
+    }
+   ],
+   "texte": [
+    "Lil Pfand rappt dir seinen neuen Song vor. Du nickst. Das reicht ihm."
+   ]
+  },
+  {
+   "id": "spielo_zocken",
+   "text": "Automat füttern (5)",
+   "sub": "Glücksspiel",
+   "orte": [
+    "BET-14"
+   ],
+   "bed": {
+    "offen": true,
+    "geldMin": 5
+   },
+   "gewicht": 6,
+   "sm": 15,
+   "handler": "automat"
+  },
+  {
+   "id": "wohnung_mieten",
+   "text": "Whg. 1312 mieten",
+   "sub": "80/Woche · sicher schlafen",
+   "orte": [
+    "BET-15"
+   ],
+   "bed": {},
+   "gewicht": 9,
+   "handler": "schlafen:wohnung"
+  },
+  {
+   "id": "krankenhaus_beh",
+   "text": "Behandeln lassen",
+   "sub": "80 · Gesundheit +50",
+   "orte": [
+    "SPI-14"
+   ],
+   "bed": {},
+   "gewicht": 15,
+   "handler": "behandlung"
+  },
+  {
+   "id": "strasse_umsehen",
+   "text": "Umsehen",
+   "sub": "2 Min",
+   "strasse": true,
+   "bed": {},
+   "gewicht": 3,
+   "sm": 2,
+   "handler": "umsehen"
+  },
+  {
+   "id": "strasse_muell",
+   "text": "Mülltonnen durchsuchen",
+   "sub": "Pfand & Reste",
+   "strasse": true,
+   "bed": {},
+   "gewicht": 5,
+   "sm": 10,
+   "handler": "muell"
+  },
+  {
+   "id": "strasse_joggen",
+   "text": "Joggen",
+   "sub": "30 Min · Fitness +",
+   "strasse": true,
+   "segTagsNicht": [
+    "hinterhof"
+   ],
+   "bed": {},
+   "gewicht": 4,
+   "handler": "training:joggen"
+  },
+  {
+   "id": "strasse_warten",
+   "text": "Warten (1 Std.)",
+   "sub": "Zeit vergeht",
+   "strasse": true,
+   "bed": {},
+   "gewicht": 1,
+   "sm": 60,
+   "texte": [
+    "Du lehnst an einer Laterne und siehst der Stadt beim Altern zu."
+   ]
+  },
+  {
+   "id": "hof_verstecken_auto",
+   "text": "Auto im Hinterhof parken",
+   "sub": "Hitze sinkt langsam",
+   "strasse": true,
+   "segTags": [
+    "hinterhof"
+   ],
+   "bed": {},
+   "gewicht": 3,
+   "sm": 5,
+   "handler": "hinterhof_parken"
+  },
+  {
+   "id": "pier_angeln",
+   "text": "Den Anglern zusehen",
+   "sub": "Gag",
+   "strasse": true,
+   "segTags": [
+    "pier"
+   ],
+   "bed": {
+    "phase": [
+     "morgen",
+     "tag",
+     "abend"
+    ]
+   },
+   "gewicht": 3,
+   "sm": 15,
+   "texte": [
+    "Ein Angler holt einen Stiefel raus. „Der zweite diese Woche. Ich sammle.“"
+   ]
+  },
+  {
+   "id": "rucksack_essen",
+   "text": "Aus dem Rucksack essen",
+   "sub": "Inventar",
+   "ueberall": true,
+   "bed": {},
+   "gewicht": 2,
+   "handler": "rucksack_essen"
+  },
+  {
+   "id": "geschlossen_klopfen",
+   "text": "An die Tür klopfen",
+   "sub": "geschlossen",
+   "geschlossen": true,
+   "bed": {},
+   "gewicht": 4,
+   "sm": 2,
+   "texte": [
+    "Drinnen bewegt sich nichts. Nur ein Schild: „Zu. Echt jetzt.“",
+    "Ein Fenster geht auf. „Wir haben ZU!“ Fenster zu."
+   ]
+  },
+  {
+   "id": "geschlossen_zeiten",
+   "text": "Öffnungszeiten lesen",
+   "sub": "geschlossen",
+   "geschlossen": true,
+   "bed": {},
+   "gewicht": 3,
+   "sm": 1,
+   "handler": "zeiten"
+  },
+  {
+   "id": "geschlossen_hintertuer",
+   "text": "Hintertür checken",
+   "sub": "Akt 2",
+   "geschlossen": true,
+   "bed": {},
+   "gewicht": 1,
+   "gesperrt": "Einbruch ab Schleichen L10"
+  },
+  {
+   "id": "essen_imbiss",
+   "text": "Was vom Imbiss holen",
+   "sub": "Pommes · 4",
+   "ortTypen": [
+    "imbiss"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "kaufEssen": "pommes",
+   "gewicht": 6,
+   "sm": 10
+  },
+  {
+   "id": "essen_restaurant",
+   "text": "Ordentlich essen",
+   "sub": "Grillteller · satt",
+   "ortTypen": [
+    "restaurant"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "kaufEssen": "grillteller",
+   "gewicht": 6,
+   "sm": 30,
+   "orteNicht": [
+    "BEL-02"
+   ]
+  },
+  {
+   "id": "essen_trattoria",
+   "text": "Ordentlich essen",
+   "sub": "Pasta della Nonna · satt",
+   "orte": [
+    "BEL-02"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "kaufEssen": "pasta_nonna",
+   "gewicht": 6,
+   "sm": 30
+  },
+  {
+   "id": "essen_cafe",
+   "text": "Kaffee & Gebäck",
+   "sub": "Schlaf +, Hunger +",
+   "ortTypen": [
+    "cafe"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "kaufEssen": "pastel",
+   "gewicht": 6,
+   "sm": 15
+  },
+  {
+   "id": "hotel_schlafen",
+   "text": "Ein Zimmer nehmen",
+   "sub": "Schlafen · sicher",
+   "ortTypen": [
+    "hotel"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "handler": "schlafen:motel",
+   "gewicht": 5
+  },
+  {
+   "id": "poker",
+   "text": "Poker im Hinterzimmer",
+   "sub": "Hafen-Runde · Reden",
+   "orte": [
+    "KAI-03"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "handler": "poker",
+   "gewicht": 6
+  },
+  {
+   "id": "wodka_duell",
+   "text": "Wodka-Duell",
+   "sub": "Ausdauer · Ruf Matrjoschkas",
+   "orte": [
+    "BET-06"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "handler": "wodka",
+   "gewicht": 6
+  },
+  {
+   "id": "ueberfall",
+   "text": "Kasse überfallen",
+   "sub": "Riskant · Fahndung",
+   "ortTypen": [
+    "kiosk",
+    "supermarkt"
+   ],
+   "bed": {
+    "offen": true,
+    "fahndungMax": 1
+   },
+   "handler": "ueberfall",
+   "frei": "ueberfall",
+   "risiko": true,
+   "gewicht": -5
+  },
+  {
+   "id": "arbeit_fragen",
+   "text": "Nach Arbeit fragen",
+   "sub": "Lieferauftrag",
+   "orte": [
+    "KAI-03",
+    "BET-09",
+    "BEL-02",
+    "ROS-11",
+    "BET-02",
+    "KAI-01"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "handler": "lieferung",
+   "gewicht": 4
+  },
+  {
+   "id": "harry_hehler",
+   "text": "Harry was verkaufen",
+   "sub": "Beute & alte Kisten",
+   "orte": [
+    "ROS-03"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "handler": "harry",
+   "frei": "hehler_ros",
+   "gewicht": 12
+  },
+  {
+   "id": "jojo_werkstatt",
+   "text": "Jojo ein Auto verkaufen",
+   "sub": "Für Teile · fair",
+   "orte": [
+    "ROS-01"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "handler": "hehler",
+   "frei": "werkstatt",
+   "gewicht": 10
+  },
+  {
+   "id": "jojo_werkzeug",
+   "text": "Werkzeug bei Jojo kaufen",
+   "sub": "Drahtbügel nachkaufen",
+   "orte": [
+    "ROS-01"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "handler": "shop",
+   "frei": "werkstatt",
+   "gewicht": 9
+  },
+  {
+   "id": "friseur",
+   "text": "Neue Frisur",
+   "sub": "Fahndung −1 Stern · 25",
+   "ortTypen": [
+    "friseur"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "handler": "friseur",
+   "gewicht": 8
+  },
+  {
+   "id": "rennen",
+   "text": "Straßenrennen fahren",
+   "sub": "Eigenes Auto · Einsatz",
+   "orte": [
+    "NOV-13",
+    "ROS-13"
+   ],
+   "handler": "rennen",
+   "frei": "rennen",
+   "gewicht": 8
+  },
+  {
+   "id": "kampfliga",
+   "text": "Im Käfig kämpfen",
+   "sub": "„Ring frei!“-Liga",
+   "orte": [
+    "NEO-13"
+   ],
+   "handler": "kampfliga",
+   "frei": "kaempfe",
+   "gewicht": 8
+  },
+  {
+   "id": "boccia",
+   "text": "Boccia mit den Opas",
+   "sub": "Wette · Ruf Famiglia",
+   "orte": [
+    "BEL-12"
+   ],
+   "handler": "boccia",
+   "gewicht": 5
+  },
+  {
+   "id": "kasino_automat",
+   "text": "Am Automaten zocken",
+   "sub": "Panda Gold · 5",
+   "orte": [
+    "NEO-01"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "handler": "automat",
+   "frei": "kasino",
+   "gewicht": 5
+  },
+  {
+   "id": "brutus_training",
+   "text": "Training mit Brutus",
+   "sub": "Übungen wählen",
+   "orte": [
+    "BET-11"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "handler": "brutus",
+   "gewicht": 9
+  },
+  {
+   "id": "cafe_laden",
+   "text": "Gebäck zum Mitnehmen",
+   "sub": "Puddingtörtchen",
+   "orte": [
+    "KAI-07"
+   ],
+   "bed": {
+    "offen": true
+   },
+   "handler": "shop",
+   "gewicht": 4
+  },
+  {
+   "id": "hafen_job_teaser",
+   "text": "Schicht am Terminal",
+   "sub": "Hafenarbeiter",
+   "orte": [
+    "KAI-02"
+   ],
+   "bed": {
+    "freiNicht": "hafenjob"
+   },
+   "gewicht": -25,
+   "gesperrt": "Ohne Käpt'n Hinnerks Okay arbeitet hier keiner. Hauptstory „Kai-Maut“."
+  }
+ ]
+}
