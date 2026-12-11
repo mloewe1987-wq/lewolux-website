@@ -1,0 +1,1232 @@
+{
+ "_info": "Alle Spielzahlen (Quelle: docs/20-gamedesign.md). Nie hart im Code. Kapitelangaben = GDD.",
+ "start": {
+  "tag": 1,
+  "minute": 340,
+  "bargeld": 50,
+  "konto": 0,
+  "ort": "KAI-12",
+  "turboTickets": 1,
+  "items": [
+   [
+    "kiosk_riegel",
+    1
+   ]
+  ]
+ },
+ "waehrungen": [
+  {
+   "id": "kohle",
+   "symbol": "₭",
+   "name": "Kohle",
+   "position": "nach"
+  },
+  {
+   "id": "euro",
+   "symbol": "€",
+   "name": "Euro",
+   "position": "nach"
+  },
+  {
+   "id": "dollar",
+   "symbol": "$",
+   "name": "Dollar",
+   "position": "vor"
+  }
+ ],
+ "phasen": [
+  {
+   "id": "morgen",
+   "name": "Morgen",
+   "von": 6,
+   "bis": 10,
+   "zeugen": 0.8,
+   "polizei": 1.0,
+   "park": {
+    "wohn": 0.6,
+    "gewerbe": 0.5
+   },
+   "event": 0.8
+  },
+  {
+   "id": "tag",
+   "name": "Tag",
+   "von": 10,
+   "bis": 17,
+   "zeugen": 1.0,
+   "polizei": 1.0,
+   "park": {
+    "wohn": 0.5,
+    "gewerbe": 0.9
+   },
+   "event": 1.0
+  },
+  {
+   "id": "abend",
+   "name": "Abend",
+   "von": 17,
+   "bis": 22,
+   "zeugen": 0.9,
+   "polizei": 0.9,
+   "park": {
+    "wohn": 0.85,
+    "gewerbe": 0.6
+   },
+   "event": 1.1
+  },
+  {
+   "id": "nacht",
+   "name": "Nacht",
+   "von": 22,
+   "bis": 26,
+   "zeugen": 0.5,
+   "polizei": 0.8,
+   "park": {
+    "wohn": 0.9,
+    "gewerbe": 0.3
+   },
+   "event": 1.3
+  },
+  {
+   "id": "tiefnacht",
+   "name": "Tiefe Nacht",
+   "von": 2,
+   "bis": 6,
+   "zeugen": 0.25,
+   "polizei": 0.6,
+   "park": {
+    "wohn": 0.95,
+    "gewerbe": 0.15
+   },
+   "event": 1.2
+  }
+ ],
+ "wetter": {
+  "wechselAlleMin": 180,
+  "zustaende": [
+   "sonnig",
+   "bewoelkt",
+   "regen",
+   "gewitter",
+   "nebel",
+   "hitze"
+  ],
+  "namen": {
+   "sonnig": "Sonnig",
+   "bewoelkt": "Bewölkt",
+   "regen": "Regen",
+   "gewitter": "Gewitter",
+   "nebel": "Nebel",
+   "hitze": "Hitze"
+  },
+  "markow": {
+   "sonnig": [
+    55,
+    25,
+    5,
+    2,
+    3,
+    10
+   ],
+   "bewoelkt": [
+    25,
+    40,
+    22,
+    5,
+    6,
+    2
+   ],
+   "regen": [
+    10,
+    35,
+    40,
+    10,
+    5,
+    0
+   ],
+   "gewitter": [
+    10,
+    30,
+    45,
+    15,
+    0,
+    0
+   ],
+   "nebel": [
+    30,
+    40,
+    10,
+    0,
+    20,
+    0
+   ],
+   "hitze": [
+    50,
+    20,
+    5,
+    15,
+    0,
+    10
+   ]
+  },
+  "nebelNurStunden": [
+   22,
+   10
+  ],
+  "wirkung": {
+   "sonnig": {
+    "zeugen": 1.0,
+    "schleichen": 0,
+    "fahren": 0,
+    "fuss": 1.0,
+    "sicht": 1.0,
+    "verbrauch": 1.0
+   },
+   "bewoelkt": {
+    "zeugen": 1.0,
+    "schleichen": 0,
+    "fahren": 0,
+    "fuss": 1.0,
+    "sicht": 1.0,
+    "verbrauch": 1.0
+   },
+   "regen": {
+    "zeugen": 0.7,
+    "schleichen": 5,
+    "fahren": -5,
+    "fuss": 0.7,
+    "sicht": 1.0,
+    "verbrauch": 1.0
+   },
+   "gewitter": {
+    "zeugen": 0.5,
+    "schleichen": 10,
+    "fahren": -10,
+    "fuss": 0.4,
+    "sicht": 1.0,
+    "verbrauch": 1.0,
+    "alarmBemerkt": 0.7
+   },
+   "nebel": {
+    "zeugen": 0.6,
+    "schleichen": 15,
+    "fahren": -5,
+    "fuss": 0.8,
+    "sicht": 0.7,
+    "verbrauch": 1.0,
+    "verstecken": 10
+   },
+   "hitze": {
+    "zeugen": 1.1,
+    "schleichen": -5,
+    "fahren": 0,
+    "fuss": 1.2,
+    "sicht": 1.0,
+    "verbrauch": 1.15
+   }
+  }
+ },
+ "oeffnungStandard": {
+  "_info": "Fallback, wenn ein Ort keine eigene Zeit hat (GDD 2.5)",
+  "imbiss": [
+   10,
+   2
+  ],
+  "bar": [
+   17,
+   3
+  ],
+  "kiosk": [
+   6,
+   2
+  ]
+ },
+ "zeitkosten": {
+  "umsehen": 2,
+  "autoAnsehen": 2,
+  "quatschen": 5,
+  "gespraech": 15,
+  "einkaufen": 10,
+  "kleidung": 20,
+  "imbiss": 15,
+  "restaurant": 45,
+  "training": 60,
+  "joggen": 30,
+  "handschuhfach": 3,
+  "umlackieren": 60,
+  "kennzeichen": 10,
+  "verfolgungRunde": 2,
+  "verstecken": 30,
+  "behandlung": 120
+ },
+ "aktionsliste": {
+  "maxHandy": 7,
+  "maxPC": 10,
+  "pcAbBreite": 1100,
+  "prio": {
+   "FA": 100,
+   "QU": 90,
+   "ZU": 70,
+   "SI": 50,
+   "FE": 40,
+   "NA": 10
+  },
+  "limits": {
+   "FA": 3,
+   "QU": 3,
+   "SI": 3,
+   "FE": 4,
+   "ZU": 1,
+   "ZUnacht": 2,
+   "NA": 1
+  },
+  "kritischBonus": 15,
+  "wiederholMalus": -20,
+  "naeheRadius": 400,
+  "naeheTabRadius": 600
+ },
+ "ereignis": {
+  "pBetreten": 0.18,
+  "nachtFaktor": 1.3,
+  "verweilenAlleMin": 30
+ },
+ "anwesende": {
+  "parkStreuung": [
+   0.85,
+   1.15
+  ],
+  "polizeiProPunkt": 0.03,
+  "personenMax": 2
+ },
+ "bewegung": {
+  "modi": {
+   "fuss": {
+    "name": "Zu Fuß",
+    "kmh": 5,
+    "kmhFit": 5.5,
+    "fitAb": 60,
+    "ausdauerProKm": 2,
+    "hungerFaktor": 1.3
+   },
+   "rad": {
+    "name": "Fahrrad",
+    "kmh": 16,
+    "fitnessProKm": 0.02,
+    "item": "fahrrad_z01"
+   },
+   "bus": {
+    "name": "Bus",
+    "kmh": 22,
+    "preis": 3,
+    "maxFussZurHalte": 1200
+   },
+   "auto": {
+    "name": "Auto",
+    "basis": 20,
+    "proTempo": 6,
+    "proFahren": 0.3,
+    "max": 120,
+    "schnellstrasse": 1.6,
+    "gasse": 0.6,
+    "spritProKm": 0.1
+   }
+  },
+  "erlaubt": {
+   "hauptstrasse": [
+    "fuss",
+    "rad",
+    "bus",
+    "auto"
+   ],
+   "nebenstrasse": [
+    "fuss",
+    "rad",
+    "auto"
+   ],
+   "gasse": [
+    "fuss",
+    "rad",
+    "auto"
+   ],
+   "fussweg": [
+    "fuss",
+    "rad"
+   ],
+   "bruecke": [
+    "fuss",
+    "rad",
+    "bus",
+    "auto"
+   ],
+   "schnellstrasse": [
+    "bus",
+    "auto"
+   ]
+  },
+  "animation": {
+   "_info": "Echte Sekunden pro Spielminute Reise (Martin 10.12.: zu Fuß soll lange dauern, Rad schneller, Auto/Sportwagen deutlich schneller)",
+   "proSM": 0.5,
+   "min": 0.6,
+   "max": 35
+  },
+  "unauffaelligAufschlag": 0.5,
+  "unterwegs": {
+   "basis": {
+    "fuss": 0.06,
+    "rad": 0.05,
+    "bus": 0.02,
+    "auto": 0.05
+   },
+   "stadtteil": {
+    "KAI": 1.0,
+    "BET": 1.4,
+    "ROS": 1.4,
+    "GOL": 0.7,
+    "SPI": 0.7,
+    "BEL": 1.0,
+    "LOT": 1.0,
+    "BOS": 1.0,
+    "NEO": 1.2,
+    "NOV": 1.0
+   },
+   "proStern": 0.3
+  }
+ },
+ "werte": {
+  "start": {
+   "gesundheit": 100,
+   "muskel": 15,
+   "fitness": 20,
+   "schlaf": 80,
+   "hunger": 60,
+   "fett": 0
+  },
+  "basisGewicht": {
+   "m": 75,
+   "w": 63
+  },
+  "ausdauerMax": {
+   "basis": 60,
+   "proFitness": 0.4
+  },
+  "proStunde": {
+   "wach": {
+    "hunger": -4,
+    "schlaf": -4.5,
+    "ausdauer": 8,
+    "gesundheit": 1
+   },
+   "schlaf": {
+    "hunger": -2,
+    "schlaf": 12.5,
+    "ausdauer": 15,
+    "gesundheit": 4
+   },
+   "koerperlich": {
+    "hunger": -7,
+    "schlaf": -6
+   },
+   "regenBedingung": {
+    "hunger": 20,
+    "schlaf": 15
+   },
+   "gesundBedingung": {
+    "hunger": 30,
+    "schlaf": 20
+   },
+   "hungerNull": -2,
+   "schlafNull": -1
+  },
+  "ausdauerKosten": {
+   "sprint": 8,
+   "kampf": 5,
+   "training": 30,
+   "autoknacken": 2,
+   "autoknackenSchnell": 4,
+   "tragen": 10
+  },
+  "mali": {
+   "hunger20": -10,
+   "hunger0": -20,
+   "schlaf25": -10,
+   "schlaf10": -25,
+   "gesundheit30": -15,
+   "ausdauer10": -20,
+   "sattBonus": 3
+  },
+  "kalorien": {
+   "grund": 1900,
+   "proStdKoerperlich": 300,
+   "proKmFuss": 60,
+   "kcalProKg": 7700,
+   "fettMin": -8,
+   "fettMax": 40
+  },
+  "muskel": {
+   "faktor": 1.2,
+   "proteinQ": 1.0,
+   "ohneProteinQ": 0.5,
+   "trainerT": 1.5,
+   "muedeT": 0.5,
+   "maxProTag": 2,
+   "abbauNachTagen": 4,
+   "abbau": 0.3
+  },
+  "fitness": {
+   "cardio": 1.5,
+   "boxsack": 0.8,
+   "joggen": 0.6,
+   "abbauNachTagen": 3,
+   "abbau": 0.4,
+   "cardioFett": 0.15
+  },
+  "abrechnungStunde": 4,
+  "koerperstufen": [
+   {
+    "stufe": 1,
+    "name": "Spargel"
+   },
+   {
+    "stufe": 2,
+    "name": "Schlank"
+   },
+   {
+    "stufe": 3,
+    "name": "Normal"
+   },
+   {
+    "stufe": 4,
+    "name": "Athletisch"
+   },
+   {
+    "stufe": 5,
+    "name": "Schwergewicht"
+   }
+  ],
+  "koerperMods": {
+   "1": {
+    "kaempfen": -10,
+    "schleichen": 10,
+    "flucht": 5,
+    "reden": -5,
+    "ausdauerMax": -5
+   },
+   "2": {
+    "kaempfen": 0,
+    "schleichen": 5,
+    "flucht": 5,
+    "reden": 5,
+    "ausdauerMax": 0
+   },
+   "3": {
+    "kaempfen": 0,
+    "schleichen": 0,
+    "flucht": 0,
+    "reden": 0,
+    "ausdauerMax": 0
+   },
+   "4": {
+    "kaempfen": 10,
+    "schleichen": 0,
+    "flucht": 10,
+    "reden": 5,
+    "ausdauerMax": 5
+   },
+   "5": {
+    "kaempfen": 5,
+    "schleichen": -10,
+    "flucht": -15,
+    "reden": -5,
+    "ausdauerMax": -10
+   }
+  },
+  "hysterese": {
+   "kg": 1,
+   "punkte": 3
+  },
+  "ko": {
+   "stunden": 8,
+   "gesundheit": 60,
+   "kostenMin": 150,
+   "kostenAnteil": 0.1,
+   "krankenhaus": "SPI-14"
+  }
+ },
+ "skills": {
+  "liste": [
+   {
+    "id": "autoknacken",
+    "name": "Autoknacken"
+   },
+   {
+    "id": "fahren",
+    "name": "Fahren"
+   },
+   {
+    "id": "schleichen",
+    "name": "Schleichen"
+   },
+   {
+    "id": "kaempfen",
+    "name": "Kämpfen"
+   },
+   {
+    "id": "reden",
+    "name": "Reden"
+   },
+   {
+    "id": "technik",
+    "name": "Technik"
+   },
+   {
+    "id": "schiessen",
+    "name": "Schießen",
+    "abAkt": 3
+   }
+  ],
+  "maxLevel": 20,
+  "xpFaktor": 40,
+  "xpExponent": 1.5,
+  "xpProD": 8,
+  "xpE": {
+   "erfolg": 1.0,
+   "fehlschlag": 0.4,
+   "krit": 1.5
+  },
+  "abschwaechungAb": 5,
+  "abschwaechung": 0.1,
+  "check": {
+   "basis": 50,
+   "proPunkt": 3,
+   "min": 5,
+   "max": 95,
+   "kritErfolg": 5,
+   "kritFehlschlag": 96
+  },
+  "herkunft": [
+   {
+    "id": "hafenkind",
+    "name": "Hafenkind",
+    "skills": [
+     "kaempfen",
+     "technik"
+    ],
+    "text": "Aufgewachsen zwischen Containern. Prügelt und schraubt."
+   },
+   {
+    "id": "mundwerk",
+    "name": "Schulabbrecher{/in} mit Mundwerk",
+    "skills": [
+     "reden",
+     "schleichen"
+    ],
+    "text": "Redet sich überall raus. Und rein."
+   },
+   {
+    "id": "pizzafahrer",
+    "name": "Ex-Pizzafahrer{/in}",
+    "skills": [
+     "fahren",
+     "reden"
+    ],
+    "text": "29 Minuten oder gratis. Fährt wie der Teufel."
+   },
+   {
+    "id": "schrauber",
+    "name": "Schrauber-Azubi",
+    "skills": [
+     "technik",
+     "autoknacken"
+    ],
+    "text": "Kennt Autos von innen. Auch fremde."
+   },
+   {
+    "id": "security",
+    "name": "Ex-Security",
+    "skills": [
+     "kaempfen",
+     "reden"
+    ],
+    "text": "Stand jahrelang vor Türen. Jetzt steht {er/sie} davor."
+   }
+  ],
+  "herkunftBonus": 2
+ },
+ "autos": {
+  "klassenVerteilung": {
+   "KAI": {
+    "schrott": 25,
+    "alltag": 30,
+    "familie": 10,
+    "nutz": 30,
+    "sport": 4
+   },
+   "BET": {
+    "schrott": 40,
+    "alltag": 40,
+    "familie": 12,
+    "nutz": 5,
+    "sport": 3
+   },
+   "sonst": {
+    "schrott": 10,
+    "alltag": 40,
+    "familie": 25,
+    "nutz": 15,
+    "sport": 10
+   }
+  },
+  "zustand": {
+   "schrott": [
+    30,
+    60
+   ],
+   "alltag": [
+    60,
+    90
+   ],
+   "familie": [
+    60,
+    90
+   ],
+   "nutz": [
+    60,
+    90
+   ],
+   "sport": [
+    85,
+    100
+   ]
+  },
+  "schluesselChance": {
+   "KAI": 0.02,
+   "BET": 0.02,
+   "sonst": 0.005
+  },
+  "werkzeuge": {
+   "0": {
+    "name": "Stein / Ellenbogen",
+    "dauer": 1,
+    "alarm": 0
+   },
+   "1": {
+    "name": "Drahtbügel",
+    "dauer": 8,
+    "alarm": 0,
+    "item": "w1_buegel"
+   },
+   "2": {
+    "name": "Schlagschlüssel-Set",
+    "dauer": 5,
+    "alarm": 0,
+    "item": "w2_schlag"
+   }
+  },
+  "probierenAbAK": 5,
+  "probierenMalus": -15,
+  "oeffnen": {
+   "basis": 45,
+   "proStufe": 15,
+   "proAK": 2,
+   "min": 5,
+   "max": 98,
+   "spargel": 5
+  },
+  "alarm": {
+   "proA": 25,
+   "proStufe": 10,
+   "min": 0,
+   "max": 95
+  },
+  "bemerkt": {
+   "proZ": 4,
+   "dauerBasis": 5,
+   "kamera": 10,
+   "proSchleichen": 2,
+   "alarm": 15,
+   "versuch": 20,
+   "streife": 15,
+   "min": 0,
+   "max": 90
+  },
+  "modi": {
+   "leise": {
+    "name": "Leise",
+    "dauer": 2,
+    "open": 8,
+    "alarm": -15,
+    "sicht": 0.35
+   },
+   "normal": {
+    "name": "Normal",
+    "dauer": 1,
+    "open": 0,
+    "alarm": 0,
+    "sicht": 1
+   },
+   "schnell": {
+    "name": "Schnell",
+    "dauer": 0.5,
+    "open": -15,
+    "alarm": 10,
+    "sicht": 2.4
+   }
+  },
+  "ablenkung": {
+   "stein": {
+    "bemerkt": 15,
+    "polizeiPlus": 0.1
+   },
+   "warten": {
+    "bemerkt": 10,
+    "sm": 10,
+    "besitzer": 0.15
+   }
+  },
+  "maxVersuche": 3,
+  "aufbrechenDauerProAK": 0.03,
+  "proStufeDarueber": 0.25,
+  "ergebnis": {
+   "sauber": {
+    "hitze": 20,
+    "fp": 0
+   },
+   "laut": {
+    "hitze": 50,
+    "fp": 30
+   },
+   "gesehen": {
+    "hitze": 60,
+    "fp": 40
+   },
+   "vollesRohr": {
+    "hitze": 80,
+    "fp": 80,
+    "besitzer": 0.2
+   },
+   "alarmOhneAuto": {
+    "fp": 30
+   },
+   "profi": {
+    "hitze": 10
+   },
+   "abgerutscht": {
+    "zustand": -5,
+    "sperreMin": 60
+   }
+  },
+  "hitzeAbbau": {
+   "garage": 2,
+   "strasse": 0.5
+  },
+  "gps": {
+   "meldungNachMin": 90,
+   "sichtungAlleMin": 30,
+   "sichtungP": 0.4,
+   "fp": 60
+  },
+  "strasseRisikoProTag": {
+   "abschleppen": 0.1,
+   "abschleppStrafe": 150,
+   "zurueckgeklaut": 0.05,
+   "zurueckgeklautKAIBET": 0.1
+  },
+  "umlackieren": {
+   "basis": 300,
+   "anteil": 0.02,
+   "hitze": -50,
+   "sm": 60
+  },
+  "reparatur": {
+   "faktor": 0.004,
+   "min": 50,
+   "sm": 60
+  },
+  "farben": [
+   [
+    "rot",
+    "#d8342c"
+   ],
+   [
+    "blau",
+    "#2f6bd8"
+   ],
+   [
+    "silber",
+    "#b9c2cc"
+   ],
+   [
+    "schwarz",
+    "#2a2a30"
+   ],
+   [
+    "weiss",
+    "#f1efe8"
+   ],
+   [
+    "gruen",
+    "#3c8b4a"
+   ],
+   [
+    "gelb",
+    "#f2c230"
+   ],
+   [
+    "beige",
+    "#d9c49a"
+   ],
+   [
+    "orange",
+    "#ef7d22"
+   ],
+   [
+    "mitternachtspflaume",
+    "#5b2c6f"
+   ]
+  ]
+ },
+ "hehler": {
+  "BET-09": {
+   "name": "Export-Ankauf Wolkow",
+   "q": 0.15,
+   "tageslimit": 2,
+   "maxSchloss": 2,
+   "text": "Dima Dobrow: „Alles bar, keine Fragen!“",
+   "ueberSchlossFaktor": 0.4
+  },
+  "nachfrage": [
+   0.8,
+   1.2
+  ],
+  "redenBonus": 0.005,
+  "hitzeTeiler": 200,
+  "zustandExp": 1.2,
+  "ROS-03": {
+   "name": "Pfandhaus Hosentasche",
+   "q": 0.11,
+   "tageslimit": 2,
+   "maxSchloss": 1,
+   "text": "Harry „Hosentasche“: „Ein Auto? Ich bin Pfandleiher, kein … ach, zeig her.“"
+  },
+  "ROS-01": {
+   "name": "Jojos Schraubertempel",
+   "q": 0.13,
+   "tageslimit": 3,
+   "maxSchloss": 2,
+   "text": "Jojo: „Für Teile. Ich zahl fair. Fairer als Harry.“",
+   "voll": "Jojo: „Heute keine Hebebühne mehr frei. Morgen.“"
+  },
+  "klassenFaktor": {
+   "_info": "Preisfaktor je Klasse (Oldtimer: kaum Abnehmer/Teile, Story-Autos A21/A22 sonst ~1.000 ₭)",
+   "oldtimer": 0.35
+  },
+  "exportOstMaxProAkt": {
+   "_info": "Deckel für Export Ost (Schloss über maxSchloss) je Akt – Sicherheitsnetz gegen Luxus-Geschenke",
+   "1": 1500,
+   "2": 6000
+  }
+ },
+ "garagen": {
+  "KAI-05": {
+   "name": "Bootsschuppen 13",
+   "plaetze": 1,
+   "mieteWoche": 25
+  },
+  "BET-08": {
+   "name": "Garagenhof Sowjetstern (Garage 23)",
+   "plaetze": 1,
+   "mieteWoche": 30
+  }
+ },
+ "fahndung": {
+  "sterne": [
+   {
+    "s": 1,
+    "fp": 50,
+    "radius": 400,
+    "pd": 4,
+    "tempo": 6,
+    "sicht": 0.1,
+    "abbau": 12
+   },
+   {
+    "s": 2,
+    "fp": 150,
+    "radius": 700,
+    "pd": 7,
+    "tempo": 6,
+    "sicht": 0.15,
+    "abbau": 15
+   },
+   {
+    "s": 3,
+    "fp": 350,
+    "radius": 1000,
+    "pd": 10,
+    "tempo": 7,
+    "sicht": 0.22,
+    "abbau": 20
+   },
+   {
+    "s": 4,
+    "fp": 600,
+    "radius": 1500,
+    "pd": 13,
+    "tempo": 8,
+    "sicht": 0.3,
+    "abbau": 25
+   },
+   {
+    "s": 5,
+    "fp": 850,
+    "radius": 2200,
+    "pd": 16,
+    "tempo": 9,
+    "sicht": 0.4,
+    "abbau": 30
+   }
+  ],
+  "fpMax": 1000,
+  "stadtteilTeiler": 5,
+  "stadtteilMin": 0.6,
+  "innenFaktor": 0.5,
+  "versteckFaktor": 0,
+  "versteckKleinFaktor": 0.3,
+  "versteckAbbau": 3,
+  "eigeneBudeAbbau": 4,
+  "imKreisAbbau": 0.5,
+  "sichtungFP": 10,
+  "vorstrafeSicht": 0.05,
+  "vorstrafeMax": 1.4,
+  "tarnungMax": 0.7,
+  "tarnung": {
+   "kleidung": 0.3,
+   "muetze": 0.1,
+   "autoWechsel": 0.3,
+   "umlackieren": 0.3
+  },
+  "mengeFaktor": 0.5,
+  "mengeZeugenMin": 7
+ },
+ "verfolgung": {
+  "startGesehen": 3,
+  "startFern": 5,
+  "ziel": 10,
+  "maxRunden": 8,
+  "fpProRunde": 10,
+  "smProRunde": 2,
+  "vollgas": {
+   "basis": 50,
+   "proFahren": 3,
+   "proTempo": 6,
+   "erfolg": 2,
+   "fehl": -1
+  },
+  "gasse": {
+   "basis": 50,
+   "proFahren": 3,
+   "proHandling": 4,
+   "erfolg": 3,
+   "fehl": -2,
+   "zustand": -10,
+   "fahrenMin": 5
+  },
+  "gegenverkehr": {
+   "basis": 40,
+   "proFahren": 3,
+   "proHandling": 4,
+   "erfolg": 3,
+   "fehl": -3,
+   "zustand": -25
+  },
+  "verstecken": {
+   "basis": 40,
+   "proD": 4,
+   "proSchleichen": 2,
+   "dMin": 6,
+   "fehl": -2
+  },
+  "rennen": {
+   "basis": 50,
+   "fitnessFaktor": 0.4,
+   "proStern": 10,
+   "erfolg": 2,
+   "fehl": -1,
+   "ausdauer": 8
+  },
+  "zaun": {
+   "basis": 45,
+   "proStaerke": 0.3,
+   "erfolg": 3,
+   "fehl": -2,
+   "ausdauer": 8
+  },
+  "hinterhof": {
+   "basis": 45,
+   "proSchleichen": 3,
+   "erfolg": 3,
+   "fehl": -2,
+   "ausdauer": 4
+  },
+  "menge": {
+   "basis": 55,
+   "proSchleichen": 2,
+   "erfolg": 2,
+   "fehl": -1
+  },
+  "crashWurf": 96,
+  "zustandMalusUnter": 20,
+  "zustandMalus": -15,
+  "aufgebenStrafe": 0.25
+ },
+ "festnahme": {
+  "bargeldBasis": 0.3,
+  "bargeldProStern": 0.1,
+  "bargeldMax": 0.8,
+  "kautionBasis": 500,
+  "kautionVorstrafe": 0.1,
+  "registerProStern": 10,
+  "registerFPTeiler": 50,
+  "freilassungOrt": "KAI-12",
+  "knastMuskelProTag": 0.4,
+  "knastMaxTageProAkt": {
+   "_info": "Höchstens so viele Knasttage pro Festnahme je Akt (Frist in Akt 1 = 7 Tage)",
+   "1": 1,
+   "2": 2,
+   "3": 3
+  }
+ },
+ "bestechung": {
+  "preisBasis": 300,
+  "preisVorstrafe": 0.1,
+  "redenRabatt": 0.01,
+  "chanceBasis": 40,
+  "proReden": 3,
+  "proStern": 15,
+  "min": 10,
+  "max": 90,
+  "maxSterne": 2,
+  "maxSterneReden5": 3
+ },
+ "jobs": {
+  "schichten": [
+   {
+    "min": 15,
+    "faktor": 1.2
+   },
+   {
+    "min": 60,
+    "faktor": 1
+   },
+   {
+    "min": 120,
+    "faktor": 1
+   },
+   {
+    "min": 240,
+    "faktor": 1
+   },
+   {
+    "min": 480,
+    "faktor": 1.05
+   }
+  ],
+  "rangGrenzenStd": [
+   4,
+   12,
+   30,
+   60
+  ],
+  "rangBonus": 0.15,
+  "rangTempo": 0.05,
+  "abbruchFaktor": 0.5,
+  "minimumDauer": 0.25,
+  "beschleuniger": {
+   "rad": 0.85,
+   "energy": 0.7,
+   "turbo": 0.5
+  },
+  "liste": {
+   "pizza": {
+    "name": "Pizza ausliefern",
+    "ort": "BEL-01",
+    "stundenlohn": 26,
+    "trinkgeld": [
+     2,
+     6
+    ],
+    "verbrauch": {
+     "ausdauer": -6,
+     "hunger": -2
+    },
+    "koerperlich": true,
+    "xp": {
+     "fahren": 20
+    },
+    "voraussetzung": {}
+   },
+   "hafen": {
+    "name": "Hafenarbeiter",
+    "ort": "KAI-02",
+    "stundenlohn": 40,
+    "trinkgeld": [
+     0,
+     0
+    ],
+    "verbrauch": {
+     "ausdauer": -8,
+     "hunger": -3
+    },
+    "koerperlich": true,
+    "muskelProStd": 0.1,
+    "voraussetzung": {
+     "muskel": 20
+    }
+   }
+  },
+  "tutorialMs": 30000,
+  "_info": "Idle-Jobs (Balance 10.12., docs/91-balance.md): echtFaktor = Echtminuten je Spielminute (0,25 → 1 Spielstunde = 15 Echtminuten, 8-Std.-Schicht = 2 Std. echt, mit Rad 1:42, mit Turbo 1 Std.).",
+  "echtFaktor": 0.25
+ },
+ "offline": {
+  "willkommenMaxZeilen": 4
+ },
+ "preise": {
+  "motel": 40,
+  "herberge": 15,
+  "herbergeDiebstahl": 0.1,
+  "wohnungWoche": 80,
+  "tagespass": 10,
+  "trainer": 50,
+  "fiete_buegel": 20,
+  "behandlung": 80
+ },
+ "ui": {
+  "toastMs": 4000,
+  "autosaveMs": 2000
+ },
+ "eventAutos": {
+  "_info": "Prüfung in tools/import-events.mjs: Ereignis darf ab seinem aktMin kein Auto über diesem Wert schenken",
+  "maxWertProAkt": {
+   "1": 25000,
+   "2": 80000,
+   "3": 200000,
+   "4": 1000000
+  }
+ },
+ "auftraege": {
+  "_info": "Dynamische Aufträge (js/aktivitaeten.js)",
+  "lieferung": {
+   "proKm": 18,
+   "basis": 15,
+   "fristProMeter": 0.0167,
+   "fristBasis": 25
+  },
+  "export": {
+   "bonus": [
+    60,
+    140
+   ]
+  }
+ }
+}

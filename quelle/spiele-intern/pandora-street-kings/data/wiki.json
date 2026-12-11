@@ -1,0 +1,2178 @@
+{
+ "_info": "Spiel-Wiki (Variante-unabhängig). Logik: kern/js/wiki.js. Text-Zeilen mit **fett**, [[artikel-id]] / [[artikel-id|Text]], [[karte:ORT-ID|Text]], ## Überschrift, - Liste, | Tabelle |, > Tipp. Zahlen nie abtippen: {{b:pfad}} = Wert aus balance.json, {{g:pfad oder Zahl}} = Geldbetrag. Bausteine (eigene Zeile): {{tempo}}, {{autos}}, {{werkzeuge}}, {{sterne}}, {{wetter}}, {{phasen}}, {{stadtteile}}, {{orte:KAI}}, {{missionen:haupt|neben}}, {{fortschritt[:haupt|neben]}}, {{jobs}}, {{taeglich}}, {{essen}}, {{laeden}}, {{kleidung}}, {{hehler}}, {{garagen}}, {{skills}}, {{herkunft}}, {{koerper}}, {{live_geld}}, {{live_fahndung}}, {{bus}}. Prüfen: node tools/wiki-check.mjs (Regel docs/00-entscheidungen.md).",
+ "titel": "PSK-Wiki",
+ "stand": "10.12.2026 · Kapitel 1",
+ "start": {
+  "text": "Alles über San Moro: wie es geht, wo was ist, wie man was macht. Suchen oder eine Kategorie antippen.",
+  "artikel": [
+   "erste-schritte",
+   "steuerung",
+   "hauptmissionen",
+   "autos-klauen",
+   "fortbewegung",
+   "abtauchen"
+  ]
+ },
+ "kategorien": [
+  {
+   "id": "los",
+   "titel": "Los geht's",
+   "icon": "🚀",
+   "kurz": "Erste Schritte, Steuerung, Bildschirm"
+  },
+  {
+   "id": "koerper",
+   "titel": "Werte & Skills",
+   "icon": "💪",
+   "kurz": "Gesundheit, Schlaf, Essen, Training, XP"
+  },
+  {
+   "id": "geld",
+   "titel": "Geld & Jobs",
+   "icon": "💰",
+   "kurz": "Kohle, Konto, Schulden, Schichten"
+  },
+  {
+   "id": "unterwegs",
+   "titel": "Unterwegs",
+   "icon": "🛵",
+   "kurz": "Zu Fuß, Rad, Bus, Auto, Karte"
+  },
+  {
+   "id": "autos",
+   "titel": "Autos",
+   "icon": "🚗",
+   "kurz": "Knacken, Hitze, Hehler, alle Modelle"
+  },
+  {
+   "id": "fahndung",
+   "titel": "Fahndung",
+   "icon": "🚨",
+   "kurz": "Sterne, Abtauchen, Knast"
+  },
+  {
+   "id": "missionen",
+   "titel": "Missionen",
+   "icon": "⭐",
+   "kurz": "Story, Nebenmissionen, Täglich"
+  },
+  {
+   "id": "action",
+   "titel": "Aktivitäten",
+   "icon": "🎯",
+   "kurz": "Darts, Poker, Kämpfe, Rennen …"
+  },
+  {
+   "id": "stadt",
+   "titel": "San Moro",
+   "icon": "🗺️",
+   "kurz": "Alle Viertel und Orte"
+  },
+  {
+   "id": "laeden",
+   "titel": "Läden & Items",
+   "icon": "🛒",
+   "kurz": "Essen, Klamotten, Rucksack"
+  },
+  {
+   "id": "hilfe",
+   "titel": "Hilfe & FAQ",
+   "icon": "❓",
+   "kurz": "Speichern, Optionen, Tipps"
+  }
+ ],
+ "artikel": [
+  {
+   "id": "erste-schritte",
+   "titel": "Erste Schritte",
+   "kategorie": "los",
+   "kurz": "Was du in den ersten Minuten wissen musst.",
+   "stichworte": [
+    "start",
+    "anfang",
+    "neu",
+    "tutorial",
+    "hilfe",
+    "einstieg"
+   ],
+   "text": [
+    "Willkommen in **San Moro**, Hafenstadt im Land Pandora. Du kommst mit dem Fernbus an, hast {{g:start.bargeld}} in der Tasche, ein Turbo-Ticket und einen Kiosk-Riegel. Und einen Kumpel namens Benny, der dich gleich in Schwierigkeiten bringt.",
+    "",
+    "## So läuft das Spiel",
+    "- Alles ist **Text mit Bildern**: Du liest, was um dich herum passiert, und tippst Aktionen an.",
+    "- Der Reiter **Hier** zeigt, was du genau an diesem Ort tun kannst. Siehe [[hier-aktionen]].",
+    "- **Quests** sagt dir immer den nächsten Schritt deiner Missionen. Siehe [[missionen]].",
+    "- Mit der **Karte** reist du durch die Stadt: zu Fuß, mit Rad, Bus oder geklautem Auto. Siehe [[karte]].",
+    "- Jede Aktion kostet **Spielzeit**. Die Uhr läuft nur, wenn du etwas tust – außer bei Schicht-Jobs, die laufen in echter Zeit weiter ([[jobs]]).",
+    "- Unten siehst du deine **Werte**: Gesundheit, Stärke, Fitness, Ausdauer, Schlaf, Satt. Wird einer knapp, blinkt er. Siehe [[werte]].",
+    "",
+    "## Die ersten Ziele",
+    "- Den Prolog durchspielen: Rad finden, Möwe überleben, Motel, Benny retten, Probeschicht bei Pizza-Paolo.",
+    "- Danach beginnt **Akt 1**: Benny schuldet Sugar Sascha Geld – und du sollst das regeln. Siehe [[schulden]].",
+    "- Zwischendurch: essen, schlafen, Geld verdienen, Nebenmissionen mitnehmen.",
+    "",
+    "> Tipp: Mehr Tipps für den Anfang stehen in [[tag-eins]]. Wie du alles bedienst, steht in [[steuerung]]."
+   ]
+  },
+  {
+   "id": "tag-eins",
+   "titel": "Dein erster Tag",
+   "kategorie": "los",
+   "kurz": "Überleben bis zur ersten Nacht – ohne Möwenschaden.",
+   "stichworte": [
+    "tag 1",
+    "anfang",
+    "motel",
+    "erste nacht",
+    "geld knapp",
+    "start"
+   ],
+   "text": [
+    "Der Prolog führt dich an der Hand. Danach bist du auf dich allein gestellt. Ein paar Regeln, die Leben retten (und Brötchen):",
+    "",
+    "- **Essen nicht vergessen.** Kalles Krabbenkutter am Kai ist billig und nah. Wenn **Satt** unter 20 fällt, wird alles schwerer. Siehe [[essen-schlafen]].",
+    "- **Schlafen.** Zimmer 7 im [[karte:KAI-04|Motel Seemannsruh]] – die erste Nacht ist eine Probenacht und kostet nichts, danach {{g:preise.motel}} pro Nacht. Billiger: das Seemannsheim für {{g:preise.herberge}} (mit Diebstahlrisiko).",
+    "- **Ehrliches Geld** gibt es bei Pizza-Paolo: Schicht starten, Spiel ruhig schließen, später abholen. Siehe [[jobs]].",
+    "- **Täglich-Aufgaben** bringen jeden Tag ein paar Münzen extra aufs Konto. Siehe [[taeglich]].",
+    "- Erst wenn du **Werkzeug** hast, kannst du Autos richtig knacken. Das kommt mit der Story. Siehe [[autos-klauen]].",
+    "- Ein Fahndungsstern ist kein Weltuntergang: raus aus dem roten Kreis, verstecken, abwarten. Siehe [[abtauchen]].",
+    "",
+    "> Tipp: Unter **Quests** siehst du, was als Nächstes dran ist. „Hinfahren“ öffnet sofort die Karte mit dem Ziel."
+   ]
+  },
+  {
+   "id": "steuerung",
+   "titel": "Steuerung",
+   "kategorie": "los",
+   "kurz": "Touch, Tastatur und Xbox-Controller.",
+   "stichworte": [
+    "tasten",
+    "controller",
+    "gamepad",
+    "xbox",
+    "tastatur",
+    "touch",
+    "bedienung",
+    "knopf"
+   ],
+   "text": [
+    "PSK spielt sich mit dem Finger, der Tastatur oder einem Xbox-Controller. Alles geht mit allem.",
+    "",
+    "## Touch (Handy)",
+    "- **Tippen** auf Aktionen, Reiter und Knöpfe.",
+    "- **Karte:** ziehen = verschieben, zwei Finger = zoomen, Ort antippen = Ziel wählen.",
+    "- Während einer Reise: auf die Minimap tippen spult vor.",
+    "- In langen Listen und Artikeln einfach wischen.",
+    "",
+    "## Tastatur",
+    "| Taste | Was passiert |",
+    "|---|---|",
+    "| Pfeiltasten / W A S D | Auswahl bewegen |",
+    "| Enter / Leertaste | Ausgewähltes antippen |",
+    "| Esc / Rücktaste | Zurück, Fenster schließen |",
+    "| M | Karte |",
+    "| H | Handy |",
+    "| Q / E | Reiter wechseln |",
+    "| 1 bis 9 | Aktion mit dieser Nummer in „Hier“ |",
+    "| F1 | Dieses Wiki öffnen |",
+    "",
+    "## Xbox-Controller",
+    "| Taste | Was passiert |",
+    "|---|---|",
+    "| Steuerkreuz / linker Stick | Auswahl bewegen, in langen Texten scrollen |",
+    "| A | OK / öffnen |",
+    "| B | Zurück / schließen |",
+    "| X | Karte |",
+    "| Y oder Menü-Taste | Handy |",
+    "| LB / RB | Reiter wechseln |",
+    "| LT / RT | Minimap zoomen |",
+    "| Ansicht-Taste | Rucksack |",
+    "| Rechter Stick | Im Wiki scrollen |",
+    "",
+    "> Tipp: Im Wiki gilt: A öffnet, B geht einen Artikel zurück, Steuerkreuz runter scrollt lange Artikel."
+   ]
+  },
+  {
+   "id": "oberflaeche",
+   "titel": "Der Bildschirm",
+   "kategorie": "los",
+   "kurz": "Was oben, in der Mitte und unten zu sehen ist.",
+   "stichworte": [
+    "anzeige",
+    "oberfläche",
+    "ui",
+    "minimap",
+    "statusleiste",
+    "schnellleiste",
+    "topbar"
+   ],
+   "text": [
+    "Der Spielbildschirm ist hochkant aufgebaut, von oben nach unten:",
+    "",
+    "- **Obere Leiste:** Wochentag und Uhrzeit (bei Zeitlimit ein ⏱-Countdown), Wetter, Fahndungssterne, Bargeld und Konto.",
+    "- **Minimap:** dein Punkt, Straßen, Orte, Quest-Sterne (Gold = Story, Weiß = Nebenmission, ! = Angebot), bei Fahndung der rote Suchkreis. Antippen öffnet die große [[karte]].",
+    "- **Reiter:** Hier, Quests, Fahndung, Inventar, Nähe, Status. Siehe [[reiter]].",
+    "- **Mitte:** der Inhalt des Reiters – meistens die Aktionsliste. Rechts daneben dein Avatar mit Körperform, Gewicht und Zuständen (z. B. „Müde“, „Betrunken 1“).",
+    "- **Werte-Leiste:** ❤ Gesundheit · 💪 Stärke · 🏃 Fitness · ⚡ Ausdauer · 😴 Schlaf · 🍔 Satt. Unter 25 blinkt Schlaf, Satt oder Gesundheit. Siehe [[werte]].",
+    "- **Schnellleiste:** Karte, Handy, Garage, Rucksack, Menü.",
+    "",
+    "> Tipp: Die Textgröße stellst du im Menü unter Optionen ein. Siehe [[optionen]]."
+   ]
+  },
+  {
+   "id": "reiter",
+   "titel": "Die Reiter",
+   "kategorie": "los",
+   "kurz": "Hier, Quests, Fahndung, Inventar, Nähe, Status.",
+   "stichworte": [
+    "tabs",
+    "reiter",
+    "hier",
+    "quests",
+    "inventar",
+    "nähe",
+    "status",
+    "fahndung"
+   ],
+   "text": [
+    "## Hier",
+    "Alles, was du **an diesem Ort, jetzt** tun kannst. Oben ein Bild und eine Beschreibung, darunter die Aktionen. Details: [[hier-aktionen]].",
+    "",
+    "## Quests",
+    "- Oben die **Schulden** bei Sugar Sascha mit Countdown ([[schulden]]).",
+    "- **Läuft gerade – Zeitlimit:** Missionen mit Stoppuhr zuerst.",
+    "- **Hauptstory** und **Nebenmissionen & Aufträge** mit dem nächsten Schritt und „Hinfahren“.",
+    "- **Neue Nebenmissionen:** wer, wo, wann. Hingehen und ansprechen ([[nebenmissionen]]).",
+    "- **Täglich:** die drei Tagesaufgaben ([[taeglich]]).",
+    "- **Erledigt:** die letzten geschafften Missionen.",
+    "",
+    "## Fahndung",
+    "Sterne, Fahndungspunkte, ob du im Suchkreis bist, Tarnung und Sichtungs-Chance. Dazu Tipps zum Abtauchen. Siehe [[fahndung]].",
+    "",
+    "## Inventar",
+    "Dein Werkzeug und eine Kurzansicht des Rucksacks. „Alles anzeigen“ öffnet den ganzen [[inventar|Rucksack]].",
+    "",
+    "## Nähe",
+    "Alle Orte im Umkreis von {{b:aktionsliste.naeheTabRadius}} m mit Entfernung, Fußweg und Öffnungszeit. Antippen = hinlaufen.",
+    "",
+    "## Status",
+    "Name, Herkunft, Körper, Gewicht, alle Werte, deine [[skills]] mit Level und XP-Balken, Ruf bei den [[banden]], Straßenruf, Vorstrafen und Statistik."
+   ]
+  },
+  {
+   "id": "hier-aktionen",
+   "titel": "Hier & jetzt: Aktionen",
+   "kategorie": "los",
+   "kurz": "Wie die Aktionsliste funktioniert und was die Symbole bedeuten.",
+   "stichworte": [
+    "aktionen",
+    "symbole",
+    "chance",
+    "prozent",
+    "gesperrt",
+    "mehr",
+    "liste"
+   ],
+   "text": [
+    "Im Reiter **Hier** stehen die Aktionen für deinen Standort. Das Spiel zeigt die wichtigsten zuerst und versteckt den Rest unter **Mehr …**.",
+    "",
+    "## Die Symbole",
+    "| Symbol | Bedeutung |",
+    "|---|---|",
+    "| ⭐ | Story-Mission (oder „?!“ = Nebenmission ansprechen) |",
+    "| 👀 | Situation hier, z. B. Leute zum Quatschen, Streife, parkende Autos |",
+    "| 📍 | Feste Aktion des Ortes: essen, schlafen, Laden, Schicht … |",
+    "| 🎲 | Zufall: ein Ereignis passiert gerade |",
+    "| 🧭 | In der Nähe: der nächste offene Ort |",
+    "| 🚨 | Fahndung: verstecken, Kleidung wechseln, untertauchen |",
+    "",
+    "## Chancen",
+    "Steht rechts eine **Prozentzahl**, ist es ein Wurf: grün = gute Chance, gelb = Glückssache, rot = eher nicht. Die Chance hängt von deinen [[skills]], deinen [[werte|Werten]], dem Wetter und der Tageszeit ab.",
+    "",
+    "## Gesperrt",
+    "Graue Aktionen mit 🔒 gehen noch nicht. Darunter steht, warum: zu wenig Geld, kommt später in der Story, Werkzeug fehlt …",
+    "",
+    "> Tipp: „Rein: …“ betritt einen Ort an deiner Straße, „Raus auf die Straße“ verlässt ihn. Auf der Straße gibt es eigene Aktionen wie Umsehen, Mülltonnen durchsuchen, Joggen oder Warten."
+   ]
+  },
+  {
+   "id": "handy",
+   "titel": "Das Handy & seine Apps",
+   "kategorie": "los",
+   "kurz": "Pssst!, Klatschr, Jobs, Hehler, Bank, Speichern, Wiki, Optionen.",
+   "stichworte": [
+    "handy",
+    "apps",
+    "pssst",
+    "klatschr",
+    "nachrichten",
+    "bank",
+    "app"
+   ],
+   "text": [
+    "Das Handy öffnest du unten über **Handy** (Controller: Y). Oben Uhr, Datum und Wetter, darunter Widgets für Geld, laufende Schicht oder Schulden und Fahndung.",
+    "",
+    "## Die Apps",
+    "- **Pssst!** – deine Nachrichten. Missionen melden sich hier, und „San-Moro-Flüstern“ verrät neue [[nebenmissionen]] mit Ort und Uhrzeit.",
+    "- **Klatschr** – das soziale Netzwerk der Stadt. Wer dich beim Autoknacken gefilmt hat, postet es hier.",
+    "- **Jobs** – laufende Schicht mit Restzeit, dazu alle Jobs mit Rang, Stunden und Lohn. Siehe [[jobs]].",
+    "- **Hehler** – welcher Hehler dich kennt und Richtpreise für deine Autos. Siehe [[hehler]].",
+    "- **Bank** – Kontostand und Bargeld. Siehe [[geld]].",
+    "- **Speichern** – Spielstand exportieren und importieren. Siehe [[speichern]].",
+    "- **Wiki** – dieses Wiki.",
+    "- **Karte** – öffnet die große [[karte]].",
+    "- **Optionen** – Währung, Textgröße, Ton, Radiosender. Siehe [[optionen]].",
+    "",
+    "> Tipp: Ein roter Punkt an einer App heißt: neue Nachrichten oder Posts."
+   ]
+  },
+  {
+   "id": "karte",
+   "titel": "Die Karte",
+   "kategorie": "los",
+   "kurz": "Ziel wählen, Route sehen, losreisen.",
+   "stichworte": [
+    "karte",
+    "map",
+    "route",
+    "ziel",
+    "reisen",
+    "minimap",
+    "navigation"
+   ],
+   "text": [
+    "Die große Karte öffnest du über die Schnellleiste, die Minimap oder mit **X** (Controller) bzw. **M** (Tastatur).",
+    "",
+    "## Ziel wählen",
+    "- Einen Ort oder eine Straße antippen. Oder unten aus der **Zielliste** wählen (Missionsziele stehen oben, mit ★).",
+    "- **Filter** oben: Alle, Quest, Essen & Läden, Hehler & Lack, Schlafen & Garagen, Jobs & Training. „Ich“ springt zu dir.",
+    "- Für das Ziel siehst du alle Reisearten mit Spielzeit und echter Dauer. Siehe [[fortbewegung]].",
+    "",
+    "## Zeichen auf der Karte",
+    "- Goldener Stern = Story-Ziel, weißer Stern = Nebenmission, ! = neues Angebot.",
+    "- Roter, pulsierender Kreis = Suchkreis der Polizei ([[fahndung]]).",
+    "- Haltestellen und deine geparkten Autos sind eingezeichnet.",
+    "",
+    "> Tipp: Bei Fahndung gibt es den Haken **Unauffällige Route**: Sie meidet Hauptstraßen und Kameras, dauert aber länger."
+   ]
+  },
+  {
+   "id": "werte",
+   "titel": "Deine Werte",
+   "kategorie": "koerper",
+   "kurz": "Gesundheit, Stärke, Fitness, Ausdauer, Schlaf, Satt und Rausch.",
+   "stichworte": [
+    "werte",
+    "gesundheit",
+    "ausdauer",
+    "schlaf",
+    "satt",
+    "hunger",
+    "stärke",
+    "fitness",
+    "rausch"
+   ],
+   "text": [
+    "Unten im Bildschirm stehen sechs Balken. Sie entscheiden, wie gut dir alles gelingt.",
+    "",
+    "| Wert | Was er macht |",
+    "|---|---|",
+    "| ❤ Gesundheit | Bei 0 bist du k.o. und wachst im Krankenhaus auf. Siehe [[gesundheit]]. |",
+    "| 💪 Stärke | Kraft. Wichtig für Kämpfe, Armdrücken und den Hafenjob. Steigt durch Krafttraining. |",
+    "| 🏃 Fitness | Kondition. Erhöht die maximale Ausdauer und hilft bei der Flucht zu Fuß. |",
+    "| ⚡ Ausdauer | Wird bei Sprints, Kämpfen, Training und Autoknacken verbraucht. Erholt sich mit der Zeit. |",
+    "| 😴 Schlaf | Sinkt, wenn du wach bist. Unter 25 bist du müde, bei 0 kippst du um. |",
+    "| 🍔 Satt | Sinkt mit der Zeit. Unter 20 bist du hungrig, bei 0 kostet es Gesundheit. |",
+    "",
+    "## Wie schnell sich was ändert (pro Spielstunde)",
+    "- Wach: Satt {{b:werte.proStunde.wach.hunger}}, Schlaf {{b:werte.proStunde.wach.schlaf}}, Ausdauer +{{b:werte.proStunde.wach.ausdauer}}, Gesundheit +{{b:werte.proStunde.wach.gesundheit}}.",
+    "- Schlafend: Schlaf +{{b:werte.proStunde.schlaf.schlaf}}, Ausdauer +{{b:werte.proStunde.schlaf.ausdauer}}, Gesundheit +{{b:werte.proStunde.schlaf.gesundheit}}.",
+    "- Körperliche Arbeit: Satt {{b:werte.proStunde.koerperlich.hunger}}, Schlaf {{b:werte.proStunde.koerperlich.schlaf}}.",
+    "- Ausdauer erholt sich nur, wenn Satt über {{b:werte.proStunde.regenBedingung.hunger}} und Schlaf über {{b:werte.proStunde.regenBedingung.schlaf}} liegen. Gesundheit heilt nur bei Satt über {{b:werte.proStunde.gesundBedingung.hunger}} und Schlaf über {{b:werte.proStunde.gesundBedingung.schlaf}}.",
+    "- Bei Hitze verbrauchst du mehr.",
+    "",
+    "## Mali auf jeden Wurf",
+    "- Hungrig (unter 20): {{b:werte.mali.hunger20}} · am Verhungern (0): {{b:werte.mali.hunger0}}",
+    "- Müde (unter 25): {{b:werte.mali.schlaf25}} · erschöpft (unter 10): {{b:werte.mali.schlaf10}}",
+    "- Angeschlagen (Gesundheit unter 30): {{b:werte.mali.gesundheit30}}",
+    "- Dafür: richtig satt (über 80) gibt +{{b:werte.mali.sattBonus}} beim Kämpfen.",
+    "",
+    "> Tipp: Den Rausch siehst du am Avatar („Betrunken 1“ bis 3). Mehr in [[rausch]]."
+   ]
+  },
+  {
+   "id": "essen-schlafen",
+   "titel": "Essen & Schlafen",
+   "kategorie": "koerper",
+   "kurz": "Wo du satt wirst und wo du pennen kannst.",
+   "stichworte": [
+    "essen",
+    "hunger",
+    "schlafen",
+    "motel",
+    "herberge",
+    "wohnung",
+    "hotel",
+    "müde"
+   ],
+   "text": [
+    "## Essen",
+    "- An Imbissen, Restaurants, Cafés und Bars gibt es die Aktion direkt vor Ort.",
+    "- In Supermärkten und Kiosken kaufst du Essen für den Rucksack und isst später unterwegs („Aus dem Rucksack essen“).",
+    "- Preise und Wirkung aller Snacks: [[essen]].",
+    "- Eine warme Mahlzeit erfüllt auch die Täglich-Aufgabe „Iss etwas Warmes“ ([[taeglich]]).",
+    "",
+    "## Schlafen",
+    "| Wo | Preis | Besonderheit |",
+    "|---|---|---|",
+    "| [[karte:KAI-04|Motel Seemannsruh]] | {{g:preise.motel}} pro Nacht | Erste Nacht gratis (Probenacht). Gilt auch als eigene Bude zum Verstecken. |",
+    "| [[karte:KAI-10|Seemannsheim Kompass]] | {{g:preise.herberge}} | Billig, aber manchmal fehlt morgens Bargeld (etwa jede 10. Nacht). |",
+    "| [[karte:BET-15|Block 17, Whg. 1312]] | {{g:preise.wohnungWoche}} pro Woche | Eigene Wohnung: sicher schlafen, Versteck bei Fahndung. |",
+    "| Hotels | Motelpreis | Ein Zimmer nehmen, solange offen. |",
+    "",
+    "Du wählst die Dauer: 2, 4 oder 8 Stunden oder „Bis ausgeschlafen“.",
+    "",
+    "## Wenn du es übertreibst",
+    "- **Schlaf 0:** Du kippst auf der Straße um und wachst 6 Stunden später auf – manchmal fehlt dann Bargeld.",
+    "- **Kaffee & Energy:** Kaffee & Puddingtörtchen geben Schlaf (wirkt höchstens 3 Mal am Tag). Stierblut Energy gibt viel Schlaf, aber 3 Stunden später kommt der Crash.",
+    "",
+    "> Tipp: Wenn Satt oder Schlaf unter 25 fallen, rutschen passende Aktionen in der Liste nach oben."
+   ]
+  },
+  {
+   "id": "gesundheit",
+   "titel": "Gesundheit, K.o. & Krankenhaus",
+   "kategorie": "koerper",
+   "kurz": "Was passiert, wenn die Gesundheit auf 0 fällt.",
+   "stichworte": [
+    "gesundheit",
+    "ko",
+    "krankenhaus",
+    "verletzt",
+    "heilen",
+    "arzt",
+    "behandlung"
+   ],
+   "text": [
+    "Gesundheit verlierst du in Kämpfen, bei Unfällen, durch Hunger oder Schlafmangel.",
+    "",
+    "## Heilen",
+    "- Von selbst, solange du satt und ausgeschlafen bist (beim Schlafen schneller).",
+    "- **Behandlung** im [[karte:SPI-14|Klinikum St. Pflaster]]: {{g:preise.behandlung}}, Gesundheit +50, dauert 2 Stunden.",
+    "- Duschen im Motel gibt ein bisschen, Salat-Bowls auch.",
+    "",
+    "## K.o.",
+    "Fällt die Gesundheit auf 0, wird alles schwarz. Du wachst nach {{b:werte.ko.stunden}} Stunden im Klinikum auf, mit {{b:werte.ko.gesundheit}} Gesundheit und einer Rechnung (mindestens {{g:werte.ko.kostenMin}} bzw. ein Zehntel deines Bargelds).",
+    "",
+    "> Achtung: Wirst du mit 2 oder mehr Fahndungssternen k.o. geschlagen, wachst du mit Handschellen am Bett auf. Siehe [[festnahme]]."
+   ]
+  },
+  {
+   "id": "training",
+   "titel": "Training, Stärke & Körper",
+   "kategorie": "koerper",
+   "kurz": "Muskeln, Fitness, Kalorien und die 5 Körperformen.",
+   "stichworte": [
+    "training",
+    "fitness",
+    "stärke",
+    "muskeln",
+    "körper",
+    "gewicht",
+    "kalorien",
+    "fitnessstudio",
+    "joggen"
+   ],
+   "text": [
+    "## Trainieren",
+    "- In jedem **Fitnessstudio**: Krafttraining (Stärke), Laufband & Seil (Fitness), Boxsack (Fitness + Kämpfen-XP). Jeweils 60 Minuten.",
+    "- Im [[karte:BET-11|Eisenkeller]] brüllt Coach Brutus dich an. Tagespass {{g:preise.tagespass}}.",
+    "- **Joggen** geht auf jeder Straße: 30 Minuten, Fitness +.",
+    "- Training kostet {{b:werte.ausdauerKosten.training}} Ausdauer. Unter 10 Ausdauer geht nichts.",
+    "- Protein (Protein-Shake, Grillteller, Pasta) am selben Tag macht das Muskeltraining wirksamer.",
+    "",
+    "## Abbau",
+    "Wer faul ist, baut ab: Stärke sinkt nach {{b:werte.muskel.abbauNachTagen}} Tagen ohne Krafttraining, Fitness nach {{b:werte.fitness.abbauNachTagen}} Tagen ohne Ausdauertraining.",
+    "",
+    "## Kalorien & Gewicht",
+    "Jeden Morgen um {{b:werte.abrechnungStunde}}:00 Uhr wird abgerechnet: Was du gegessen hast gegen deinen Bedarf (Grundbedarf {{b:werte.kalorien.grund}} kcal, mehr bei körperlicher Arbeit und langen Fußwegen). Zu viel macht dick, zu wenig dünn. Die Tagesbilanz siehst du als Meldung.",
+    "",
+    "## Die 5 Körperformen",
+    "Dein Körper bestimmt Boni und Mali:",
+    "{{koerper}}",
+    "",
+    "> Tipp: Die Waage im Fitnessstudio zeigt Gewicht, Körperform, Stärke und Fitness."
+   ]
+  },
+  {
+   "id": "rausch",
+   "titel": "Rausch & Alkohol",
+   "kategorie": "koerper",
+   "kurz": "Bier, Wodka und was sie mit dir machen.",
+   "stichworte": [
+    "rausch",
+    "alkohol",
+    "bier",
+    "wodka",
+    "betrunken",
+    "trinken"
+   ],
+   "text": [
+    "Ein Bier in der Kneipe, ein Wodka im Kosmonaut – geht. Aber San Moro merkt es.",
+    "",
+    "- Bier gibt einen halben Rauschpunkt, Wodka einen ganzen. Höchstens 3.",
+    "- Der Rausch baut sich mit einem halben Punkt pro Spielstunde ab.",
+    "- Am Avatar steht dann „Betrunken 1“ bis „Betrunken 3“.",
+    "",
+    "| Stufe | Reden | Fahren | Schleichen |",
+    "|---|---|---|---|",
+    "| Betrunken 1 | +5 | −10 | −5 |",
+    "| Betrunken 2 | ±0 | −20 | −15 |",
+    "| Betrunken 3 | −10 | −35 | −30 |",
+    "",
+    "> Tipp: Ein bisschen Mut hilft beim Reden. Betrunken Auto fahren ist im Spiel genauso dumm wie im echten Leben. Nach dem [[wodka]] solltest du laufen."
+   ]
+  },
+  {
+   "id": "skills",
+   "titel": "Skills & XP",
+   "kategorie": "koerper",
+   "kurz": "Sieben Fähigkeiten, Level und wie Würfe funktionieren.",
+   "stichworte": [
+    "skills",
+    "xp",
+    "level",
+    "fähigkeiten",
+    "chance",
+    "wurf",
+    "check",
+    "erfahrung"
+   ],
+   "text": [
+    "Du hast sieben Fähigkeiten. Jede startet auf Level 1, deine [[herkunft]] gibt zwei davon einen Vorsprung.",
+    "",
+    "{{skills}}",
+    "",
+    "## So steigst du auf",
+    "- Jeder Wurf mit einer Fähigkeit gibt XP – ein Erfolg mehr, ein Fehlschlag weniger, ein kritischer Erfolg am meisten.",
+    "- Leichte Aufgaben weit unter deinem Level bringen kaum noch XP.",
+    "- Für das nächste Level brauchst du {{b:skills.xpFaktor}} × Level hoch {{b:skills.xpExponent}} XP. Höchstes Level: {{b:skills.maxLevel}}.",
+    "",
+    "## So funktioniert ein Wurf",
+    "Die Chance ist {{b:skills.check.basis}} % plus {{b:skills.check.proPunkt}} % für jeden Punkt, den dein Level über der Schwierigkeit liegt (minus, wenn drunter). Dazu kommen Hunger, Müdigkeit, Körperform, Wetter und Rausch. Die Chance liegt immer zwischen {{b:skills.check.min}} % und {{b:skills.check.max}} %.",
+    "- Eine Wurfzahl bis {{b:skills.check.kritErfolg}} ist ein **kritischer Erfolg** (z. B. „Profi-Move“ beim Autoknacken).",
+    "- Ab {{b:skills.check.kritFehlschlag}} geht es immer schief – egal wie gut du bist.",
+    "",
+    "> Tipp: Stärke und Fitness sind keine Skills mit XP, sondern [[werte|Werte]]. Die trainierst du im [[training|Fitnessstudio]]."
+   ]
+  },
+  {
+   "id": "herkunft",
+   "titel": "Herkunft",
+   "kategorie": "koerper",
+   "kurz": "Woher du kommst und was du dadurch kannst.",
+   "stichworte": [
+    "herkunft",
+    "charakter",
+    "erstellung",
+    "hintergrund",
+    "start"
+   ],
+   "text": [
+    "Bei der Charakter-Erstellung wählst du in vier Schritten: Name & Geschlecht, Körper (Spargel, Schlank, Normal), Herkunft und [[geld|Währung]]. Die Herkunft gibt zwei Fähigkeiten einen Startvorsprung:",
+    "",
+    "{{herkunft}}",
+    "",
+    "Das Geschlecht bestimmt, ob dich die Texte mit „er“ oder „sie“ ansprechen, und wie dein Avatar aussieht. Spielerisch ist es egal.",
+    "",
+    "> Tipp: Ex-Pizzafahrer starten mit Fahren-Vorsprung – praktisch für Flucht und [[rennen]]. Schrauber-Azubis knacken Autos von Anfang an besser."
+   ]
+  },
+  {
+   "id": "geld",
+   "titel": "Geld, Währung & Konto",
+   "kategorie": "geld",
+   "kurz": "Bargeld, Konto, Währungen und was wofür zählt.",
+   "stichworte": [
+    "geld",
+    "bargeld",
+    "konto",
+    "bank",
+    "währung",
+    "kohle",
+    "euro",
+    "dollar"
+   ],
+   "text": [
+    "In San Moro zahlst du mit **Kohle (₭)**. Wer will, stellt auf Euro oder Dollar um – die Zahlen bleiben gleich, nur das Zeichen ändert sich (Menü → Optionen).",
+    "",
+    "{{live_geld}}",
+    "",
+    "## Bargeld und Konto",
+    "- **Bargeld** ist schwarzes Geld: Hehler, Beute, Wetten, Überfälle. Oben in der Leiste groß angezeigt.",
+    "- **Konto** ist ehrliches Geld: Job-Löhne und Täglich-Aufgaben landen hier.",
+    "- Beim Bezahlen nimmt das Spiel erst Bargeld, dann das Konto.",
+    "- Bei einer [[festnahme]] verlierst du einen Teil des Bargelds – das Konto bleibt. Die Kaution geht nur vom Konto.",
+    "",
+    "## Woher kommt Geld?",
+    "- Schichten: [[jobs]]",
+    "- Autos verkaufen: [[hehler]]",
+    "- Lieferungen und Export: [[lieferungen]], [[export]]",
+    "- Wetten und Spiele: [[aktivitaeten]]",
+    "- Missionen geben Belohnungen",
+    "- Mülltonnen, Fundsachen, Beute bei Harry verkaufen ([[inventar]])",
+    "",
+    "> Tipp: Die Bank-App im Handy zeigt beides auf einen Blick."
+   ]
+  },
+  {
+   "id": "schulden",
+   "titel": "Schulden bei Sugar Sascha",
+   "kategorie": "geld",
+   "kurz": "Die Frist, das Geld und warum du dich beeilen solltest.",
+   "stichworte": [
+    "schulden",
+    "sugar sascha",
+    "frist",
+    "zahltag",
+    "benny",
+    "countdown"
+   ],
+   "text": [
+    "Benny hat Mist gebaut und schuldet **Sugar Sascha** {{g:3000}}. Leider hat er Sascha erzählt, dass **du** das regelst.",
+    "",
+    "{{live_geld}}",
+    "",
+    "- Die Schulden stehen oben im Reiter **Quests** und als Widget im Handy, mit Countdown in Tagen.",
+    "- Die Frist beträgt 7 Tage ab dem Prolog.",
+    "- Alles Geld zählt: Bargeld und Konto zusammen.",
+    "- Am Ende von Akt 1 kommt der **Zahltag**. Er startet, wenn du die Story weit genug gespielt hast – oder spätestens, wenn die Frist abgelaufen ist.",
+    "",
+    "## Wie kommst du an so viel Geld?",
+    "- Autos klauen und beim [[hehler]] verkaufen – das bringt am meisten.",
+    "- [[export|Export-Aufträge]] bei Dima geben Bonus.",
+    "- Schichten, Lieferungen, Wetten nebenbei.",
+    "- Story-Missionen zahlen oft mit.",
+    "",
+    "> Tipp: Eine Festnahme kostet in Akt 1 höchstens einen Tag Knast – trotzdem verlierst du Bargeld. Vorsicht lohnt sich."
+   ]
+  },
+  {
+   "id": "jobs",
+   "titel": "Jobs & Schichten",
+   "kategorie": "geld",
+   "kurz": "Ehrliches Geld, das auch läuft, wenn das Spiel zu ist.",
+   "stichworte": [
+    "job",
+    "schicht",
+    "arbeit",
+    "pizza",
+    "hafen",
+    "lohn",
+    "idle",
+    "turbo"
+   ],
+   "text": [
+    "Schicht-Jobs sind **Idle-Jobs**: Du startest eine Schicht, und sie läuft in **echter Zeit** weiter – auch wenn du das Spiel schließt. Danach holst du dir den Lohn ab.",
+    "",
+    "{{jobs}}",
+    "",
+    "## Ablauf",
+    "- Am Arbeitsort die Aktion „Schicht starten“ wählen, dann die Dauer.",
+    "- Während der Schicht ist „Hier“ gesperrt. Das Handy kannst du benutzen.",
+    "- Mit Fahndungssternen nimmt dich keiner. Erst abtauchen.",
+    "- Abbrechen geht, dann gibt es nur die Hälfte vom bisherigen Lohn.",
+    "- Lohn geht aufs **Konto**, Trinkgeld bar.",
+    "- Kurze Schichten (15 Min) zahlen etwas mehr pro Stunde, 8-Stunden-Schichten auch.",
+    "",
+    "## Schneller fertig",
+    "- **Fahrrad** (nur Pizza): ×{{b:jobs.beschleuniger.rad}}",
+    "- **Stierblut Energy**: schneller, aber Crash danach",
+    "- **Turbo-Ticket**: halbiert die Schicht. Gibt es nicht zu kaufen.",
+    "- **Rang:** Mit mehr Stunden steigt dein Rang (ab {{b:jobs.rangGrenzenStd.0}}, {{b:jobs.rangGrenzenStd.1}}, {{b:jobs.rangGrenzenStd.2}} und {{b:jobs.rangGrenzenStd.3}} Stunden) – mehr Lohn und etwas schneller.",
+    "",
+    "## Freischalten",
+    "- **Pizza ausliefern** gibt es nach der Probeschicht im Prolog (auch in der Pizza-Paolo-Filiale am Kai).",
+    "- **Hafenarbeiter** erst mit Käpt'n Hinnerks Okay (Hauptstory „Kai-Maut“) und mindestens Stärke {{b:jobs.liste.hafen.voraussetzung.muskel}}.",
+    "",
+    "> Tipp: Vor einer langen Schicht essen und schlafen. Wer hungrig 8 Stunden schleppt, fühlt sich danach auch so."
+   ]
+  },
+  {
+   "id": "taeglich",
+   "titel": "Täglich-Aufgaben",
+   "kategorie": "geld",
+   "kurz": "Drei kleine Aufgaben, jeden Tag neu.",
+   "stichworte": [
+    "täglich",
+    "tagesaufgaben",
+    "tagesauftrag",
+    "daily",
+    "bonus"
+   ],
+   "text": [
+    "Jeden Tag gibt es drei kleine Aufgaben. Wer sie erledigt, bekommt Geld aufs **Konto**. Um {{b:werte.abrechnungStunde}}:00 Uhr morgens geht es von vorne los.",
+    "",
+    "{{taeglich}}",
+    "",
+    "## So klappt's",
+    "- **Warm essen:** eine richtige Mahlzeit (ab 400 kcal), z. B. Pommes, Pizza, Grillteller, Pasta.",
+    "- **Gerücht:** Kalle, Dona Fátima, Babuschka, Hausmeister Hammer oder das Schwarze Brett im Seemannsheim fragen.",
+    "- **Training:** einmal im Fitnessstudio trainieren oder joggen.",
+    "",
+    "Erledigte Aufgaben stehen mit ✔ unter **Quests → Täglich**."
+   ]
+  },
+  {
+   "id": "fortbewegung",
+   "titel": "Fortbewegung & Tempo",
+   "kategorie": "unterwegs",
+   "kurz": "Zu Fuß, Fahrrad, Flitzr, Bus und Auto im Vergleich.",
+   "stichworte": [
+    "tempo",
+    "geschwindigkeit",
+    "zu fuß",
+    "laufen",
+    "fahrrad",
+    "bus",
+    "auto",
+    "reise",
+    "dauer",
+    "schnell"
+   ],
+   "text": [
+    "Wie du reist, entscheidet über **Spielzeit** und **echte Wartezeit**. Zu Fuß dauert es real deutlich länger, mit dem Auto geht es viel schneller – und ein Sportwagen ist nochmal flotter.",
+    "",
+    "{{tempo}}",
+    "",
+    "## Die Reisearten",
+    "- **Zu Fuß:** {{b:bewegung.modi.fuss.kmh}} km/h, ab Fitness {{b:bewegung.modi.fuss.fitAb}} {{b:bewegung.modi.fuss.kmhFit}} km/h. Kostet Ausdauer und macht hungrig. Geht überall, auch über Fußwege.",
+    "- **Fahrrad / Flitzr-Scooter:** {{b:bewegung.modi.rad.kmh}} km/h, gratis. Trainiert nebenbei Fitness. Siehe [[fahrrad]].",
+    "- **Bus:** {{b:bewegung.modi.bus.kmh}} km/h, Ticket {{g:bewegung.modi.bus.preis}}, plus Fußweg zur Haltestelle und Wartezeit. Siehe [[bus]].",
+    "- **Auto:** Tempo hängt vom Modell ab (Grundwert {{b:bewegung.modi.auto.basis}} km/h + {{b:bewegung.modi.auto.proTempo}} pro Tempo-Punkt, höchstens {{b:bewegung.modi.auto.max}}). Dein Fahren-Skill gibt etwas drauf. Auf der Schnellstraße ×{{b:bewegung.modi.auto.schnellstrasse}}, in Gassen ×{{b:bewegung.modi.auto.gasse}}. Ein kaputtes Auto (Zustand unter 20) ist langsamer.",
+    "",
+    "## Wo darf was fahren?",
+    "- Hauptstraße und Brücke: alles. Nebenstraße und Gasse: kein Bus. Fußweg: nur zu Fuß und Rad. Schnellstraße: nur Bus und Auto.",
+    "",
+    "## Unterwegs",
+    "Auf der Reise siehst du den Punkt über die Minimap laufen. Tippen spult vor. Manchmal passiert etwas: [[zufall]].",
+    "",
+    "> Tipp: Mit Fahndungssternen gibt es die **unauffällige Route** – sie meidet Hauptstraßen und Kameras, kostet aber etwa die Hälfte mehr Zeit auf solchen Abschnitten."
+   ]
+  },
+  {
+   "id": "bus",
+   "titel": "Bus fahren",
+   "kategorie": "unterwegs",
+   "kurz": "Linien, Takt, Preis.",
+   "stichworte": [
+    "bus",
+    "linie",
+    "haltestelle",
+    "ticket",
+    "öpnv",
+    "fahrplan"
+   ],
+   "text": [
+    "Der Bus ist billig und schont die Beine. Ticket: {{g:bewegung.modi.bus.preis}}.",
+    "",
+    "- Die Reise besteht aus: Fußweg zur Haltestelle (höchstens {{b:bewegung.modi.bus.maxFussZurHalte}} m), Warten laut Takt, Fahrt, Fußweg zum Ziel.",
+    "- Ist der Weg zu Fuß schneller, bietet die Karte den Bus gar nicht erst an.",
+    "- Nachts fährt kein Bus.",
+    "",
+    "## Linien",
+    "{{bus}}",
+    "",
+    "> Tipp: Im Bus gibt es manchmal Kontrolleure. Du hast ja ein Ticket. Oder?"
+   ]
+  },
+  {
+   "id": "fahrrad",
+   "titel": "Fahrrad & Flitzr-Scooter",
+   "kategorie": "unterwegs",
+   "kurz": "Gratis, schnell genug und gut für die Waden.",
+   "stichworte": [
+    "fahrrad",
+    "rad",
+    "hollandrad",
+    "flitzr",
+    "scooter",
+    "oma gesine"
+   ],
+   "text": [
+    "- Das **Hollandrad „Oma Gesine“** bekommst du gleich im Prolog am Anleger. Korb, Klingel, Kindersitz.",
+    "- Fährt {{b:bewegung.modi.rad.kmh}} km/h und trainiert nebenbei die Fitness.",
+    "- Hast du kein Rad (mehr), aber die **Flitzr-App**, nimmst du einen Leih-Scooter – genauso schnell. Die App schaltest du in der Hauptstory frei.",
+    "- Beim Pizza-Job macht das Rad die Schicht kürzer ([[jobs]]).",
+    "",
+    "> Tipp: Rad- und Scooter-Fahrten haben eigene kleine Ereignisse unterwegs – Ketten springen ab, Scooter piepen beleidigt."
+   ]
+  },
+  {
+   "id": "zufall",
+   "titel": "Zufallsereignisse",
+   "kategorie": "unterwegs",
+   "kurz": "Was in San Moro einfach so passiert.",
+   "stichworte": [
+    "ereignis",
+    "zufall",
+    "event",
+    "unterwegs",
+    "überraschung"
+   ],
+   "text": [
+    "San Moro schläft nie. Wenn du einen Ort betrittst, dort wartest oder unterwegs bist, kann etwas passieren.",
+    "",
+    "- Beim Betreten eines Ortes gibt es etwa {{b:ereignis.pBetreten}} Chance (also knapp jedes fünfte Mal) auf ein Ereignis, nachts öfter.",
+    "- Ereignisse hängen vom Viertel, der Tageszeit, dem Wetter und dem Ort ab.",
+    "- Unterwegs passieren eigene Dinge: Funde, Kontrollen, Polizei-Sichtungen, Satire am Straßenrand.",
+    "- Viele Ereignisse haben mehrere Antworten mit Chancen – wie Missionen im Kleinen. Belohnungen siehst du als bunte Chips.",
+    "",
+    "> Tipp: In Betonia und Rostfeld passiert unterwegs öfter was, im Goldhügel und in Spiegelstadt seltener."
+   ]
+  },
+  {
+   "id": "autos-klauen",
+   "titel": "Autos klauen",
+   "kategorie": "autos",
+   "kurz": "Werkzeug, Modi, Ablenkung, Alarm – so knackst du ein Auto.",
+   "stichworte": [
+    "auto",
+    "klauen",
+    "knacken",
+    "aufbrechen",
+    "stehlen",
+    "parkende autos",
+    "schloss",
+    "alarm"
+   ],
+   "text": [
+    "Auf der Straße zeigt **Hier** die Aktion „Parkende Autos“. Dort siehst du jedes Auto mit Klasse, Schloss-Sternen und deiner Chance.",
+    "",
+    "## Voraussetzung: Werkzeug",
+    "Ohne Werkzeug kannst du nur die **Scheibe einschlagen**: Handschuhfach leeren (Kleingeld, manchmal eine Sonnenbrille), aber wegfahren geht nicht. Den ersten **Drahtbügel** gibt es in der Story bei Schrauber-Jojo. Siehe [[werkzeug]].",
+    "",
+    "## Die Auto-Karte",
+    "- **Modus:** Leise (dauert doppelt so lang, aber kaum jemand sieht hin, Alarm seltener) · Normal · Schnell (halbe Zeit, aber auffällig, Alarm häufiger).",
+    "- **Ablenken:** Stein auf ein anderes Auto werfen (weniger gesehen, aber die Streife kommt eher) oder 10 Minuten auf eine Lücke warten.",
+    "- **AUFBRECHEN** zeigt Dauer, Erfolgschance, Alarm-Chance und Gesehen-Chance.",
+    "- Ab Autoknacken-Level 3 erkennst du, wie laut der Alarm ist.",
+    "",
+    "## Was die Chance beeinflusst",
+    "- Werkzeug gegen Schloss: Je besser dein Werkzeug als das Schloss, desto leichter. Ein Schloss eine Stufe über deinem Werkzeug geht ab Autoknacken-Level {{b:autos.probierenAbAK}} – mit Malus.",
+    "- Dein Autoknacken-Level, Hunger und Müdigkeit.",
+    "- Zeugen: Tageszeit, Viertel, Wetter. Kameras und Streifen machen es schwerer, Schleichen leichter.",
+    "- Jeder weitere Versuch fällt mehr auf. Nach {{b:autos.maxVersuche}} Versuchen gibst du auf.",
+    "",
+    "## Mögliche Ausgänge",
+    "| Ergebnis | Hitze am Auto | Fahndungspunkte |",
+    "|---|---|---|",
+    "| Profi-Move (kritisch) | {{b:autos.ergebnis.profi.hitze}} | 0 |",
+    "| Sauber | {{b:autos.ergebnis.sauber.hitze}} | {{b:autos.ergebnis.sauber.fp}} |",
+    "| Laut (Alarm) | {{b:autos.ergebnis.laut.hitze}} | {{b:autos.ergebnis.laut.fp}} |",
+    "| Gesehen | {{b:autos.ergebnis.gesehen.hitze}} | {{b:autos.ergebnis.gesehen.fp}} |",
+    "| Volles Rohr | {{b:autos.ergebnis.vollesRohr.hitze}} | {{b:autos.ergebnis.vollesRohr.fp}} |",
+    "| Alarm ohne Auto | – | {{b:autos.ergebnis.alarmOhneAuto.fp}} |",
+    "| Abgerutscht | Auto 1 Stunde tabu | – |",
+    "",
+    "Danach: **Losfahren** (Karte) oder erst mal stehen lassen. Was du mit dem Auto machst: [[hehler]], [[garage]], [[lackiererei]], [[hitze-gps]].",
+    "",
+    "> Tipp: Manchmal liegt der Schlüssel auf dem Reifen. Manche Leute wollen beklaut werden."
+   ]
+  },
+  {
+   "id": "werkzeug",
+   "titel": "Werkzeug",
+   "kategorie": "autos",
+   "kurz": "Die Werkzeug-Leiter für Autoschlösser.",
+   "stichworte": [
+    "werkzeug",
+    "drahtbügel",
+    "bügel",
+    "schlagschlüssel",
+    "stein"
+   ],
+   "text": [
+    "Welche Autos du knacken kannst, hängt vom Werkzeug ab. Das bessere Werkzeug im Rucksack zählt automatisch.",
+    "",
+    "{{werkzeuge}}",
+    "",
+    "- Den Drahtbügel „König“ bekommst du in der Hauptstory bei Schrauber-Jojo. Verlierst du ihn, verkauft Jojo dir im [[karte:ROS-01|Schraubertempel]] einen neuen für {{g:preise.fiete_buegel}}.",
+    "- Werkzeug bleibt bei einer Festnahme im Rucksack.",
+    "- Besseres Werkzeug kommt in späteren Akten.",
+    "",
+    "> Tipp: In Kapitel 1 reicht der Bügel für fast alle Alltagsautos (Schloss ★). Luxusautos mit ★4 und ★5 sind noch nichts für dich."
+   ]
+  },
+  {
+   "id": "hitze-gps",
+   "titel": "Hitze & GPS",
+   "kategorie": "autos",
+   "kurz": "Warum ein frisch geklautes Auto „heiß“ ist.",
+   "stichworte": [
+    "hitze",
+    "gps",
+    "tracker",
+    "heiß",
+    "gemeldet",
+    "kennzeichen"
+   ],
+   "text": [
+    "## Hitze",
+    "Jedes geklaute Auto hat **Hitze** (0–100). Je höher, desto mehr sucht die Polizei danach – und desto weniger zahlt der Hehler.",
+    "- Hitze entsteht beim Knacken (siehe Tabelle in [[autos-klauen]]).",
+    "- Sie sinkt von selbst: in einer Garage um {{b:autos.hitzeAbbau.garage}} pro Spielstunde, auf der Straße nur um {{b:autos.hitzeAbbau.strasse}}.",
+    "- **Umlackieren** senkt sie sofort um 50 und gibt ein neues Kennzeichen ([[lackiererei]]).",
+    "",
+    "## GPS",
+    "Manche Autos haben GPS oder sogar einen Tracker. Nach {{b:autos.gps.meldungNachMin}} Spielminuten meldet der Besitzer den Diebstahl – ab dann sendet das Auto, und die Polizei kann dich finden.",
+    "- Wurdest du beim Knacken gesehen, gilt das Auto sofort als gemeldet.",
+    "- Umlackieren setzt „gemeldet“ zurück.",
+    "",
+    "## Auf der Straße parken",
+    "Eigene Autos auf der Straße sind nicht sicher: Jede Nacht können sie zurückgeklaut werden (in Kaimauer und Betonia öfter). San Moro gibt, San Moro nimmt. In einer [[garage]] oder einem Hinterhof passiert das nicht.",
+    "",
+    "> Tipp: „Auto im Hinterhof parken“ geht auf jeder Straße mit Hinterhof. Hitze sinkt dort nicht schneller, aber geklaut wird es nicht."
+   ]
+  },
+  {
+   "id": "garage",
+   "titel": "Garagen & Parken",
+   "kategorie": "autos",
+   "kurz": "Wo deine Autos sicher stehen.",
+   "stichworte": [
+    "garage",
+    "parken",
+    "bootsschuppen",
+    "garagenhof",
+    "stellplatz",
+    "miete"
+   ],
+   "text": [
+    "In einer Garage ist dein Auto sicher: nicht abgeschleppt, nicht zurückgeklaut, und die Hitze sinkt schneller.",
+    "",
+    "{{garagen}}",
+    "",
+    "- Miete gilt eine Woche. Danach neu mieten.",
+    "- **Einparken:** Mit dem Auto vor die Garage fahren, Garage öffnen, „Einparken“.",
+    "- **Rausholen:** Das Auto steht dann vor der Tür.",
+    "- Die Schnellleiste **Garage** zeigt dir alle Garagen und was drin steht.",
+    "- Eine gemietete Garage ist auch ein gutes Versteck bei Fahndung ([[abtauchen]])."
+   ]
+  },
+  {
+   "id": "hehler",
+   "titel": "Hehler: Autos verkaufen",
+   "kategorie": "autos",
+   "kurz": "Wer dir Autos abkauft und wie der Preis entsteht.",
+   "stichworte": [
+    "hehler",
+    "verkaufen",
+    "dima",
+    "harry",
+    "jojo",
+    "preis",
+    "pfandhaus",
+    "export ost"
+   ],
+   "text": [
+    "Geklaute Autos bringen bar Geld – wenn du jemanden kennst, der sie nimmt.",
+    "",
+    "{{hehler}}",
+    "",
+    "## Wer kauft wann?",
+    "- **Pfandhaus Hosentasche** (Harry) nach der ersten Story-Mission mit Fiete. Harry kauft auch Beute aus dem Rucksack.",
+    "- **Jojos Schraubertempel** kauft für Teile, sobald du Jojo kennst.",
+    "- **Export-Ankauf Wolkow** (Dima) erst nach Babuschkas Empfehlung in der Story. Dort gibt es auch [[export|Export-Aufträge]].",
+    "",
+    "## Der Preis",
+    "- Grundlage ist der Wert des Modells ([[autotypen]]) – davon zahlt jeder Hehler nur einen kleinen Teil.",
+    "- Weniger gibt es für schlechten **Zustand** und hohe **Hitze**.",
+    "- Die **Nachfrage** schwankt jede Woche je Autoklasse.",
+    "- Dein **Reden**-Skill bringt ein bisschen mehr.",
+    "- Oldtimer sind schwer loszuwerden und bringen wenig.",
+    "",
+    "## Grenzen",
+    "- Jeder Hof nimmt nur ein paar Autos pro Tag.",
+    "- Hat ein Auto ein besseres Schloss als der Hof annimmt, lehnt er ab. Nur Dima nimmt so was für den „Export Ost“ – mit kräftigem Abschlag und in Akt 1 mit einer Obergrenze von {{g:hehler.exportOstMaxProAkt.1}}.",
+    "- Leihwagen sind keine Ware.",
+    "",
+    "> Tipp: Die Hehler-App im Handy zeigt Richtpreise für alle deine Autos."
+   ]
+  },
+  {
+   "id": "lackiererei",
+   "titel": "Lackiererei",
+   "kategorie": "autos",
+   "kurz": "Neue Farbe, neues Kennzeichen, weniger Hitze.",
+   "stichworte": [
+    "lack",
+    "lackieren",
+    "umlackieren",
+    "ludmila",
+    "farbe",
+    "kennzeichen"
+   ],
+   "text": [
+    "In der [[karte:BET-04|Lackiererei „Lack & Laune“]] in Betonia lackiert Ludmila dein Auto um.",
+    "",
+    "- Preis: {{g:autos.umlackieren.basis}} plus ein kleiner Anteil vom Autowert.",
+    "- Wirkung: Hitze −50, neues Kennzeichen, „gemeldet“ ist weg. Dauert eine Spielstunde.",
+    "- Hast du Fahndungssterne, zählt Umlackieren außerdem als Tarnung (+30 %).",
+    "- Silber gibt es nicht. Ludmila hasst Silber.",
+    "",
+    "> Tipp: Dafür gibt es sogar eine Nebenmission von Ludmila: [[nebenmissionen]]."
+   ]
+  },
+  {
+   "id": "export",
+   "titel": "Export-Aufträge",
+   "kategorie": "autos",
+   "kurz": "Dima sucht bestimmte Autos – mit Bonus.",
+   "stichworte": [
+    "export",
+    "dima",
+    "auftrag",
+    "container",
+    "wolkow",
+    "osten"
+   ],
+   "text": [
+    "Bei [[karte:BET-09|Export-Ankauf Wolkow]] in Betonia vergibt Dima Dobrow Export-Aufträge, sobald du dort freigeschaltet bist (Hauptstory).",
+    "",
+    "- Dima will eine bestimmte Klasse: Schrottkarre, Alltagswagen, Familienkombi oder Transporter/Pick-up – Schloss höchstens ★★.",
+    "- Bring so ein Auto und verkauf es bei ihm: Du bekommst den normalen Preis **plus** einen Bonus von {{g:auftraege.export.bonus.0}} bis {{g:auftraege.export.bonus.1}} und Ruf bei den Matrjoschkas.",
+    "- Es gibt immer nur einen offenen Export-Auftrag.",
+    "",
+    "> Tipp: Der Auftrag steht danach unter Quests bei den Nebenmissionen."
+   ]
+  },
+  {
+   "id": "autotypen",
+   "titel": "Alle Autotypen",
+   "kategorie": "autos",
+   "kurz": "Jedes Modell mit Tempo, Handling, Schloss und Wert.",
+   "stichworte": [
+    "autos",
+    "modelle",
+    "liste",
+    "tempo",
+    "handling",
+    "sportwagen",
+    "wert",
+    "klasse"
+   ],
+   "text": [
+    "Alle Autos, die es in Kapitel 1 gibt. **Tempo** macht Reisen und Verfolgungen schneller, **Handling** hilft in Gassen, im Gegenverkehr und beim [[rennen]]. Die km/h-Angabe ist das Reisetempo in der Stadt.",
+    "",
+    "{{autos}}",
+    "",
+    "## Klassen",
+    "- **Schrott, Alltag, Familie, Nutzfahrzeug, Sport** stehen zufällig am Straßenrand. Welche Klasse wo häufig ist, hängt vom Viertel ab: in Kaimauer viele Nutzfahrzeuge, in Betonia viel Schrott.",
+    "- **Luxus, Supersport, Spezial und Oldtimer** tauchen nur bei Ereignissen oder Missionen auf."
+   ]
+  },
+  {
+   "id": "fahndung",
+   "titel": "Fahndung & Sterne",
+   "kategorie": "fahndung",
+   "kurz": "Wie die Polizei dich sucht.",
+   "stichworte": [
+    "fahndung",
+    "polizei",
+    "sterne",
+    "wanted",
+    "suchkreis",
+    "fahndungspunkte"
+   ],
+   "text": [
+    "Wer auffällt, wird gesucht. Fahndungspunkte (FP) bringen Sterne, Sterne bringen Polizei.",
+    "",
+    "{{live_fahndung}}",
+    "",
+    "{{sterne}}",
+    "",
+    "## Woher kommen Fahndungspunkte?",
+    "- Autoknacken mit Alarm oder Zeugen, Scheibe einschlagen, Überfälle, manche Ereignisse und Missionen.",
+    "- Wie viel es gibt, hängt vom Viertel ab: Viel Polizei (Spiegelstadt, Goldhügel) = mehr Punkte.",
+    "- Wirst du gesichtet, kommen noch einmal {{b:fahndung.sichtungFP}} Punkte dazu.",
+    "",
+    "## Der Suchkreis",
+    "Bei Sternen erscheint auf der Karte ein **roter Kreis** um den Ort der Tat. Je mehr Sterne, desto größer. Bist du im Kreis, kann dich eine Streife **sichten** – dann beginnt eine [[verfolgung]].",
+    "- Drinnen (in Läden, Bars) wirst du nur halb so oft gesichtet.",
+    "- Nachts und bei Nebel sieht die Polizei schlechter. Bei Regen sind weniger Zeugen unterwegs.",
+    "- Vorstrafen machen dich bekannter.",
+    "",
+    "## Abbau",
+    "Die Punkte sinken alle 10 Spielminuten von selbst – im Kreis nur halb so schnell, in Verstecken dreimal, in der eigenen Bude viermal so schnell. Mehr in [[abtauchen]]."
+   ]
+  },
+  {
+   "id": "abtauchen",
+   "titel": "Abtauchen",
+   "kategorie": "fahndung",
+   "kurz": "Sterne loswerden: verstecken, tarnen, Friseur.",
+   "stichworte": [
+    "abtauchen",
+    "verstecken",
+    "tarnung",
+    "friseur",
+    "kleidung",
+    "sterne loswerden",
+    "versteck"
+   ],
+   "text": [
+    "So wirst du die Polizei los:",
+    "",
+    "- **Raus aus dem roten Kreis.** Außerhalb sinkt die Fahndung doppelt so schnell und niemand sichtet dich.",
+    "- **Verstecken (30 Min)** – die Aktion erscheint mit 🚨 an passenden Orten: in Bars, Saunas, Hinterhöfen (Abbau ×{{b:fahndung.versteckAbbau}}), in der eigenen Bude wie Motelzimmer, gemietete Garage oder Wohnung (×{{b:fahndung.eigeneBudeAbbau}}). In großen Verstecken findet dich niemand.",
+    "- **Kleidung wechseln:** Hast du Klamotten im Rucksack, die du gerade nicht trägst – Tarnung +30 %.",
+    "- **In der Menge abtauchen** (tagsüber und abends an belebten Orten): 30 Minuten lang nur halb so oft gesichtet.",
+    "- **Hinterausgang** nehmen, wo es einen gibt: 100 m weiter, ohne Sichtung.",
+    "- **Friseur:** Neue Frisur für {{g:25}} – ein Stern weniger, sofort. Jeder Friseur der Stadt macht das.",
+    "- **Auto umlackieren** als Tarnung, wenn du mit dem Auto unterwegs bist ([[lackiererei]]).",
+    "- **Schlafen** im Motel oder in der Wohnung zählt auch als Verstecken.",
+    "",
+    "Tarnung zählt höchstens bis {{b:fahndung.tarnungMax}} (70 %) und verfällt, sobald ein neuer Stern dazukommt.",
+    "",
+    "> Tipp: Bei Sternen lieber nicht in Spiegelstadt rumhängen. Dort ist die Polizei-Dichte am höchsten."
+   ]
+  },
+  {
+   "id": "verfolgung",
+   "titel": "Verfolgungsjagd & Flucht",
+   "kategorie": "fahndung",
+   "kurz": "Gesichtet! Vollgas, Gasse oder Hinterhof.",
+   "stichworte": [
+    "verfolgung",
+    "flucht",
+    "jagd",
+    "gesichtet",
+    "polizei",
+    "weglaufen",
+    "vollgas"
+   ],
+   "text": [
+    "Wirst du gesichtet, hast du die Wahl: mit dem Auto abhauen, wegrennen, bestechen (bei wenigen Sternen) oder dich ergeben.",
+    "",
+    "## Wie eine Flucht läuft",
+    "- Es geht in Runden. Oben siehst du den **Abstand** zur Polizei.",
+    "- Erreichst du Abstand {{b:verfolgung.ziel}}, bist du entkommen. Fällt er auf 0, wirst du geschnappt. Nach höchstens {{b:verfolgung.maxRunden}} Runden ist Schluss.",
+    "- Jede Runde kostet etwas Zeit und bringt Fahndungspunkte.",
+    "",
+    "## Mit dem Auto",
+    "- **Vollgas!** – Fahren-Skill und Tempo des Autos gegen die Polizei. Auf Hauptstraßen am besten.",
+    "- **Durch die Gasse** (ab Fahren-Level {{b:verfolgung.gasse.fahrenMin}}) – Handling zählt, kostet Zustand.",
+    "- **Durch den Gegenverkehr** – riskant, kostet viel Zustand.",
+    "- **Im Hinterhof verstecken** – wenn du genug Abstand hast.",
+    "- Ein Crash zerlegt das Auto: dann geht es zu Fuß weiter.",
+    "",
+    "## Zu Fuß",
+    "- **Rennen!** (Fitness, kostet Ausdauer), **Über den Zaun** (Stärke), **Durch Hinterhof & Läden** (Schleichen), **In der Menge untertauchen**, **Verstecken**.",
+    "- Unter 10 Ausdauer kannst du nicht mehr rennen.",
+    "",
+    "**Aufgeben** geht immer – dann gibt es eine [[festnahme]] mit Extra-Strafe."
+   ]
+  },
+  {
+   "id": "festnahme",
+   "titel": "Festnahme & Knast",
+   "kategorie": "fahndung",
+   "kurz": "Was du verlierst und wie du wieder rauskommst.",
+   "stichworte": [
+    "festnahme",
+    "knast",
+    "gefängnis",
+    "verhaftet",
+    "kaution",
+    "möweninsel",
+    "vorstrafe"
+   ],
+   "text": [
+    "Geschnappt! Das passiert:",
+    "",
+    "- Du verlierst einen Teil deines **Bargelds**: {{b:festnahme.bargeldBasis}} plus {{b:festnahme.bargeldProStern}} pro Stern (also 30 % + 10 % je Stern, höchstens 80 %).",
+    "- **Illegale Beute** im Rucksack ist weg. Werkzeug und Story-Gegenstände bleiben.",
+    "- Geklaute Autos, die direkt neben dir stehen, werden beschlagnahmt.",
+    "- Du bekommst eine **Vorstrafe**. Mit Vorstrafen wirst du öfter erkannt, Kaution und Bestechung werden teurer.",
+    "- Die Fahndung ist danach komplett weg.",
+    "",
+    "## Raus kommen",
+    "- **Kaution** (nur vom Konto): 3 Stunden Papierkram, dann bist du frei.",
+    "- **Absitzen** auf der JVA Möweninsel. In Akt 1 höchstens 1 Tag pro Festnahme. Kleiner Trost: Im Knast trainierst du ein bisschen Stärke.",
+    "- Danach setzt dich die Fähre am [[karte:KAI-12|Fähranleger Kai 3]] ab.",
+    "",
+    "> Tipp: Geld, das du nicht verlieren willst, liegt sicherer auf dem Konto. Aber dahin kommt nur ehrliches Geld."
+   ]
+  },
+  {
+   "id": "bestechung",
+   "titel": "Bestechung",
+   "kategorie": "fahndung",
+   "kurz": "Ein Geldschein sagt mehr als tausend Ausreden.",
+   "stichworte": [
+    "bestechung",
+    "bestechen",
+    "polizei",
+    "schmiergeld",
+    "korrupt"
+   ],
+   "text": [
+    "Wirst du gesichtet und hast höchstens {{b:bestechung.maxSterne}} Sterne (ab Reden-Level 5 sogar {{b:bestechung.maxSterneReden5}}), kannst du es mit Geld versuchen.",
+    "",
+    "- Preis: ab {{g:bestechung.preisBasis}} bei einem Stern – mit mehr Sternen und Vorstrafen wird es schnell teurer. Reden macht es etwas billiger.",
+    "- Chance: Grundwert {{b:bestechung.chanceBasis}} %, +{{b:bestechung.proReden}} % pro Reden-Level, −{{b:bestechung.proStern}} % pro weiterem Stern. Zwischen {{b:bestechung.min}} und {{b:bestechung.max}} %.",
+    "- **Klappt es:** Fahndung weg, Reden-XP.",
+    "- **Klappt es nicht:** Du zahlst trotzdem die Hälfte, und es gibt einen Stern mehr."
+   ]
+  },
+  {
+   "id": "missionen",
+   "titel": "So funktionieren Missionen",
+   "kategorie": "missionen",
+   "kurz": "Wo du Missionen findest und wie sie ablaufen.",
+   "stichworte": [
+    "missionen",
+    "quests",
+    "story",
+    "hauptmission",
+    "nebenmission",
+    "comic",
+    "auftrag"
+   ],
+   "text": [
+    "Missionen sind kleine Comics mit Entscheidungen. Es gibt **Hauptmissionen** (die Story) und **Nebenmissionen** (Geschichten der Stadt).",
+    "",
+    "{{fortschritt}}",
+    "",
+    "## Wo finde ich Missionen?",
+    "- **Hauptmissionen** starten von selbst, sobald die vorherige erledigt ist. Meist schreibt dir jemand per **Pssst!**.",
+    "- **Nebenmissionen** musst du vor Ort ansprechen. Neue meldet das Handy als Nachricht von **„San-Moro-Flüstern“** – und sie stehen sofort unter **Quests → Neue Nebenmissionen** mit Ort und Uhrzeit.",
+    "- In **Hier** erscheint dann eine ⭐-Aktion mit „?!“.",
+    "- Auf der Karte: goldener Stern = Story, weißer Stern = Nebenmission, ! = Angebot.",
+    "",
+    "## Uhrzeiten",
+    "Viele Missionen gibt es nur zu bestimmten Zeiten (z. B. „16–04 Uhr“, wenn die Kneipe offen hat). Bist du zu früh, steht unter Quests „gerade nicht da“. Warten geht auf der Straße mit „Warten (1 Std.)“ – oder du schläfst ein bisschen.",
+    "",
+    "## Ablauf",
+    "- Eine Mission besteht aus Schritten an verschiedenen Orten. Der nächste Schritt steht unter **Quests** mit „Hinfahren“.",
+    "- In den Comic-Szenen wählst du Antworten. Manche haben eine Erfolgschance – dann entscheiden deine [[skills]].",
+    "- Manche Schritte sind Ziele im normalen Spiel: Auto klauen, Fahndung loswerden, Schicht arbeiten, Auto abgeben …",
+    "- Einige Missionen haben ein **Zeitlimit** (⏱ oben in der Leiste). Wer zu spät kommt, bekommt trotzdem einen Ausgang – nur meist einen schlechteren.",
+    "- Belohnungen: Geld, XP, Items, Ruf, Kontakte und **Freischaltungen** (neue Hehler, Jobs, Garagen …).",
+    "",
+    "Alle Missionen im Überblick: [[hauptmissionen]] und [[nebenmissionen]]. Wiederholbare Aufträge: [[lieferungen]], [[export]], [[taeglich]]."
+   ]
+  },
+  {
+   "id": "hauptmissionen",
+   "titel": "Hauptmissionen",
+   "kategorie": "missionen",
+   "kurz": "Die Story von Kapitel 1 – wer, wo, wann.",
+   "stichworte": [
+    "hauptmissionen",
+    "story",
+    "akt 1",
+    "prolog",
+    "kapitel 1",
+    "liste",
+    "missionsliste"
+   ],
+   "text": [
+    "Hier stehen alle Story-Missionen von Kapitel 1 mit Auftraggeber, Startort und Uhrzeit – ohne zu verraten, was passiert. Ist ein Spielstand geladen, siehst du auch deinen Stand.",
+    "",
+    "{{fortschritt:haupt}}",
+    "",
+    "{{missionen:haupt}}",
+    "",
+    "> Tipp: Gesperrte Missionen werden frei, sobald die genannten Missionen davor erledigt sind. Manche Stränge laufen parallel – du kannst wählen, was du zuerst machst."
+   ]
+  },
+  {
+   "id": "nebenmissionen",
+   "titel": "Nebenmissionen",
+   "kategorie": "missionen",
+   "kurz": "Alle Nebenmissionen mit Ort und Uhrzeit.",
+   "stichworte": [
+    "nebenmissionen",
+    "nebenquests",
+    "side quests",
+    "san-moro-flüstern",
+    "angebot",
+    "liste"
+   ],
+   "text": [
+    "Nebenmissionen sind die verrückten Geschichten der Stadt. Sie bringen Geld, XP, Ruf und nützliche Sachen. Neue melden sich im Handy als **„San-Moro-Flüstern“** und stehen unter **Quests**.",
+    "",
+    "So startest du eine: zum Ort gehen, zur angegebenen Uhrzeit, und in **Hier** die Aktion mit „?!“ wählen.",
+    "",
+    "{{fortschritt:neben}}",
+    "",
+    "{{missionen:neben}}"
+   ]
+  },
+  {
+   "id": "lieferungen",
+   "titel": "Lieferaufträge",
+   "kategorie": "missionen",
+   "kurz": "Paket abholen, quer durch die Stadt, pünktlich abgeben.",
+   "stichworte": [
+    "lieferung",
+    "lieferauftrag",
+    "paket",
+    "kurier",
+    "arbeit fragen",
+    "frist"
+   ],
+   "text": [
+    "In einigen Kneipen und Läden kannst du **„Nach Arbeit fragen“**: Dann gibt dir jemand ein Paket, das irgendwo anders hin muss. Was drin ist? Nicht fragen.",
+    "",
+    "- Wo: [[karte:KAI-03|Zum Rostigen Anker]], [[karte:KAI-01|Kalles Krabbenkutter]], [[karte:BET-09|Export-Ankauf Wolkow]], [[karte:BET-02|Kiosk Babuschka]], [[karte:BEL-02|Nonna Pinas Trattoria]], [[karte:ROS-11|Kolben & Kutte]] (jeweils wenn offen).",
+    "- Das Ziel ist ein anderer Ort, ungefähr 1 bis 4 km entfernt.",
+    "- **Lohn** (bar): {{g:auftraege.lieferung.basis}} plus {{g:auftraege.lieferung.proKm}} pro Kilometer Luftlinie.",
+    "- **Frist:** {{b:auftraege.lieferung.fristBasis}} Minuten plus etwa 1 Minute pro 60 m Luftlinie. Die Stoppuhr läuft oben in der Leiste.",
+    "- Pünktlich = voller Lohn und Fahren-XP. Zu spät = halber Lohn.",
+    "- Es gibt immer nur einen offenen Lieferauftrag.",
+    "",
+    "> Tipp: Mit Rad oder Auto schaffst du fast jede Frist. Zu Fuß wird es bei langen Strecken knapp."
+   ]
+  },
+  {
+   "id": "aktivitaeten",
+   "titel": "Aktivitäten-Überblick",
+   "kategorie": "action",
+   "kurz": "Was du in San Moro nebenbei machen kannst.",
+   "stichworte": [
+    "aktivitäten",
+    "minispiele",
+    "spiele",
+    "wetten",
+    "freizeit",
+    "glücksspiel"
+   ],
+   "text": [
+    "Zwischen den Missionen gibt es genug zu tun. Fast alles bringt Geld, XP oder Ruf – oder kostet es.",
+    "",
+    "| Aktivität | Wo | Einsatz |",
+    "|---|---|---|",
+    "| [[darts]] | Rostiger Anker, Letzte Instanz, Kolben & Kutte | {{g:20}} |",
+    "| [[poker]] | Rostiger Anker | {{g:30}} |",
+    "| [[wodka]] | Bar Kosmonaut | – |",
+    "| [[boccia]] | Piazza Boccia | {{g:10}} |",
+    "| [[armdruecken]] | Bar Kosmonaut, Kolben & Kutte | {{g:20}} |",
+    "| [[kampfliga]] | Ring frei! | {{g:30}} |",
+    "| [[rennen]] | Parkdeck Pier Sur, Alte Teststrecke | {{g:50}} |",
+    "| [[gluecksspiel]] | Spielothek, Kasino, Kiosk Babuschka | {{g:2}}–{{g:5}} |",
+    "| Schach | Plattenpark | {{g:10}} |",
+    "| [[ueberfall]] | Kioske, Supermärkte | – |",
+    "| [[lieferungen]] | Kneipen, Kiosk | – |",
+    "",
+    "Dazu: [[training]], Aussicht vom Leuchtturm oder Block-17-Dach (deckt die Karte auf), Gerüchte hören, Mülltonnen durchsuchen, Möwen verscheuchen."
+   ]
+  },
+  {
+   "id": "darts",
+   "titel": "Darts",
+   "kategorie": "action",
+   "kurz": "Drei Aufnahmen, eine Wette.",
+   "stichworte": [
+    "darts",
+    "dart",
+    "kneipe",
+    "wette",
+    "pfeile"
+   ],
+   "text": [
+    "**Wo:** [[karte:KAI-03|Zum Rostigen Anker]] (gegen Käpt'n Hinnerk), [[karte:ROS-11|Kolben & Kutte]] (gegen Lady Kette), [[karte:NEO-05|Die Letzte Instanz]] (gegen Pommes-Fritz). Wenn offen.",
+    "",
+    "- Einsatz {{g:20}}, drei Würfe. Wer mehr Punkte hat, gewinnt den Einsatz.",
+    "- Pro Wurf wählst du: **Triple 20** (60 Punkte, schwer), **Bull** (50, mittel) oder **Sicher in die 19** (19, leicht).",
+    "- Die Chance hängt von **Kämpfen** ab (Zielwasser!), wird mit Übung besser und mit Rausch schlechter.",
+    "- Hinnerk und Lady Kette werfen besser als Pommes-Fritz.",
+    "- Gewinnst du im Anker, mögen dich die Hafenratten ein bisschen mehr."
+   ]
+  },
+  {
+   "id": "poker",
+   "titel": "Poker",
+   "kategorie": "action",
+   "kurz": "Die Hafen-Runde im Hinterzimmer.",
+   "stichworte": [
+    "poker",
+    "karten",
+    "bluff",
+    "hinterzimmer",
+    "anker"
+   ],
+   "text": [
+    "**Wo:** Hinterzimmer im [[karte:KAI-03|Rostigen Anker]], wenn offen.",
+    "",
+    "- Einsatz {{g:30}}. Drei Runden: Startkarten, Flop, Turn & River.",
+    "- Pro Runde: **Mitgehen**, **Erhöhen** (+20), **Bluffen** (Reden-Wurf: klappt er, steigen alle aus und du gewinnst den Pott) oder **Aussteigen** (Einsatz weg).",
+    "- Du siehst, ob deine Hand stark, mittel oder Müll ist.",
+    "- Ab Reden-Level 6 erkennst du die Ticks der anderen.",
+    "- Gibt Reden-XP."
+   ]
+  },
+  {
+   "id": "wodka",
+   "titel": "Wodka-Duell",
+   "kategorie": "action",
+   "kurz": "Vier Gläser gegen Igor.",
+   "stichworte": [
+    "wodka",
+    "duell",
+    "trinken",
+    "kosmonaut",
+    "igor",
+    "matrjoschkas"
+   ],
+   "text": [
+    "**Wo:** [[karte:BET-06|Bar Kosmonaut]] in Betonia, wenn offen.",
+    "",
+    "- Vier Gläser, jedes schwerer. Jedes Glas ist ein **Ausdauer**-Wurf.",
+    "- Einmal darfst du eine **Gurke essen** (Pause).",
+    "- Oder heimlich in den Blumenkübel kippen (Schleichen) – wer erwischt wird, verliert.",
+    "- **Sieg:** {{g:40}} und Ruf bei den Matrjoschkas. Aber: ordentlich Rausch.",
+    "- **Niederlage:** Du wachst irgendwann auf, und der Schlaf ist im Keller.",
+    "",
+    "> Tipp: Danach nicht Auto fahren. Siehe [[rausch]]."
+   ]
+  },
+  {
+   "id": "boccia",
+   "titel": "Boccia",
+   "kategorie": "action",
+   "kurz": "Drei Kugeln gegen zwei Opas.",
+   "stichworte": [
+    "boccia",
+    "kugeln",
+    "opas",
+    "piazza",
+    "famiglia"
+   ],
+   "text": [
+    "**Wo:** [[karte:BEL-12|Piazza Boccia]] in Bella Marina, rund um die Uhr.",
+    "",
+    "- Einsatz {{g:10}}, drei Würfe gegen Opa Franco und Opa Gino.",
+    "- **Legen** (1 Punkt, leicht), **Schießen** (2 Punkte, schwer) oder **Abprallen lassen** (3 Punkte, sehr schwer).",
+    "- Die Chance steigt mit deinem **Fahren**-Skill. Gefühl ist Gefühl.",
+    "- Gewinnst du, steigt dein Ruf bei der Famiglia Calzone."
+   ]
+  },
+  {
+   "id": "armdruecken",
+   "titel": "Armdrücken",
+   "kategorie": "action",
+   "kurz": "Ellbogen auf den Tisch.",
+   "stichworte": [
+    "armdrücken",
+    "kraft",
+    "stärke",
+    "wette",
+    "bar"
+   ],
+   "text": [
+    "**Wo:** [[karte:BET-06|Bar Kosmonaut]] und [[karte:ROS-11|Kolben & Kutte]], wenn offen.",
+    "",
+    "- Einsatz {{g:20}}. Ein einziger Wurf: Sieg = +{{g:20}}, Niederlage = −{{g:20}}.",
+    "- Zählt vor allem **Stärke**, dazu Kämpfen und deine Körperform.",
+    "- Kostet etwas Ausdauer."
+   ]
+  },
+  {
+   "id": "kampfliga",
+   "titel": "Kampfliga „Ring frei!“",
+   "kategorie": "action",
+   "kurz": "Acht Gegner bis zum Gürtel.",
+   "stichworte": [
+    "kampfliga",
+    "käfig",
+    "ring frei",
+    "kämpfen",
+    "boxen",
+    "untergrund",
+    "gürtel"
+   ],
+   "text": [
+    "**Wo:** [[karte:NEO-13|Ring frei!]] in der Neonmeile. Freigeschaltet durch die Hauptmission „Ring frei!“.",
+    "",
+    "- Acht Gegner nacheinander, jeder härter. Einsatz {{g:30}} pro Kampf.",
+    "- **Sieg** zahlt 40 × die Stärke des Gegners, dazu Ruf bei den Neonhaien und Straßenruf.",
+    "- Wer alle acht schlägt, bekommt den Gürtel „Neonfaust“.",
+    "- Die Kämpfe laufen wie alle [[kaempfe]].",
+    "",
+    "> Tipp: Vorher trainieren und satt sein. Mit voller Gesundheit hältst du mehr aus."
+   ]
+  },
+  {
+   "id": "rennen",
+   "titel": "Straßenrennen",
+   "kategorie": "action",
+   "kurz": "Eigenes Auto, drei Runden, Jacky schwenkt die Flagge.",
+   "stichworte": [
+    "rennen",
+    "straßenrennen",
+    "race",
+    "parkdeck",
+    "teststrecke",
+    "jacky joystick"
+   ],
+   "text": [
+    "**Wo:** [[karte:NOV-13|Parkdeck Pier Sur]] (Nova Copa) und [[karte:ROS-13|Alte Teststrecke]] (Rostfeld). Freigeschaltet am Ende von Akt 1.",
+    "",
+    "- Du brauchst ein **eigenes Auto** vor Ort. Einsatz {{g:50}}.",
+    "- Drei Runden. Pro Runde: **Vollgas** (Tempo des Autos zählt), **Linie halten** (Handling zählt) oder **Abkürzung durch die Gasse** (riskant, zählt doppelt).",
+    "- Grundlage ist dein **Fahren**-Skill. Wer zweimal hintereinander patzt, crasht – das kostet Zustand.",
+    "- **Sieg** (mindestens 2 Punkte): doppelter Einsatz und Straßenruf. Immer: Fahren-XP.",
+    "",
+    "> Tipp: Welches Auto wie schnell ist: [[autotypen]]."
+   ]
+  },
+  {
+   "id": "gluecksspiel",
+   "titel": "Automaten & Rubbellose",
+   "kategorie": "action",
+   "kurz": "Kleine Einsätze, kleine Chancen.",
+   "stichworte": [
+    "automat",
+    "spielautomat",
+    "rubbellos",
+    "kasino",
+    "spielothek",
+    "glück",
+    "jackpot"
+   ],
+   "text": [
+    "Simuliertes Glücksspiel mit Spielgeld. Die Bank gewinnt fast immer.",
+    "",
+    "- **Spielautomat** in der [[karte:BET-14|Spielothek Glücksrubel]] und im [[karte:NEO-01|Kasino Royal Flush]] (Kasino erst nach Akt 1): Einsatz {{g:5}}. Selten Jackpot ({{g:60}}), manchmal {{g:8}} zurück, meistens nichts.",
+    "- **Rubbellos** im [[karte:BET-02|Kiosk Babuschka]]: {{g:2}}. Selten {{g:20}}, manchmal {{g:4}} zurück. Lose kann man auch kaufen und später rubbeln.",
+    "- **Schach um 10** im [[karte:BET-12|Plattenpark]] (tagsüber): Reden-Wurf gegen einen Rentner.",
+    "",
+    "> Tipp: Wer Geld verdienen will, klaut lieber Autos. Oder fährt Pizza."
+   ]
+  },
+  {
+   "id": "ueberfall",
+   "titel": "Kiosk-Überfall",
+   "kategorie": "action",
+   "kurz": "Schnelles Geld, schnelle Sterne.",
+   "stichworte": [
+    "überfall",
+    "kiosk",
+    "kasse",
+    "raub",
+    "supermarkt"
+   ],
+   "text": [
+    "Nach der Hauptmission „Nachtfalter“ kannst du in Kiosken und Supermärkten die **Kasse überfallen** (nur ohne oder mit höchstens einem Stern).",
+    "",
+    "- **Einschüchtern** (Reden) oder **leise die Kasse leeren** (Schleichen). Mehr Leute im Laden = schwerer.",
+    "- Erfolg bringt {{g:60}} bis {{g:160}}. Misslingt es, bleibt kaum was.",
+    "- Immer gibt es **Fahndungspunkte** – leise etwas weniger, laut mehr, gescheitert am meisten.",
+    "- Ein lauter Überfall landet auf Klatschr.",
+    "",
+    "> Tipp: Danach sofort [[abtauchen]]."
+   ]
+  },
+  {
+   "id": "kaempfe",
+   "titel": "Kämpfe",
+   "kategorie": "action",
+   "kurz": "Zuschlagen, ausweichen, einschüchtern, wegrennen.",
+   "stichworte": [
+    "kampf",
+    "kämpfen",
+    "prügelei",
+    "schlägerei",
+    "nahkampf",
+    "faust"
+   ],
+   "text": [
+    "Manche Missionen, Ereignisse und die [[kampfliga]] enden im Nahkampf. Er läuft in Runden (höchstens 6) als Comic.",
+    "",
+    "## Deine Möglichkeiten pro Runde",
+    "- **Zuschlagen** (Kämpfen): Schaden hängt von Stärke und Kämpfen ab. Kritischer Treffer = doppelter Schaden.",
+    "- **Ausweichen & kontern** (Fitness): Klappt es, trifft dich der Gegner diese Runde nicht und du konterst.",
+    "- **Einschüchtern** (Reden): senkt den Mut des Gegners.",
+    "- **Wegrennen** (Fitness): Flucht, Kampf vorbei.",
+    "",
+    "## Sieg und Niederlage",
+    "- Du gewinnst, wenn der Gegner keine Kraft oder keinen Mut mehr hat. Nach 6 Runden gewinnt, wer besser dasteht.",
+    "- Du verlierst, wenn deine Gesundheit zu weit fällt (höchstens 40 Punkte unter deinem Startwert).",
+    "- Jede Runde kostet Ausdauer.",
+    "",
+    "> Tipp: Satt (über 80) gibt Bonus. Spargel-Körper kämpfen schlechter, Athleten besser ([[training]])."
+   ]
+  },
+  {
+   "id": "san-moro",
+   "titel": "San Moro & seine Viertel",
+   "kategorie": "stadt",
+   "kurz": "Die zehn Stadtteile im Überblick.",
+   "stichworte": [
+    "san moro",
+    "stadt",
+    "viertel",
+    "stadtteile",
+    "pandora",
+    "karte"
+   ],
+   "text": [
+    "**San Moro** ist eine internationale Hafenstadt im Land Pandora. Zehn Viertel, zehn Banden, eine Million Möwen.",
+    "",
+    "{{stadtteile}}",
+    "",
+    "## Was die Werte bedeuten",
+    "- **Reichtum:** Wie wertvoll die Autos sind.",
+    "- **Polizei:** Wie viele Streifen – und wie viele Fahndungspunkte eine Tat bringt.",
+    "- **Zeugen:** Wie viele Leute hinschauen.",
+    "- **Banden:** Wie stark die Bande im Viertel ist.",
+    "",
+    "Mehr zu den Banden: [[banden]]. Wie das Wetter und die Tageszeit die Stadt verändern: [[wetter]]."
+   ]
+  },
+  {
+   "id": "ort-kai",
+   "titel": "Kaimauer",
+   "kategorie": "stadt",
+   "kurz": "Alter Hafen, Docks, Möwen auf jedem Poller. Hier kommst du an.",
+   "stichworte": [
+    "hafen",
+    "kai",
+    "docks",
+    "hafenratten",
+    "kaimauer",
+    "orte",
+    "kai"
+   ],
+   "text": [
+    "Rostige Containertürme, Kräne wie Giraffen aus Stahl, Kopfsteinpflaster, Nebel und der Geruch von Diesel und Fisch. Hier beginnt alles: Fähranleger, Motel, Kalles Krabbenkutter. Die Hafenratten verlangen gern „Kai-Maut“.",
+    "",
+    "> Werte und Bande: [[san-moro]]. Tipp: „📍 Auf Karte zeigen“ öffnet die Karte mit dem Ort als Ziel (nur im laufenden Spiel).",
+    "",
+    "## Orte",
+    "{{orte:KAI}}"
+   ]
+  },
+  {
+   "id": "ort-bet",
+   "titel": "Betonia",
+   "kategorie": "stadt",
+   "kurz": "Plattenbauten, Garagenhöfe, Trainingsanzüge.",
+   "stichworte": [
+    "platte",
+    "plattenbau",
+    "matrjoschkas",
+    "block 17",
+    "betonia",
+    "orte",
+    "bet"
+   ],
+   "text": [
+    "Graue Plattenbauten mit 16 Stockwerken, Satellitenschüsseln wie Pilze und Zeugen hinter jedem Fenster. Billige Garagen, die Lackiererei, Dimas Export-Hof und die billigste Wohnung der Stadt. Revier der Matrjoschkas.",
+    "",
+    "> Werte und Bande: [[san-moro]]. Tipp: „📍 Auf Karte zeigen“ öffnet die Karte mit dem Ort als Ziel (nur im laufenden Spiel).",
+    "",
+    "## Orte",
+    "{{orte:BET}}"
+   ]
+  },
+  {
+   "id": "ort-bel",
+   "titel": "Bella Marina",
+   "kategorie": "stadt",
+   "kurz": "Pastellhäuser, Vespas, Yachthafen.",
+   "stichworte": [
+    "italien",
+    "yachthafen",
+    "famiglia",
+    "pizza",
+    "bella marina",
+    "orte",
+    "bel"
+   ],
+   "text": [
+    "Piazza mit Brunnen, Lichterketten, Opernarien aus Fenstern und Yachten im Hintergrund. Pizza-Paolo sucht Fahrer, die Opas spielen Boccia. Die Famiglia Calzone sieht alles – die Kellner sind Spitzel.",
+    "",
+    "> Werte und Bande: [[san-moro]]. Tipp: „📍 Auf Karte zeigen“ öffnet die Karte mit dem Ort als Ziel (nur im laufenden Spiel).",
+    "",
+    "## Orte",
+    "{{orte:BEL}}"
+   ]
+  },
+  {
+   "id": "ort-spi",
+   "titel": "Spiegelstadt",
+   "kategorie": "stadt",
+   "kurz": "Glastürme, Rathaus, Hauptbahnhof – und viel Polizei.",
+   "stichworte": [
+    "zentrum",
+    "innenstadt",
+    "rathaus",
+    "bank",
+    "krankenhaus",
+    "spiegelstadt",
+    "orte",
+    "spi"
+   ],
+   "text": [
+    "Das Zentrum mit Banken, Rathaus, Krankenhaus und Fußgängerzone. Höchste Polizeipräsenz der Stadt, Kameras überall. Bei Fahndung lieber meiden.",
+    "",
+    "> Werte und Bande: [[san-moro]]. Tipp: „📍 Auf Karte zeigen“ öffnet die Karte mit dem Ort als Ziel (nur im laufenden Spiel).",
+    "",
+    "## Orte",
+    "{{orte:SPI}}"
+   ]
+  },
+  {
+   "id": "ort-ros",
+   "titel": "Rostfeld",
+   "kategorie": "stadt",
+   "kurz": "Industrie, Schrott und Biker.",
+   "stichworte": [
+    "industrie",
+    "schrott",
+    "biker",
+    "ritter",
+    "werkstatt",
+    "rostfeld",
+    "orte",
+    "ros"
+   ],
+   "text": [
+    "Lagerhallen, Schrottberge, Bahngleise mit Unkraut. Wenig Polizei – aber auch wenig Schutz. Der Autoklau-Stadtteil: Jojos Werkstatt, Harrys Pfandhaus, Schrottplatz. Revier der Rostigen Ritter.",
+    "",
+    "> Werte und Bande: [[san-moro]]. Tipp: „📍 Auf Karte zeigen“ öffnet die Karte mit dem Ort als Ziel (nur im laufenden Spiel).",
+    "",
+    "## Orte",
+    "{{orte:ROS}}"
+   ]
+  },
+  {
+   "id": "ort-lot",
+   "titel": "Lotushöfe",
+   "kategorie": "stadt",
+   "kurz": "Laternen, Garküchen, enge Gassen.",
+   "stichworte": [
+    "chinatown",
+    "lotus",
+    "garküche",
+    "nachtmarkt",
+    "lotushöfe",
+    "orte",
+    "lot"
+   ],
+   "text": [
+    "Rote Papierlaternen, Neonschriftzeichen, Wäsche zwischen Balkonen und Wok-Dampf in den Hinterhöfen. Sehr viele Zeugen – Autoklau am Tag ist fast unmöglich. Revier des Roten Lotus.",
+    "",
+    "> Werte und Bande: [[san-moro]]. Tipp: „📍 Auf Karte zeigen“ öffnet die Karte mit dem Ort als Ziel (nur im laufenden Spiel).",
+    "",
+    "## Orte",
+    "{{orte:LOT}}"
+   ]
+  },
+  {
+   "id": "ort-bos",
+   "titel": "Bosporusviertel",
+   "kategorie": "stadt",
+   "kurz": "Läden dicht an dicht, Tee und Hupkonzerte.",
+   "stichworte": [
+    "bosporus",
+    "rauchzeichen",
+    "shisha",
+    "basar",
+    "bosporusviertel",
+    "orte",
+    "bos"
+   ],
+   "text": [
+    "Breite Straßen mit Leuchtreklamen, Obststände bis auf den Gehweg, Shisha-Lounges mit goldenen Stühlen. Jeder kennt jeden – viele Zeugen. Revier der Rauchzeichen.",
+    "",
+    "> Werte und Bande: [[san-moro]]. Tipp: „📍 Auf Karte zeigen“ öffnet die Karte mit dem Ort als Ziel (nur im laufenden Spiel).",
+    "",
+    "## Orte",
+    "{{orte:BOS}}"
+   ]
+  },
+  {
+   "id": "ort-gol",
+   "titel": "Goldhügel",
+   "kategorie": "stadt",
+   "kurz": "Villen, Hecken, Security – und die besten Autos.",
+   "stichworte": [
+    "villen",
+    "reich",
+    "konsortium",
+    "golf",
+    "goldhügel",
+    "orte",
+    "gol"
+   ],
+   "text": [
+    "Hohe Hecken, Villen mit Säulen, Rasensprenger, Elektrotore. Private Security reagiert sofort, Alarme und Schlösser sind hart. Hier wohnt das Geld – und das unsichtbare Konsortium.",
+    "",
+    "> Werte und Bande: [[san-moro]]. Tipp: „📍 Auf Karte zeigen“ öffnet die Karte mit dem Ort als Ziel (nur im laufenden Spiel).",
+    "",
+    "## Orte",
+    "{{orte:GOL}}"
+   ]
+  },
+  {
+   "id": "ort-neo",
+   "titel": "Neonmeile",
+   "kategorie": "stadt",
+   "kurz": "Neon, Clubs, Kasino – nachts am lautesten.",
+   "stichworte": [
+    "kiez",
+    "neon",
+    "kasino",
+    "nachtleben",
+    "neonhaie",
+    "neonmeile",
+    "orte",
+    "neo"
+   ],
+   "text": [
+    "Neon in Pink und Türkis, nasse Straßen, Schlangen vor Clubs, das Kasino mit goldener Fassade. Nachts mehr Zeugen als am Tag, Untergrundkämpfe im Käfig. Revier der Neonhaie.",
+    "",
+    "> Werte und Bande: [[san-moro]]. Tipp: „📍 Auf Karte zeigen“ öffnet die Karte mit dem Ort als Ziel (nur im laufenden Spiel).",
+    "",
+    "## Orte",
+    "{{orte:NEO}}"
+   ]
+  },
+  {
+   "id": "ort-nov",
+   "titel": "Nova Copa",
+   "kategorie": "stadt",
+   "kurz": "Strand, Palmen, Lowrider.",
+   "stichworte": [
+    "strand",
+    "beach",
+    "calaveras",
+    "latino",
+    "rennen",
+    "nova copa",
+    "orte",
+    "nov"
+   ],
+   "text": [
+    "Strandpromenade mit Palmen, bunte Wandbilder, Food-Trucks und Sonnenuntergang in Pink. Straßenrennen auf dem Parkdeck Pier Sur. Revier der Calaveras.",
+    "",
+    "> Werte und Bande: [[san-moro]]. Tipp: „📍 Auf Karte zeigen“ öffnet die Karte mit dem Ort als Ziel (nur im laufenden Spiel).",
+    "",
+    "## Orte",
+    "{{orte:NOV}}"
+   ]
+  },
+  {
+   "id": "banden",
+   "titel": "Banden & Ruf",
+   "kategorie": "stadt",
+   "kurz": "Wer in welchem Viertel das Sagen hat.",
+   "stichworte": [
+    "banden",
+    "gangs",
+    "ruf",
+    "fraktion",
+    "reputation",
+    "straßenruf"
+   ],
+   "text": [
+    "Jedes Viertel hat eine Bande. Wie die Banden dich sehen, steht im Reiter **Status** unter „Ruf & Akte“ – sobald dich eine kennt.",
+    "",
+    "| Bande | Viertel |",
+    "|---|---|",
+    "| Hafenratten | Kaimauer |",
+    "| Matrjoschkas | Betonia |",
+    "| Famiglia Calzone | Bella Marina |",
+    "| Rostige Ritter | Rostfeld |",
+    "| Roter Lotus | Lotushöfe |",
+    "| Rauchzeichen | Bosporusviertel |",
+    "| Neonhaie | Neonmeile |",
+    "| Calaveras | Nova Copa |",
+    "| Konsortium | Goldhügel, Spiegelstadt |",
+    "| Kleeblatt 44 | (Jugendgang, überall) |",
+    "",
+    "## Ruf bekommst du durch …",
+    "- Missionen und Entscheidungen darin.",
+    "- Aktivitäten: Darts im Anker (Hafenratten), Wodka-Duell und Autos an Dima (Matrjoschkas), Boccia (Famiglia), Kampfliga (Neonhaie), mit Kleeblatt 44 im Plattenpark abhängen.",
+    "- Kai-Maut zahlen im Rostigen Anker (Hafenratten).",
+    "",
+    "**Straßenruf** ist dein Ruf in der ganzen Stadt: Rennen und Kämpfe gewinnen bringt ihn."
+   ]
+  },
+  {
+   "id": "wetter",
+   "titel": "Wetter & Tageszeit",
+   "kategorie": "stadt",
+   "kurz": "Regen, Nebel, Nacht – und was das fürs Spiel heißt.",
+   "stichworte": [
+    "wetter",
+    "regen",
+    "nebel",
+    "gewitter",
+    "hitze",
+    "nacht",
+    "tageszeit",
+    "uhrzeit",
+    "tag"
+   ],
+   "text": [
+    "Oben in der Leiste siehst du Uhrzeit und Wetter. Beides verändert das Spiel.",
+    "",
+    "## Tageszeiten",
+    "{{phasen}}",
+    "",
+    "- Nachts sind weniger Zeugen unterwegs – gut fürs Autoknacken. Aber nachts passieren mehr Ereignisse.",
+    "- Läden haben **Öffnungszeiten**. Geschlossen? „Öffnungszeiten lesen“ oder klopfen.",
+    "- Viele Missionen gibt es nur zu bestimmten Uhrzeiten ([[missionen]]).",
+    "- Ein neuer Tag beginnt um Mitternacht, abgerechnet (Kalorien, Täglich-Aufgaben) wird um {{b:werte.abrechnungStunde}}:00 Uhr.",
+    "",
+    "## Wetter",
+    "Das Wetter wechselt alle {{b:wetter.wechselAlleMin}} Spielminuten. Nebel gibt es nur zwischen {{b:wetter.nebelNurStunden.0}} und {{b:wetter.nebelNurStunden.1}} Uhr.",
+    "",
+    "{{wetter}}",
+    "",
+    "- **Zeugen** ×0,5 heißt: nur halb so viele Leute schauen hin.",
+    "- **Schleichen** und **Fahren** sind Zuschläge auf die Chance in Prozentpunkten.",
+    "- Bei Nebel sieht die Polizei schlechter, bei Hitze verbrauchst du mehr Essen und Schlaf. Bei Regen und Gewitter ist es zu Fuß ungemütlich."
+   ]
+  },
+  {
+   "id": "essen",
+   "titel": "Essen & Trinken (Preise)",
+   "kategorie": "laeden",
+   "kurz": "Alles Essbare mit Preis und Wirkung.",
+   "stichworte": [
+    "essen",
+    "trinken",
+    "preise",
+    "snacks",
+    "kalorien",
+    "satt",
+    "energy",
+    "kaffee"
+   ],
+   "text": [
+    "Was satt macht, was wach macht und was dich betrunken macht. „Satt“ ist der Wert, um den die Sättigung steigt.",
+    "",
+    "{{essen}}",
+    "",
+    "## Direkt vor Ort",
+    "- **Krabbenbrötchen** bei [[karte:KAI-01|Kalles Krabbenkutter]].",
+    "- **Pommes** an jedem Imbiss, **Grillteller** in Restaurants, **Pasta della Nonna** in [[karte:BEL-02|Nonna Pinas Trattoria]] (nach Freischaltung).",
+    "- **Pizza** bei Pizza Paolo, **Kaffee & Gebäck** in Cafés, **Bier** in jeder Bar, **Wodka** im Kosmonaut.",
+    "- **Fischmarkt-Schnäppchen** am [[karte:KAI-14|Fischmarkt]].",
+    "",
+    "> Tipp: Protein (Grillteller, Pasta, Protein-Shake) hilft beim Muskelaufbau. Siehe [[training]]."
+   ]
+  },
+  {
+   "id": "laeden",
+   "titel": "Läden",
+   "kategorie": "laeden",
+   "kurz": "Wo du was kaufen kannst.",
+   "stichworte": [
+    "läden",
+    "laden",
+    "einkaufen",
+    "shop",
+    "kaufen",
+    "supermarkt",
+    "kiosk"
+   ],
+   "text": [
+    "In Läden wählst du „Einkaufen“ oder „Klamotten kaufen“. Was du kaufst, landet im Rucksack. Einkaufen kostet {{b:zeitkosten.einkaufen}} Spielminuten.",
+    "",
+    "{{laeden}}",
+    "",
+    "> Tipp: Geschlossene Läden zeigen ihre Öffnungszeiten. Viele Kioske haben bis spät in die Nacht offen."
+   ]
+  },
+  {
+   "id": "kleidung",
+   "titel": "Kleidung & Tarnung",
+   "kategorie": "laeden",
+   "kurz": "Klamotten machen Leute. Und unauffällig.",
+   "stichworte": [
+    "kleidung",
+    "klamotten",
+    "outfit",
+    "tarnung",
+    "anziehen",
+    "warnweste",
+    "kapuze"
+   ],
+   "text": [
+    "Kleidung hat zwei Zwecke: Sie sieht gut aus (na ja) und hilft beim [[abtauchen]].",
+    "",
+    "{{kleidung}}",
+    "",
+    "- Anziehen: im Rucksack auf das Teil tippen → „Anziehen“.",
+    "- Bei Fahndung gibt es mit Klamotten im Rucksack die Aktion **Kleidung wechseln**: Tarnung +30 %.",
+    "- Manche Kleidung bekommst du nur in Missionen oder Ereignissen."
+   ]
+  },
+  {
+   "id": "inventar",
+   "titel": "Rucksack & Items",
+   "kategorie": "laeden",
+   "kurz": "Werkzeug, Essen, Kleidung, Beute, Fahrzeuge.",
+   "stichworte": [
+    "inventar",
+    "rucksack",
+    "items",
+    "beute",
+    "gegenstände",
+    "verkaufen"
+   ],
+   "text": [
+    "Der Rucksack (Schnellleiste oder Controller-Ansicht-Taste) hat Filter: Alles, Werkzeug, Essen, Kleidung, Beute, Fahrzeug.",
+    "",
+    "- **Antippen** zeigt das Item: essen, anziehen, rubbeln.",
+    "- **Werkzeug:** bestimmt, welche Autos du knacken kannst ([[werkzeug]]).",
+    "- **Beute** (Sonnenbrillen, Handys, Fundsachen) verkaufst du bei Harry im [[karte:ROS-03|Pfandhaus Hosentasche]] für etwas mehr als den halben Wert.",
+    "- **Illegale** Sachen sind bei einer [[festnahme]] weg. Werkzeug und Story-Gegenstände bleiben.",
+    "- **Sammelobjekte** (z. B. Ingrids Schatz) sind nur zum Angeben.",
+    "- Das **Turbo-Ticket** beschleunigt eine Schicht ([[jobs]])."
+   ]
+  },
+  {
+   "id": "speichern",
+   "titel": "Speichern, Export & Import",
+   "kategorie": "hilfe",
+   "kurz": "Automatisch speichern und Spielstände mitnehmen.",
+   "stichworte": [
+    "speichern",
+    "export",
+    "import",
+    "spielstand",
+    "ppsave",
+    "backup",
+    "laden",
+    "save"
+   ],
+   "text": [
+    "## Automatisch",
+    "Das Spiel speichert nach jeder Aktion von selbst im Browser. Beim nächsten Start steht auf dem Titelbild **Weiterspielen**.",
+    "",
+    "> Achtung: Löschst du die Browserdaten, ist der Spielstand weg. Mach ab und zu einen Export!",
+    "",
+    "## Exportieren",
+    "Handy → **Speichern** → **Exportieren (.ppsave)**. Es wird eine Datei heruntergeladen, und der Code steht im Textfeld (zum Kopieren).",
+    "",
+    "## Importieren",
+    "- Im Spiel: Handy → Speichern → Code einfügen und **Code importieren** – oder **Datei importieren** und eine .ppsave-Datei wählen.",
+    "- Auf dem Titelbild: **Spielstand importieren**.",
+    "- Ein Export vom Handy funktioniert auch in der PC-Fassung und umgekehrt.",
+    "",
+    "## Neu anfangen",
+    "Menü → **Neues Spiel** löscht den aktuellen Spielstand (mit Sicherheitsfrage). Vorher exportieren, wenn du ihn behalten willst."
+   ]
+  },
+  {
+   "id": "optionen",
+   "titel": "Optionen",
+   "kategorie": "hilfe",
+   "kurz": "Währung, Textgröße, Ton und Radiosender.",
+   "stichworte": [
+    "optionen",
+    "einstellungen",
+    "menü",
+    "ton",
+    "musik",
+    "lautstärke",
+    "textgröße",
+    "radio",
+    "währung"
+   ],
+   "text": [
+    "Das **Menü** (Schnellleiste) öffnet die Optionen im Handy.",
+    "",
+    "- **Währung:** Kohle (₭), Euro (€) oder Dollar ($). Nur das Zeichen ändert sich.",
+    "- **Textgröße:** Normal, Groß, Sehr groß.",
+    "- **Ton:** Regler für Musik und Geräusche, dazu ein Knopf zum Stummschalten.",
+    "- **Radiosender:** Welche Musik im Auto läuft.",
+    "- **Wiki:** öffnet dieses Wiki.",
+    "- **Speichern & zum Titel**, **Neues Spiel**.",
+    "",
+    "PSK hat keine Sprachausgabe – alles ist Text, dazu Geräusche und Musik."
+   ]
+  },
+  {
+   "id": "tipps",
+   "titel": "Tipps & Tricks",
+   "kategorie": "hilfe",
+   "kurz": "Was erfahrene Gauner anders machen.",
+   "stichworte": [
+    "tipps",
+    "tricks",
+    "strategie",
+    "geld verdienen",
+    "schnell",
+    "anfänger"
+   ],
+   "text": [
+    "- **Nachts knacken, tagsüber arbeiten.** Nachts gibt es weniger Zeugen. Aber auch weniger Busse.",
+    "- **Kaimauer und Rostfeld** sind gute Reviere für den Anfang: wenig Polizei, viele einfache Schlösser.",
+    "- **Leise-Modus** beim Knacken, wenn Leute in der Nähe sind. Schnell nur, wenn niemand guckt.",
+    "- **Hitze abkühlen lassen**, bevor du verkaufst: eine Nacht in der Garage bringt mehr Geld.",
+    "- **Bargeld klein halten**, wenn du Sterne hast – bei der Festnahme ist ein Teil weg.",
+    "- **Schicht starten, bevor du das Spiel schließt.** Dann verdienst du im Schlaf (deinem echten).",
+    "- **Täglich-Aufgaben** nebenbei mitnehmen: Essen, Gerücht, Training – das machst du eh.",
+    "- **Satt und ausgeschlafen** gibt keine Mali. Hunger und Müdigkeit ziehen jede Chance runter.",
+    "- **Gerüchte** bei Kalle, Fátima oder Babuschka verraten Autos und Aufträge.",
+    "- **Aussicht** vom Leuchtturm oder vom Dach von Block 17 deckt Teile der Karte auf.",
+    "- Mit dem **Fahren**-Skill werden Autos schneller und Fluchten leichter – Lieferungen und Rennen trainieren ihn."
+   ]
+  },
+  {
+   "id": "faq",
+   "titel": "FAQ",
+   "kategorie": "hilfe",
+   "kurz": "Häufige Fragen kurz beantwortet.",
+   "stichworte": [
+    "faq",
+    "fragen",
+    "hilfe",
+    "problem",
+    "warum",
+    "wie"
+   ],
+   "text": [
+    "## Warum kann ich kein Auto knacken?",
+    "Ohne Werkzeug geht nur „Scheibe einschlagen“. Den Drahtbügel gibt es in der Story bei Schrauber-Jojo. Steht „Werkzeug zu schwach“, hat das Auto ein zu gutes Schloss. Siehe [[werkzeug]].",
+    "",
+    "## Der Hehler will mein Auto nicht!",
+    "Entweder kennt er dich noch nicht, sein Tageslimit ist voll, oder das Schloss ist zu gut für ihn. Siehe [[hehler]].",
+    "",
+    "## Wo ist die nächste Mission?",
+    "Reiter **Quests**: Dort steht der nächste Schritt mit „Hinfahren“. Neue Nebenmissionen stehen dort auch – und kommen per Pssst! von „San-Moro-Flüstern“.",
+    "",
+    "## Die Mission startet nicht, obwohl ich da bin!",
+    "Prüf die Uhrzeit unter Quests. Viele Missionen gibt es nur zu bestimmten Zeiten. Warten oder schlafen hilft.",
+    "",
+    "## Läuft die Zeit weiter, wenn ich das Spiel schließe?",
+    "Die Spieluhr steht. Nur eine laufende **Schicht** läuft in echter Zeit weiter ([[jobs]]).",
+    "",
+    "## Warum dauert Laufen so lange?",
+    "Zu Fuß bist du langsam – auch in echter Zeit. Fahrrad, Bus oder Auto sind viel schneller. Siehe [[fortbewegung]].",
+    "",
+    "## Wie werde ich die Sterne los?",
+    "Raus aus dem roten Kreis, verstecken, Klamotten wechseln, Friseur. Siehe [[abtauchen]].",
+    "",
+    "## Ich bin pleite. Was nun?",
+    "Pizza-Schicht starten, Mülltonnen durchsuchen, Täglich-Aufgaben machen. Im Notfall: Seemannsheim statt Motel.",
+    "",
+    "## Ist das Spiel für Kinder?",
+    "Nein. PSK ist ab 16: Gewalt im Comic-Stil ohne Blut, Kriminalität, Alkohol und simuliertes Glücksspiel mit Spielgeld. Alles erfunden, alles Satire.",
+    "",
+    "## Wo ist mein Spielstand?",
+    "Im Browser. Mach regelmäßig einen Export. Siehe [[speichern]]."
+   ]
+  }
+ ]
+}

@@ -1,23 +1,25 @@
 // Darstellung: Hauptbildschirm (Hochformat), Reiter, Szenen-Karten, Overlays (Karte, Handy, Läden, Garage …)
-import { D, streetLabel, edgePoint } from './data.js';
-import { S, save, exportSave, importSave, setState, deleteSave } from './state.js';
-import { el, esc, fill, fmtDist, fmtDauer, fmtEcht, clamp } from './util.js';
-import * as sim from './sim.js';
-import * as G from './game.js';
+// Handy-Variante: nur Darstellung. Logik/Inhalte kommen aus ../kern/ (Schnittstelle: docs/80-technik.md, Varianten-Architektur).
+import { D, streetLabel, edgePoint } from '../kern/data.js';
+import { S, save, exportSave, deleteSave } from '../kern/state.js';
+import { el, esc, fmtDist, fmtDauer, fmtEcht, clamp } from '../kern/util.js';
+import * as sim from '../kern/sim.js';
+import * as G from '../kern/game.js';
+import * as H from '../kern/handlung.js';
+import { importieren } from '../kern/spiel.js';
 import { MapView, ZOOMSTUFEN } from './map.js';
-import { carSVG, avatarSVG, ortSVG, ICON, WETTER_ICON, ORT_KUERZEL, ortFarbe, ortSymbol } from './art.js';
-import { naechstePos } from './graph.js';
+import { carSVG, avatarSVG, ortSVG, ICON, WETTER_ICON, ORT_KUERZEL, ortFarbe, ortSymbol } from '../kern/art.js';
+import { naechstePos } from '../kern/graph.js';
 import { fokusReset } from './input.js';
-import { fuelle, PFAD, ortPfade } from './assets.js';
-import * as M from './mission.js';
-import * as AK from './aktivitaeten.js';
-import { sfx, spieleMusik, einst, speichereEinst, SENDER, senderDatei } from './audio.js';
-import * as comic from './comic.js';
+import { fuelle, PFAD, ortPfade } from '../kern/assets.js';
+import * as M from '../kern/mission.js';
+import { sfx, einst, speichereEinst, SENDER } from '../kern/audio.js';
+import { oeffneWiki } from './wiki-ansicht.js';
 
 const $ = s => document.querySelector(s);
 let mini = null, tab = 'hier', mehrOffen = false, subView = null;
 // Voller Platzhalter-Kontext (Name, Geschlecht, Viertel, Straße, Ort, Auto …), Reste {…} werden nie angezeigt
-const T = t => fill(t, G.platzhalterCtx()).replace(/\{[^{}]*\}/g, '…');
+const T = H.text;
 // Comic-Schrift (Bangers) hat kein ß → in Versalien korrekt als SS
 const caps = t => String(t); // ß bleibt ß (eigene Glyphe über @font-face)
 
@@ -50,25 +52,12 @@ export function refresh() {
   topbar(); statusbar(); avatar(); panel();
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('aktiv', b.dataset.tab === tab));
   const st = sim.sterne(); document.querySelector('.tab[data-tab="fahndung"]').classList.toggle('alarm', st > 0);
-  const ao = sim.aktOrt(); $('#mm-info').textContent = (ao ? (S.ortZustand?.[ao.id] === 'baufeld' ? 'Baufeld Pandora Prime 1' : ao.name) + ' · ' : '') + streetLabel(sim.aktEdge());
-  musikUpdate();
+  const ao = sim.aktOrt(); $('#mm-info').textContent = (ao ? H.ortName(ao) + ' · ' : '') + streetLabel(sim.aktEdge());
+  H.musikUpdate();
   // Controller/Tastatur: nach einer Aktion wieder ein Element fokussieren (Abnahmetest 94)
   if (document.activeElement === document.body || !document.activeElement?.isConnected) fokusReset();
   // Einmalige „Erste Schritte“ nach dem ersten Comic (Testbericht 92 Nr. 11/51)
-  if (!S.flags.erste_schritte && S.missionen['P-01']?.status === 'fertig' && !comic.offen() && !szeneOffen() && !G.istUnterwegs()) { S.flags.erste_schritte = 1; setTimeout(ersteSchritte, 350); }
-}
-function ersteSchritte() {
-  if (comic.offen() || szeneOffen()) { S.flags.erste_schritte = 0; return; }
-  szene({ titel: 'Erste Schritte', text: [
-    '**Hier** zeigt, was du an diesem Ort tun kannst: ⭐ Story · 👀 Situation · 📍 Ort · 🎲 Zufall · 🧭 Nähe · 🚨 Fahndung.',
-    '**Quests** sagt dir den nächsten Schritt. „Hinfahren“ öffnet die Karte mit Ziel.',
-    'Unten die Werte: ❤ Gesundheit · 💪 Stärke · 🏃 Fitness · ⚡ Ausdauer · 😴 Schlaf · 🍔 Satt. Unter 25 blinkt es: essen oder schlafen.',
-    'Karte = Reisen (Controller X), Handy = Nachrichten, Hehler, Speichern (Controller Y).'].join('\n'),
-    optionen: [{ text: 'Alles klar', onWahl: () => schliesseSzene() }] });
-}
-export function musikUpdate() {
-  if (comic.offen()) return;
-  spieleMusik(sim.sterne() >= 2 ? 'verfolgung' : senderDatei(sim.istNacht()));
+  H.pruefeErsteSchritte();
 }
 // Text-Ticker über der Minimap (Radio, Polizeifunk) – Musik bleibt, keine Sprachausgabe
 let tickerTimer = null;
@@ -117,47 +106,17 @@ function panel() {
 }
 function kopf(p) {
   const st = G.standort(), ort = st.ort, ph = sim.phaseId();
-  const atmo = atmoSatz(st);
-  const baufeld = ort && S.ortZustand?.[ort.id] === 'baufeld';
-  const beschr = baufeld ? 'Bauzaun, Bagger, Flutlicht. Ein Schild verspricht „Luxus mit Hafenblick“. Earls Rezeption ist ein Haufen Schutt.' : ort ? (st.offen ? (ort.bild.innen ? 'Drinnen: ' + ort.bild.innen + '.' : ort.bild.aussen + '.') : ort.bild.aussen + '.') : '';
+  const atmo = H.atmoSatz(st);
+  const baufeld = H.istBaufeld(ort);
+  const beschr = H.ortBeschreibung(st);
   const innen = ort && st.offen && ort.bild.innen && ort.tags.includes('innen');
   const banner = el('div', { class: 'kopf' }); const bild = el('div', { class: 'kopf-bild' }); banner.append(bild);
   bild.dataset.tz = sim.istNacht() ? 'nacht' : ph === 'abend' ? 'abend' : '';
   if (baufeld) fuelle(bild, [PFAD.panel('H1-12', 3)], ortSVG(ort, { nacht: sim.istNacht(), distrikt: st.d.id, schild: false }), 'Baufeld'); else fuelle(bild, ort ? (innen ? [...ortPfade(ort.id, 'innen'), ...ortPfade(ort.id, 'aussen', { nacht: sim.istNacht() })] : ortPfade(ort.id, 'aussen', { nacht: sim.istNacht() })) : [], ortSVG(ort, { nacht: sim.istNacht(), abend: ph === 'abend', innen, wetter: S.wetter, distrikt: st.d.id, schild: false }), ort?.name || '');
   banner.append(el('div', { class: 'kopf-text' },
-    (() => { const n = caps(ort ? (S.ortZustand?.[ort.id] === 'baufeld' ? 'Baufeld Pandora Prime 1' : ort.name) : st.edge.strasse); return el('h2', { class: n.length > 22 ? 'lang' : null }, n); })(),
+    (() => { const n = caps(ort ? H.ortName(ort) : st.edge.strasse); return el('h2', { class: n.length > 22 ? 'lang' : null }, n); })(),
     el('div', { class: 'kopf-sub' }, baufeld ? `${st.d.name} · Baustelle · gesperrt` : ort ? `${st.d.name} · ${ort.typText.split('/')[0].trim()} · ${sim.oeffnungText(ort)}` : `${st.d.name} · ${streetLabel(st.edge).replace(st.edge.strasse, '').replace(' · ', '') || 'Gasse'}`)));
   p.append(banner, el('p', { class: 'atmo' }, beschr ? T(beschr) + ' ' + atmo : atmo));
-}
-// Stimmungssatz (60-events Kap. 3): 70 % Viertel × Tageszeit, 30 % Wetter (bei sonnig/bewölkt 10 %), auf der Straße 25 % Passanten-Spruch.
-// Wiederholungsschutz (Review 93): Ein Satz, der an einem der letzten Standorte schon kam, wird übersprungen.
-// Pro Standort/Tag/Phase bleibt die Wahl fest (kein Wechsel bei jedem Neuzeichnen).
-const atmoWahl = new Map();
-function atmoSatz(st) {
-  const A = D.atmo; const ph = sim.phaseId() === 'tiefnacht' ? 'nacht' : sim.phaseId();
-  const ckey = st.key + '|' + sim.tag() + '|' + ph + '|' + S.wetter;
-  if (atmoWahl.has(ckey)) return T(atmoWahl.get(ckey));
-  const r = (k) => { let h = 0; for (const c of st.key + sim.tag() + ph + k) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
-  const zuletzt = S.atmoZuletzt || (S.atmoZuletzt = []);
-  // aus Liste l ab Startindex den ersten Satz nehmen, der nicht kürzlich kam (Gedächtnis: halbe Listenlänge, max. 8)
-  const frisch = (l, start) => { const n = Math.min(8, Math.floor(l.length / 2)); const rec = zuletzt.slice(-n); for (let i = 0; i < l.length; i++) { const x = l[(start + i) % l.length]; if (!rec.includes(x)) return x; } return l[start % l.length]; };
-  const vl0 = A.viertel[st.d.id]?.[ph] || [''];
-  // Kein Sonnenschein-Satz bei Regen, Nebel, Gewitter (Testbericht 92 Nr. 15)
-  const nass = /nass|Pfütze|Regen|Nebel|neblig/i, sonne = /Sonne|sonnig|Morgennebel/i;
-  const vlW = vl0.filter(x => ['sonnig', 'hitze'].includes(S.wetter) ? !nass.test(x) : ['regen', 'gewitter', 'nebel'].includes(S.wetter) ? !sonne.test(x) || (S.wetter === 'nebel' && /nebel/i.test(x)) : true);
-  const vl = vlW.length ? vlW : vl0;
-  const wl = A.wetter[S.wetter] || [];
-  const pW = ['sonnig', 'bewoelkt'].includes(S.wetter) ? 10 : 30;
-  let satz = (r('w') % 100 < pW && wl.length) ? frisch(wl, r('x')) : frisch(vl, r('v'));
-  const merk = [satz];
-  if (!st.ort) {
-    const ps = A.passanten.filter(x => (!x.viertel.length || x.viertel.includes(st.d.id)) && (!x.phase || x.phase.includes(sim.phaseId())) && (!x.fahndung || sim.sterne() > 0)).map(x => x.text);
-    if (ps.length && r('p') % 100 < 25) { const p = frisch(ps, r('q')); merk.push(p); satz += ' Passant: ' + p; }
-  }
-  zuletzt.push(...merk); if (zuletzt.length > 24) zuletzt.splice(0, zuletzt.length - 24);
-  if (atmoWahl.size > 200) atmoWahl.clear();
-  atmoWahl.set(ckey, satz);
-  return T(satz);
 }
 // Aktions-Kategorien als Symbol statt Kürzel (Testbericht 92 Nr. 9); Name als Tooltip/Vorlesetext
 const KAT_ICON = { QU: '⭐', SI: '👀', FE: '📍', ZU: '🎲', NA: '🧭', FA: '🚨', JO: '💼' };
@@ -189,7 +148,7 @@ export function zeigeAutos() {
     const ul = el('div', { class: 'aktionen autos' });
     for (const c of autos) {
       const t = D.carType.get(c.typ), k = G.knackWerte(c);
-      ul.append(el('button', { class: 'akt autozeile', 'data-nav': '', onclick: () => autoKarte(c) },
+      ul.append(el('button', { class: 'akt autozeile', 'data-nav': '', onclick: () => H.autoKarte(c) },
         miniAuto(c.typ, c.farbe),
         el('span', { class: 'akt-txt' }, el('b', {}, `${t.marke} ${t.name}`), el('small', {}, `${D.cars.klassenNamen[t.klasse]} · Schloss ${'★'.repeat(t.schloss)}${c.schluessel ? ' · Schlüssel?!' : ''}`)),
         k.moeglich ? el('span', { class: 'chance ' + sim.chanceFarbe(k.pOpen) }, k.pOpen + ' %') : el('span', { class: 'chance grau' }, '🔒')));
@@ -199,34 +158,12 @@ export function zeigeAutos() {
   };
   refresh(); fokusReset();
 }
-// Auto-Karte (GDD 13.3)
-export function autoKarte(c, modus = 'normal', abl = 0, versuch = 1) {
-  const t = D.carType.get(c.typ), A = D.B.autos;
-  const k = G.knackWerte(c, modus, abl, versuch);
-  const aufd = sim.skillLvl('autoknacken') >= 3;
-  if (!c._gesehen) { c._gesehen = true; sim.zeitVergeht(D.B.zeitkosten.autoAnsehen); }
-  const optionen = [];
-  optionen.push({ text: 'Modus: ' + A.modi[modus].name + ' (wechseln)', sub: 'Leise = länger, aber weniger gesehen · Schnell = kurz, auffällig', onWahl: () => autoKarte(c, { leise: 'normal', normal: 'schnell', schnell: 'leise' }[modus], abl, versuch) });
-  if (!abl) optionen.push({ text: 'Ablenken: Stein auf anderes Auto', sub: 'Gesehen −15 %, Streife wahrscheinlicher', onWahl: () => { S.fahndung.steinBis = S.t + 30; autoKarte(c, modus, A.ablenkung.stein.bemerkt, versuch); } });
-  if (!abl) optionen.push({ text: 'Auf eine Lücke warten (+10 Min)', sub: 'Gesehen −10 %', onWahl: () => { sim.zeitVergeht(A.ablenkung.warten.sm); autoKarte(c, modus, A.ablenkung.warten.bemerkt, versuch); } });
-  if (k.moeglich) optionen.push({ text: c.schluessel ? 'Einsteigen (Schlüssel!)' : `AUFBRECHEN · ${k.dauer} Min`, chance: k.pOpen, haupt: true, sub: `Alarm ${k.pAlarm} % · Gesehen ${k.pSeen} %`, onWahl: () => G.knacken(c, modus, abl, versuch, (v) => autoKarte(c, modus, abl, v)) });
-  else optionen.push({ text: 'Aufbrechen', disabled: true, grund: k.grund });
-  optionen.push({ text: 'Scheibe einschlagen (Handschuhfach)', sub: 'Laut · nicht wegfahrbar', onWahl: () => G.scheibeEinschlagen(c) });
-  optionen.push({ text: 'Zurück', onWahl: () => schliesseSzene() });
-  szene({ titel: `${t.marke} ${t.name}`, bild: carSVG(c.typ, c.farbe), autoTyp: c.typ,
-    text: `${D.cars.klassenNamen[t.klasse]} · Schloss ${'★'.repeat(t.schloss)} · Alarm ${aufd ? ['–', 'ja', 'laut', 'Sirene'][t.alarm] : '?'} · GPS ${t.gps ? 'ja' : '–'}\nStraßenwert ~${sim.geldText(G.autoWertSchaetzung(c))} · Hehler zahlt ca. ${sim.geldText(G.hehlerPreis({ ...c, hitze: 30 }, S.frei.hehler_bet ? 'BET-09' : 'ROS-03').preis)} · Zustand ${c.zustand} % · Zeugen: ${G.zeugenText(k.Z)}\n${t.look}.`,
-    optionen });
-}
-export function eigenesAuto(a) {
-  const t = D.carType.get(a.typ);
-  szene({ titel: G.artikel(a, 'dein') + ' ' + G.autoName(a), bild: carSVG(a.typ, a.farbe), autoTyp: a.typ, text: `Kennzeichen ${a.kennzeichen} · Zustand ${a.zustand} % · Hitze ${Math.round(a.hitze)}${a.gps_aktiv ? ' · GPS aktiv' + (a.gemeldet ? ' (gemeldet!)' : '') : ''}\nTempo ${t.tempo}/10 · Handling ${t.handling}/10 · Wert ~${sim.geldText(G.autoWertSchaetzung(a))}`,
-    optionen: [{ text: 'Losfahren (Karte)', onWahl: () => { S.aktAuto = a.uid; schliesseSzene(); oeffneKarte({ modus: 'auto' }); } }, { text: 'Schließen', onWahl: () => schliesseSzene() }] });
-}
 function questPanel(p) {
   p.append(el('h3', { class: 'ph' }, 'Quests'));
-  if (S.flags.frist_tag && S.missionen['H1-12']?.status !== 'fertig' && !S.flags.schulden_weg) {
-    const rest = S.flags.frist_tag ? S.flags.frist_tag - sim.tag() : null;
-    p.append(el('div', { class: 'schulden' + (rest != null && rest <= 1 ? ' knapp' : '') }, el('b', {}, `Schulden Sugar Sascha: ${sim.geldText(M.schuld())}`), el('small', {}, rest == null ? '' : rest > 0 ? `noch ${rest} Tag${rest === 1 ? '' : 'e'} · du hast ${sim.geldText(sim.geldGesamt())}` : rest === 0 ? `heute fällig! · du hast ${sim.geldText(sim.geldGesamt())}` : 'Frist abgelaufen! Bolle sucht dich.')));
+  const si = H.schuldInfo();
+  if (si) {
+    const rest = si.rest;
+    p.append(el('div', { class: 'schulden' + (rest != null && rest <= 1 ? ' knapp' : '') }, el('b', {}, `Schulden Sugar Sascha: ${sim.geldText(si.betrag)}`), el('small', {}, rest == null ? '' : rest > 0 ? `noch ${rest} Tag${rest === 1 ? '' : 'e'} · du hast ${sim.geldText(sim.geldGesamt())}` : rest === 0 ? `heute fällig! · du hast ${sim.geldText(sim.geldGesamt())}` : 'Frist abgelaufen! Bolle sucht dich.')));
   }
   const list = M.questListe();
   // Zeitkritisches immer zuerst (Abnahmetest 94)
@@ -243,10 +180,20 @@ function questPanel(p) {
       p.append(box);
     }
   }
-  if (!list.length) p.append(el('p', { class: 'hinweis' }, 'Gerade keine offenen Missionen. Neue kommen per Pssst!'));
+  const ang = M.angeboteListe();
+  if (ang.length) {
+    p.append(el('div', { class: 'qgruppe' }, 'Neue Nebenmissionen – hingehen und ansprechen'));
+    for (const a of ang) {
+      const box = el('div', { class: 'quest angebot' }, el('b', {}, '?! ' + a.titel), el('small', {}, (a.geber ? 'von ' + a.geber + ' · ' : '') + a.kurz));
+      box.append(el('div', { class: 'qs' }, `📍 ${a.ortName} · 🕒 ${a.zeitText}` + (a.jetztOffen ? '' : ' · gerade nicht da')));
+      if (a.ort && a.ort !== sim.aktOrt()?.id) box.append(el('button', { class: 'btn klein', 'data-nav': '', onclick: () => oeffneKarte({ ziel: D.place.get(a.ort) }) }, 'Hinfahren'));
+      else if (a.ort) box.append(el('small', { class: 'gut' }, a.jetztOffen ? 'Du bist da – siehe „Hier“.' : 'Du bist da – komm zur angegebenen Uhrzeit wieder.'));
+      p.append(box);
+    }
+  }
+  if (!list.length && !ang.length) p.append(el('p', { class: 'hinweis' }, 'Gerade keine offenen Missionen. Neue kommen per Pssst!'));
   p.append(el('div', { class: 'qgruppe' }, 'Täglich'));
-  if (S.taeglich.tag !== sim.tag()) S.taeglich = { tag: sim.tag(), erledigt: {} }; // neuer Tag: Häkchen weg (Abnahme 96)
-  for (const t of D.quests.taeglich) p.append(el('div', { class: 'qs ' + (S.taeglich.erledigt[t.id] ? 'ok' : '') }, (S.taeglich.erledigt[t.id] ? '✔ ' : '○ ') + t.text + ' · ' + sim.geldText(t.belohnung)));
+  for (const t of H.taeglich()) p.append(el('div', { class: 'qs ' + (t.erledigt ? 'ok' : '') }, (t.erledigt ? '✔ ' : '○ ') + t.text + ' · ' + sim.geldText(t.belohnung)));
   const fertig = M.erledigt().filter(m => !m.wiederholbar);
   if (fertig.length) { p.append(el('div', { class: 'qgruppe' }, `Erledigt (${fertig.length})`)); fertig.slice(-8).forEach(m => p.append(el('div', { class: 'qs ok' }, '✔ ' + (m.art === 'haupt' ? m.id + ' · ' : '') + m.titel))); }
 }
@@ -272,23 +219,14 @@ function invPanel(p) {
   p.append(el('button', { class: 'btn', 'data-nav': '', onclick: () => inventar() }, 'Alles anzeigen'));
 }
 function invListe(p, filter, kurz) {
-  const ids = Object.keys(S.inventar).filter(id => S.inventar[id] > 0 && (!filter || D.item[id]?.typ === filter));
+  const ids = H.rucksack(filter);
   const grid = el('div', { class: 'invgrid' });
-  for (const id of ids) {
-    const it = D.item[id]; if (!it) continue;
+  for (const { id, item: it } of ids) {
     const ic = el('span', { class: 'inv-ic t-' + it.typ }); fuelle(ic, PFAD.item(id), esc(it.name.slice(0, 2).toUpperCase()), it.name);
-    grid.append(el('button', { class: 'invslot', 'data-nav': '', onclick: () => itemKarte(id) }, ic, el('small', {}, it.name), S.inventar[id] > 1 ? el('em', {}, '×' + S.inventar[id]) : null));
+    grid.append(el('button', { class: 'invslot', 'data-nav': '', onclick: () => H.itemKarte(id) }, ic, el('small', {}, it.name), S.inventar[id] > 1 ? el('em', {}, '×' + S.inventar[id]) : null));
   }
   if (!ids.length) grid.append(el('p', { class: 'leer' }, 'Leer. Wie dein Kühlschrank.'));
   p.append(grid);
-}
-function itemKarte(id) {
-  const it = D.item[id]; const opts = [];
-  if (it.typ === 'essen') opts.push({ text: 'Essen / Trinken', onWahl: () => { G.gibItem(id, -1); const x = sim.essen(id) || ''; schliesseSzene(); toast(it.name + ' weg. ' + x); G.nachAktion(5); if (!$('#blatt').hidden && $('#blatt .filter')) inventar(); } });
-  if (id === 'rubbellos') opts.push({ text: 'Rubbeln', onWahl: () => { schliesseSzene(); G.rubbellos(true); if (!$('#blatt').hidden && $('#blatt .filter')) inventar(); } });
-  if (it.typ === 'kleidung') opts.push({ text: S.spieler.outfit[it.slot] === id ? 'Ausziehen' : 'Anziehen', onWahl: () => { S.spieler.outfit[it.slot] = S.spieler.outfit[it.slot] === id ? null : id; schliesseSzene(); G.nachAktion(3, { kein: true }); if (!$('#blatt').hidden && $('#blatt .filter')) inventar(); } });
-  opts.push({ text: 'Schließen', onWahl: () => schliesseSzene() });
-  szene({ titel: it.name, text: T(it.text || '') + (it.preis ? `\nWert ~${sim.geldText(it.preis)}` : '') + (it.illegal && !it.story && it.typ !== 'werkzeug' ? '\nIllegal – bei Festnahme weg.' : ''), optionen: opts });
 }
 function naehePanel(p) {
   p.append(el('h3', { class: 'ph' }, 'In der Nähe'));
@@ -324,26 +262,15 @@ function jobPanel(p) {
   p.append(el('div', { class: 'jobkarte' },
     el('h2', {}, job.name), el('p', {}, `Schicht: ${fmtDauer(s.nennMin)} Spielzeit · echt noch `, el('b', { id: 'job-rest' }, fmtEcht(s.rest))),
     el('div', { class: 'sbbar gross' }, el('i', { id: 'job-bar', style: { width: s.anteil * 100 + '%', background: '#ff7a1e' } })),
-    el('p', { class: 'atmo' }, s.id === 'pizza' ? 'Du kurvst mit der Vespetta und warmen Kartons durch San Moro. Paolo brüllt Adressen ins Handy.' : 'Container, Kräne, Kommandos. Gesine fährt den Stapler wie einen Sportwagen.'),
-    el('p', {}, `Beschleuniger: ${[s.id === 'pizza' && G.hatItem('fahrrad_z01') ? 'Fahrrad ×0,85' : null, s.energy ? 'Energy ×0,8' : null, s.turbo ? 'Turbo ×0,5' : null, G.jobRang(s.id) > 1 ? 'Rang ' + G.jobRang(s.id) : null].filter(Boolean).join(' · ') || 'keine'}`),
+    el('p', { class: 'atmo' }, H.jobText(s.id)),
+    el('p', {}, `Beschleuniger: ${H.jobBeschleuniger(s)}`),
     el('p', { class: 'hinweis' }, 'Die Schicht läuft auch weiter, wenn du das Spiel schließt. Das Handy kannst du nutzen.'),
-    el('div', { class: 'btnreihe' }, el('button', { class: 'btn', 'data-nav': '', onclick: () => handy() }, 'Handy'), el('button', { class: 'btn rot', 'data-nav': '', onclick: () => {
-      szene({ titel: 'Schicht abbrechen?', text: 'Du bekommst nur die Hälfte vom bisherigen Lohn.', optionen: [{ text: 'Ja, abbrechen', onWahl: () => { const r = G.jobAbschliessen(true); schliesseSzene(); jobErgebnis(r); } }, { text: 'Weiterarbeiten', onWahl: () => schliesseSzene() }] });
-    } }, 'Abbrechen'))));
+    el('div', { class: 'btnreihe' }, el('button', { class: 'btn', 'data-nav': '', onclick: () => handy() }, 'Handy'), el('button', { class: 'btn rot', 'data-nav': '', onclick: () => H.jobAbbrechenFragen() }, 'Abbrechen'))));
 }
-export function jobTick() {
-  if (!S?.jobs?.aktiv) return;
-  const s = G.jobStatus();
-  if (s.fertig) { const r = G.jobAbschliessen(false); jobErgebnis(r); return; }
+// Job-Fortschritt (Haken jobFortschritt, vom Kern-Takt jede Sekunde aufgerufen)
+export function jobFortschritt(s) {
   const rest = document.getElementById('job-rest'), bar = document.getElementById('job-bar');
   if (rest) rest.textContent = fmtEcht(s.rest); if (bar) bar.style.width = (s.anteil * 100) + '%';
-}
-export function jobErgebnis(r, titel = 'Schicht vorbei!', ohneSonder = false) {
-  if (!r) return;
-  if (!ohneSonder && !r.offline && r.job === 'pizza' && !r.tutorial && Math.random() < 0.2) return AK.sonderfahrt(() => jobErgebnis(r, titel, true));
-  G.behandleEvents(r.ev); sfx(r.job === 'pizza' ? 'pizza' : 'kasse');
-  szene({ titel: r.offline ? 'Während du weg warst …' : titel, kat: 'gut', text: r.zeilen.join('\n'), optionen: [{ text: 'Weiter', onWahl: () => { schliesseSzene(); refresh(); } }] });
-  refresh();
 }
 
 // ======================= Szene / Ergebnis =======================
@@ -477,12 +404,12 @@ export function oeffneKarte(opt = {}) {
       if (mo === 'fuss' && r) fussZeit = r.sm;
       if (!r) { btns.append(el('button', { class: 'modus aus', disabled: true }, el('b', {}, namen[mo]), el('small', {}, mo === 'bus' ? 'Haltestelle zu weit' : '–'))); continue; }
       btns.append(el('button', { class: 'modus', 'data-nav': '', 'data-modus': mo, onclick: () => { schliesseBlatt(); G.reiseZu(ziel, mo, { unauffaellig: unauff }); }, onmouseenter: () => { m.vorschau = r.punkte; } },
-        el('b', {}, mo === 'auto' && r.car ? 'Auto · ' + G.autoName(r.car).split(' ')[0] : namen[mo]), el('small', {}, fmtDauer(r.sm) + (mo === 'bus' ? ` · ${sim.geldText(D.B.bewegung.modi.bus.preis)} · ${r.linieName}, ${r.warten} Min warten` : ` · ${fmtDist(r.meter)}`))));
+        el('b', {}, mo === 'auto' && r.car ? 'Auto · ' + G.autoName(r.car).split(' ')[0] : namen[mo]), el('small', {}, fmtDauer(r.sm) + ' (≈' + Math.round(G.reiseEchtSek(r)) + ' s)' + (mo === 'bus' ? ` · ${sim.geldText(D.B.bewegung.modi.bus.preis)} · ${r.linieName}, ${r.warten} Min warten` : ` · ${fmtDist(r.meter)}`))));
       if (mo === (opt.modus || 'fuss') || (!m.vorschau)) m.vorschau = r.punkte;
     }
     // Wunsch 52: mehrere eigene Autos hier → wählen, mit welchem es losgeht
-    const eigeneHier = S.autos.filter(a => a.ort?.edge === S.pos.edge && !a.ort.garage && a.zustand > 0);
-    if (eigeneHier.length > 1 && modi.includes('auto')) btns.append(el('button', { class: 'modus', 'data-nav': '', onclick: () => { const i = eigeneHier.findIndex(a => a.uid === G.autoHier(true)?.uid); S.aktAuto = eigeneHier[(i + 1) % eigeneHier.length].uid; zeigeInfo(); } }, el('b', {}, 'Auto wechseln'), el('small', {}, `${eigeneHier.length} Autos hier`)));
+    const eigeneHier = H.eigeneFahrbereitHier();
+    if (eigeneHier.length > 1 && modi.includes('auto')) btns.append(el('button', { class: 'modus', 'data-nav': '', onclick: () => { H.naechstesAutoWaehlen(); zeigeInfo(); } }, el('b', {}, 'Auto wechseln'), el('small', {}, `${eigeneHier.length} Autos hier`)));
     info.append(btns);
     if (sim.sterne() > 0) info.append(el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: unauff ? true : null, onchange: e => { unauff = e.target.checked; zeigeInfo(); } }), ' Unauffällige Route'));
   };
@@ -493,21 +420,18 @@ export function oeffneKarte(opt = {}) {
 
 // ---------- Laden ----------
 export function laden(ortId) {
-  const ort = D.place.get(ortId), liste = D.items.shops[ortId] || [];
+  const ort = D.place.get(ortId);
   const inh = el('div', { class: 'liste' });
   const render = () => {
     inh.innerHTML = '';
     inh.append(el('p', { class: 'hinweis' }, `Geld: ${sim.geldText(S.spieler.bargeld)} bar · ${sim.geldText(S.spieler.konto)} Konto (Karte geht auch)`));
-    for (const id of liste) {
-      const it = D.item[id];
-      inh.append(el('button', { class: 'akt', 'data-nav': '', disabled: sim.geldGesamt() < it.preis ? true : null, onclick: () => {
-        if (!sim.bezahle(it.preis)) return; geldFlug(-it.preis); G.gibItem(id, 1); toast(it.name + ' gekauft.'); sim.zeitVergeht(2); render(); refresh();
-      } }, (() => { const ic = el('span', { class: 'inv-ic t-' + it.typ }); fuelle(ic, PFAD.item(id), esc(it.name.slice(0, 2).toUpperCase()), it.name); return ic; })(), el('span', { class: 'akt-txt' }, el('b', {}, it.name), el('small', {}, T(it.text))), el('span', { class: 'preis' }, sim.geldText(it.preis))));
+    for (const { id, item: it, leistbar } of H.ladenSortiment(ortId)) {
+      inh.append(el('button', { class: 'akt', 'data-nav': '', disabled: !leistbar ? true : null, onclick: () => { if (H.kaufen(id)) render(); } }, (() => { const ic = el('span', { class: 'inv-ic t-' + it.typ }); fuelle(ic, PFAD.item(id), esc(it.name.slice(0, 2).toUpperCase()), it.name); return ic; })(), el('span', { class: 'akt-txt' }, el('b', {}, it.name), el('small', {}, T(it.text))), el('span', { class: 'preis' }, sim.geldText(it.preis))));
     }
   };
   render();
   blatt(ort.name, inh);
-  G.nachAktion(D.B.zeitkosten.einkaufen, { kein: true });
+  H.ladenBetreten();
 }
 // ---------- Garage ----------
 export function garage(ortId) {
@@ -517,11 +441,11 @@ export function garage(ortId) {
     inh.innerHTML = '';
     const gemietet = G.garageMiete(ortId);
     inh.append(el('p', {}, `${g.name}: ${g.plaetze} Platz · Miete ${sim.geldText(g.mieteWoche)}/Woche. ${gemietet ? 'Gemietet bis Tag ' + S.garagen[ortId].bisTag + '.' : 'Nicht gemietet.'}`));
-    if (!gemietet) { inh.append(el('button', { class: 'btn', 'data-nav': '', disabled: sim.geldGesamt() < g.mieteWoche ? true : null, onclick: () => { sim.bezahle(g.mieteWoche); geldFlug(-g.mieteWoche); S.garagen[ortId] = { bisTag: sim.tag() + 7 }; toast('Schlüssel gehört dir. Für eine Woche.'); render(); } }, 'Für 1 Woche mieten')); return; }
-    const drin = G.autosInGarage(ortId), hier = S.autos.filter(a => a.ort?.edge === ort.abschnitt && !a.ort.garage);
+    if (!gemietet) { inh.append(el('button', { class: 'btn', 'data-nav': '', disabled: sim.geldGesamt() < g.mieteWoche ? true : null, onclick: () => { if (H.garageMieten(ortId)) render(); } }, 'Für 1 Woche mieten')); return; }
+    const drin = G.autosInGarage(ortId), hier = H.autosAm(ort.abschnitt);
     for (const a of drin) inh.append(el('div', { class: 'garagenauto' }, miniAuto(a.typ, a.farbe), el('span', { class: 'akt-txt' }, el('b', {}, G.autoName(a)), el('small', {}, `Hitze ${Math.round(a.hitze)} · ${a.zustand} % · ${a.kennzeichen}`)),
-      el('button', { class: 'btn klein', 'data-nav': '', onclick: () => { a.ort = { edge: ort.abschnitt, t: ort.t }; toast('Rausgefahren. Steht vor der Tür.'); render(); } }, 'Rausholen')));
-    if (drin.length < g.plaetze) for (const a of hier) inh.append(el('button', { class: 'akt', 'data-nav': '', onclick: () => { a.ort = { garage: ortId }; toast('Tor zu. Hier sucht keiner. Hitze sinkt schneller.'); render(); G.nachAktion(5, { kein: true }); } }, miniAuto(a.typ, a.farbe), el('span', { class: 'akt-txt' }, el('b', {}, 'Einparken: ' + G.autoName(a)), el('small', {}, `Hitze ${Math.round(a.hitze)}`))));
+      el('button', { class: 'btn klein', 'data-nav': '', onclick: () => { H.rausholen(a, ortId); render(); } }, 'Rausholen')));
+    if (drin.length < g.plaetze) for (const a of hier) inh.append(el('button', { class: 'akt', 'data-nav': '', onclick: () => { H.einparken(a, ortId); render(); } }, miniAuto(a.typ, a.farbe), el('span', { class: 'akt-txt' }, el('b', {}, 'Einparken: ' + G.autoName(a)), el('small', {}, `Hitze ${Math.round(a.hitze)}`))));
     if (!drin.length && !hier.length) inh.append(el('p', { class: 'leer' }, 'Leer. Bring ein Auto vor die Tür.'));
   };
   render(); blatt(ort.name, inh);
@@ -544,16 +468,16 @@ export function hehler(ortId) {
   const inh = el('div', { class: 'liste' });
   const render = () => {
     inh.innerHTML = '';
-    if (S.hehlerHeute.tag !== sim.tag()) S.hehlerHeute = { tag: sim.tag(), n: 0 };
+    H.hehlerTag();
     inh.append(el('p', {}, `${h.text || ''} Heute noch ${Math.max(0, G.hehlerRest(ortId))} Autos. ${h.ueberSchlossFaktor ? `Bis Schloss ★${h.maxSchloss} voller Preis, heißere Wagen nur für den Export Ost (−60 %).` : `Nur bis Schloss ★${h.maxSchloss}.`}`));
-    const hier = S.autos.filter(a => a.ort?.edge === ort.abschnitt && !a.ort.garage);
+    const hier = H.autosAm(ort.abschnitt);
     for (const a of hier) {
       const { preis, nachfrage, exportOst, gedeckelt } = G.hehlerPreis(a, ortId);
       inh.append(el('div', { class: 'garagenauto' }, miniAuto(a.typ, a.farbe), el('span', { class: 'akt-txt' }, el('b', {}, G.autoName(a)), el('small', {}, `Zustand ${a.zustand} % · Hitze ${Math.round(a.hitze)} · Nachfrage ×${String(nachfrage).replace('.', ',')}${exportOst ? (gedeckelt ? ' · Export Ost: mehr hat Dima nicht' : ' · nur Export Ost (−60 %)') : ''}`)),
         el('button', { class: 'btn klein gruen', 'data-nav': '', 'data-verkauf': a.uid, disabled: G.hehlerRest(ortId) <= 0 ? true : null, title: G.hehlerRest(ortId) <= 0 ? 'Heute nimmt der Hof nichts mehr' : null, onclick: () => {
           // Wunsch 53: teure Autos erst nach kurzer Rückfrage verkaufen
-          const jetzt = () => { const err = G.verkaufen(a, ortId); if (err) return toast(err, 'schlecht');
-          schliesseBlatt(); ergebnis('Verkauft!', (ortId === 'BET-09' ? `Dima zählt ${sim.geldText(preis)} auf den Tisch. ` + ['„Schön. Wann kommt der nächste?“', '„Mein Cousin wäre langsamer gewesen.“', '„Export Ost dankt.“'][S.statistik.autosVerkauft % 3] : ortId === 'ROS-03' ? `Harry zählt ${sim.geldText(preis)} ab. ` + ['„Freut mich. Mich freut selten was.“', '„Wo ist der Kratzer? Ach, da.“', '„Komm wieder. Oder wenn du einsam bist.“'][S.statistik.autosVerkauft % 3] : `${sim.geldText(preis)} bar auf die Hand. „Komm wieder.“`) + ` ⟦💰 +${sim.geldText(preis)}⟧`, true, () => G.nachAktion(15)); };
+          const jetzt = () => { const r = H.autoVerkaufen(a, ortId); if (r.err) return toast(r.err, 'schlecht');
+          schliesseBlatt(); ergebnis(r.titel, r.text, true, r.weiter); };
           szene({ titel: 'Wirklich verkaufen?', text: `${G.artikel(a, 'der')} ${G.autoName(a)} geht für ${sim.geldText(preis)} weg. Zurück gibt es nicht.`, optionen: [{ text: `Ja, für ${sim.geldText(preis)}`, onWahl: () => { schliesseSzene(); jetzt(); } }, { text: 'Doch nicht', onWahl: () => schliesseSzene() }] });
         } }, sim.geldText(preis))));
     }
@@ -565,69 +489,22 @@ export function hehler(ortId) {
 }
 // ---------- Lackiererei ----------
 export function lackiererei() {
-  const ort = sim.aktOrt(), L = D.B.autos.umlackieren;
+  const ort = sim.aktOrt();
   const inh = el('div', { class: 'liste' });
-  const hier = S.autos.filter(a => a.ort?.edge === ort.abschnitt && !a.ort.garage);
+  const hier = H.autosAm(ort.abschnitt);
   inh.append(el('p', {}, 'Lack-Ludmila: „Silber? Silber ist keine Farbe, Silber ist Aufgeben.“'));
   for (const a of hier) {
-    const preis = Math.round(L.basis + L.anteil * D.carType.get(a.typ).wert);
-    inh.append(el('div', { class: 'garagenauto' }, miniAuto(a.typ, a.farbe), el('span', { class: 'akt-txt' }, el('b', {}, G.autoName(a)), el('small', {}, `Hitze ${Math.round(a.hitze)} → ${Math.max(0, Math.round(a.hitze + L.hitze))} · ${sim.geldText(preis)} · 60 Min`))));
+    const preis = H.lackPreis(a);
+    inh.append(el('div', { class: 'garagenauto' }, miniAuto(a.typ, a.farbe), el('span', { class: 'akt-txt' }, el('b', {}, G.autoName(a)), el('small', {}, `Hitze ${Math.round(a.hitze)} → ${H.lackHitzeNachher(a)} · ${sim.geldText(preis)} · 60 Min`))));
     const farben = el('div', { class: 'farben' });
-    for (const [id, hex] of D.B.autos.farben) if (id !== a.farbe && id !== 'silber') farben.append(el('button', { class: 'farbe', 'data-nav': '', 'aria-label': id, title: id, style: { background: hex }, onclick: () => {
-      const err = G.umlackieren(a, id); if (err) return toast(err, 'schlecht');
-      schliesseBlatt(); ergebnis('Frisch lackiert', `Ludmila tauft die Farbe „${id === 'mitternachtspflaume' ? 'Mitternachtspflaume' : 'Abendrot über Betonia'}“. Neues Kennzeichen inklusive. Hitze runter.`, true);
+    for (const [id, hex] of H.lackFarben(a)) farben.append(el('button', { class: 'farbe', 'data-nav': '', 'aria-label': id, title: id, style: { background: hex }, onclick: () => {
+      const r = H.lackieren(a, id); if (r.err) return toast(r.err, 'schlecht');
+      schliesseBlatt(); ergebnis(r.titel, r.text, true);
     } }));
     inh.append(farben);
   }
   if (!hier.length) inh.append(el('p', { class: 'leer' }, 'Kein Auto vor der Tür. Ludmila lackiert keine Fahrräder.'));
   blatt('Lack & Laune', inh);
-}
-// ---------- Schlafen ----------
-export function schlafDialog(art) {
-  const P = D.B.preise, ort = sim.aktOrt();
-  // Zimmer 7 im Motel Seemannsruh: Probenacht (P-01 „Kalle schickt mich“ oder bar bezahlt) – die erste Nacht kostet nichts
-  const freinacht = art === 'motel' && ort?.id === 'KAI-04' && (S.flags.motel_gratis || S.flags.motel_bezahlt) && !S.flags.motel_freinacht_genutzt;
-  const preis = freinacht ? 0 : art === 'motel' ? P.motel : art === 'herberge' ? P.herberge : 0;
-  if (art === 'wohnung' && !(S.wohnung[ort.id] >= sim.tag())) {
-    return szene({ titel: 'Block 17, Whg. 1312', text: `1 Zimmer, Klappsofa, Balkon mit Garagenblick. ${sim.geldText(P.wohnungWoche)} pro Woche. Sicher schlafen, Versteck bei Fahndung.`, optionen: [
-      { text: `Mieten (${sim.geldText(P.wohnungWoche)})`, disabled: sim.geldGesamt() < P.wohnungWoche, grund: 'Zu wenig Geld', onWahl: () => { sim.bezahle(P.wohnungWoche); geldFlug(-P.wohnungWoche); S.wohnung[ort.id] = sim.tag() + 7; schliesseSzene(); schlafDialog('wohnung'); } },
-      { text: 'Später', onWahl: () => schliesseSzene() }] });
-  }
-  const w = S.spieler.werte;
-  const bisAus = clamp(60, 600, Math.round((100 - w.schlaf) / 12.5 * 60 / 30) * 30);
-  const opt = d => ({ text: d === bisAus ? `Bis ausgeschlafen (${fmtDauer(d)})` : fmtDauer(d), sub: preis ? sim.geldText(preis) : freinacht ? 'Probenacht · gratis' : 'gratis', disabled: sim.geldGesamt() < preis, grund: 'Zu wenig Geld', onWahl: () => {
-    if (preis) { sim.bezahle(preis); geldFlug(-preis); }
-    if (freinacht) S.flags.motel_freinacht_genutzt = 1;
-    schliesseSzene();
-    const ev = sim.zeitVergeht(d, { schlaf: true, versteck: art === 'herberge' ? 'klein' : 'bude' });
-    let t = `Du schläfst ${fmtDauer(d)}. ` + (art === 'motel' ? 'Der Panda-Fleck an der Decke wacht über dich.' : art === 'herberge' ? 'Zwölf Leute schnarchen im Kanon.' : 'Das Klappsofa klappt nur einmal zu.');
-    if (art === 'herberge' && Math.random() < P.herbergeDiebstahl) { const v = Math.round(S.spieler.bargeld * 0.2); S.spieler.bargeld -= v; t += ` Morgens fehlen ${sim.geldText(v)}.`; }
-    G.behandleEvents(ev); ergebnis(({ morgen: 'Guten Morgen, San Moro', tag: 'Ausgeschlafen', abend: 'Guten Abend, San Moro', nacht: 'Wach. Mitten in der Nacht', tiefnacht: 'Wach. Mitten in der Nacht' })[sim.phaseId()] || 'Ausgeschlafen', t, true, () => G.nachAktion(0, { kein: true }));
-  } });
-  szene({ titel: art === 'motel' ? 'Motel Seemannsruh' : art === 'herberge' ? 'Seemannsheim Kompass' : 'Whg. 1312', text: `Schlaf ${Math.round(w.schlaf)} / 100. Wie lange?`, optionen: [opt(bisAus), ...[120, 240, 480].filter(d => d !== bisAus).map(opt), { text: 'Doch nicht', onWahl: () => schliesseSzene() }] });
-}
-// ---------- Job starten ----------
-export function jobStart(id) {
-  const job = D.B.jobs.liste[id], J = D.B.jobs;
-  let energy = false, turbo = false;
-  // Erst prüfen, ob die Schicht überhaupt geht – sonst klare Meldung statt wirkungsloser Auswahl (Abnahme 97)
-  const sperre = G.jobSperre(id); if (sperre) return ergebnis(job.name, sperre, false);
-  const render = () => {
-    const optionen = J.schichten.map(s => ({ text: `${fmtDauer(s.min)} Schicht`, sub: `echt ${fmtEcht(G.jobDauer(id, s.min, { energy, turbo }))} · ca. ${sim.geldText(job.stundenlohn * s.min / 60 * s.faktor * (1 + J.rangBonus * (G.jobRang(id) - 1)))}`, onWahl: () => {
-      const los = () => { const err = G.jobStarten(id, s.min, { energy, turbo }); if (err) return toast(err, 'schlecht');
-      schliesseSzene(); sfx(id === 'pizza' ? 'pizza' : 'tuer'); toast('Schicht läuft! Du kannst das Spiel auch schließen.', 'gut'); };
-      // Lange Schicht mit leerem Magen/müde: erst fragen (Abnahme 95 Mittel 11)
-      const w = S.spieler.werte, krit = [w.hunger < 30 && 'hungrig', w.schlaf < 30 && 'müde', w.ausdauer < 25 && 'erschöpft'].filter(Boolean);
-      if (s.min >= 240 && krit.length) return szene({ titel: 'Lange Schicht?', kat: 'schlecht', text: `${fmtDauer(s.min)} am Stück, und du bist ${krit.join(' und ')}. Danach geht es dir richtig schlecht. Vorher essen oder schlafen?`, optionen: [{ text: 'Trotzdem los', onWahl: los }, { text: 'Erst versorgen', onWahl: () => schliesseSzene() }] });
-      los();
-    } }));
-    if (id === 'pizza' && M.zustand('P-03')?.status === 'aktiv' && !S.flags.probeschicht) optionen.unshift({ text: 'Probeschicht (Tutorial)', haupt: true, sub: `15 Min Spielzeit · echt ${fmtEcht(D.B.jobs.tutorialMs)}`, onWahl: () => { const err = G.jobStarten(id, 15, { tutorial: true, turbo }); if (err) return toast(err, 'schlecht'); S.flags.probeschicht = 1; schliesseSzene(); sfx('pizza'); toast('Probeschicht läuft! Paolo hat die Stoppuhr schon in der Hand.', 'gut'); } });
-    optionen.push({ text: `Stierblut Energy ${energy ? '✔' : ''} (×0,8)`, sub: G.hatItem('energy') ? 'Crash nach 3 Std.' : 'keins im Rucksack', disabled: !G.hatItem('energy'), onWahl: () => { energy = !energy; render(); } });
-    optionen.push({ text: `Turbo-Ticket ${turbo ? '✔' : ''} (×0,5)`, sub: `${S.inventar.turbo_ticket || 0} übrig`, disabled: !G.hatItem('turbo_ticket'), onWahl: () => { turbo = !turbo; render(); } });
-    optionen.push({ text: 'Doch nicht', onWahl: () => schliesseSzene() });
-    szene({ titel: job.name, text: `${sim.geldText(job.stundenlohn)}/Std aufs Konto · Rang ${G.jobRang(id)} · ${Math.round(S.jobs.stunden[id] || 0)} Std Erfahrung.${id === 'pizza' ? '\nPizza-Paolo: „29 Minuten! Sonst ist die Pizza gratis und DU bist arbeitslos!“' : '\nGesine: „Hier wird geschleppt, nicht geschwätzt.“'}`, optionen });
-  };
-  render();
 }
 // ---------- Inventar ----------
 export function inventar(filter) {
@@ -637,14 +514,14 @@ export function inventar(filter) {
   const render = () => { inh.querySelectorAll('.invgrid,.leer').forEach(x => x.remove()); invListe(inh, akt); };
   for (const [id, n] of [[null, 'Alles'], ['werkzeug', 'Werkzeug'], ['essen', 'Essen'], ['kleidung', 'Kleidung'], ['beute', 'Beute'], ['fahrzeug', 'Fahrzeug']]) f.append(el('button', { class: 'chipbtn' + (akt === id ? ' an' : ''), 'data-nav': '', onclick: e => { akt = id; f.querySelectorAll('.chipbtn').forEach(b => b.classList.remove('an')); e.currentTarget.classList.add('an'); render(); } }, n));
   inh.append(f); render();
-  const o = S.spieler.outfit; inh.append(el('p', { class: 'hinweis' }, 'Angezogen: ' + (Object.values(o).filter(Boolean).map(id => D.item[id].name).join(', ') || 'Alltagsklamotten')));
+  inh.append(el('p', { class: 'hinweis' }, 'Angezogen: ' + (H.angezogen().join(', ') || 'Alltagsklamotten')));
   blatt('Rucksack', inh);
 }
 // ---------- Handy ----------
 // Handy im GTA-Comic-Look (Martin 10.12.): Gerät mit Notch, Sperrbildschirm-Uhr, Widgets, App-Raster, Dock, Home-Leiste
-const APPS = { chats: 'Pssst!', klatschr: 'Klatschr', jobs: 'Jobs', hehler: 'Hehler', bank: 'Bank', speichern: 'Speichern', optionen: 'Optionen' };
-const appIcon = (id, name) => { const ic = el('span', { class: 'app-ic a-' + id }); if (id === 'karte') ic.innerHTML = '<span class="app-ic-emoji">🗺️</span>'; else fuelle(ic, `img/ui/app_${id}.webp`, `<span class="app-ic-emoji">${esc(name.slice(0, 1))}</span>`, name); return ic; };
-function ungelesen(id) { const g = S.gelesen || {}; const liste = id === 'chats' ? S.chats : id === 'klatschr' ? S.feed : null; return liste ? liste.filter(c => (c.t ?? 0) > (g[id] ?? -1)).length : 0; }
+const APPS = { chats: 'Pssst!', klatschr: 'Klatschr', jobs: 'Jobs', hehler: 'Hehler', bank: 'Bank', speichern: 'Speichern', wiki: 'Wiki', optionen: 'Optionen' };
+const appIcon = (id, name) => { const ic = el('span', { class: 'app-ic a-' + id }); if (id === 'karte') ic.innerHTML = '<span class="app-ic-emoji">🗺️</span>'; else if (id === 'wiki') ic.innerHTML = '<span class="app-ic-emoji wiki-ic">📖</span>'; else fuelle(ic, `img/ui/app_${id}.webp`, `<span class="app-ic-emoji">${esc(name.slice(0, 1))}</span>`, name); return ic; };
+const ungelesen = H.ungelesen;
 export function handy(app) {
   const geraet = el('div', { class: 'handy' });
   const bg = el('div', { class: 'handy-bg' }); fuelle(bg, ['img/ui/titel.webp'], '', '');
@@ -664,19 +541,20 @@ export function handy(app) {
       const st = sim.sterne();
       const job = G.jobStatus();
       if (job) ws.append(widget('job', el('small', {}, 'Schicht läuft'), el('b', {}, D.B.jobs.liste[job.id].name), el('div', { class: 'sbbar' }, el('i', { style: { width: Math.round(job.anteil * 100) + '%', background: '#ff7a1e' } })), el('span', {}, 'noch ' + fmtEcht(job.rest))));
-      else if (S.flags.frist_tag && !S.flags.schulden_weg && S.missionen['H1-12']?.status !== 'fertig') { const rest = S.flags.frist_tag - sim.tag(); ws.append(widget('schuld' + (rest <= 1 ? ' knapp' : ''), el('small', {}, 'Sugar Sascha'), el('b', {}, sim.geldText(M.schuld())), el('span', {}, rest > 0 ? `noch ${rest} Tag${rest === 1 ? '' : 'e'}` : rest === 0 ? 'heute fällig!' : 'überfällig'))); }
+      else if (H.schuldInfo()) { const si = H.schuldInfo(), rest = si.rest; ws.append(widget('schuld' + (rest <= 1 ? ' knapp' : ''), el('small', {}, 'Sugar Sascha'), el('b', {}, sim.geldText(si.betrag)), el('span', {}, rest > 0 ? `noch ${rest} Tag${rest === 1 ? '' : 'e'}` : rest === 0 ? 'heute fällig!' : 'überfällig'))); }
       ws.append(widget('fahndung' + (st ? ' an' : ''), el('small', {}, 'Fahndung'), el('b', { class: 'hs-sterne' }, '★★★★★'.slice(0, st) + '☆☆☆☆☆'.slice(st)), el('span', {}, st ? 'Abtauchen!' : 'Alles ruhig')));
       screen.append(ws);
       const raster = el('div', { class: 'apps' });
       for (const id of ['klatschr', 'hehler', 'bank', 'speichern']) raster.append(appBtn(id, APPS[id], () => show(id)));
+      raster.append(appBtn('wiki', APPS.wiki, () => oeffneWiki())); // Spiel-Wiki: öffnet als eigenes Blatt über dem Handy
       screen.append(raster);
       screen.append(el('div', { class: 'handy-dock' }, appBtn('chats', APPS.chats, () => show('chats')), appBtn('karte', 'Karte', () => { schliesseBlatt(); oeffneKarte(); }), appBtn('jobs', APPS.jobs, () => show('jobs')), appBtn('optionen', APPS.optionen, () => show('optionen'))));
     } else {
-      S.gelesen = { ...(S.gelesen || {}), [a]: S.t };
+      H.markiereGelesen(a);
       const kopf = el('div', { class: 'app-kopf' }, el('button', { class: 'zurueck app-zurueck', 'data-nav': '', 'aria-label': 'Zurück zum Home-Bildschirm', onclick: () => show(null) }, '‹'), appIcon(a, APPS[a]), el('b', {}, APPS[a]));
       const inhalt = el('div', { class: 'app-inhalt' });
       screen.append(kopf, inhalt);
-      const vor = t => { const d = Math.max(0, Math.round(S.t - (t ?? S.t))); return d < 1 ? 'gerade' : d < 60 ? `vor ${d} Min` : d < 1440 ? `vor ${Math.round(d / 60)} Std` : `vor ${Math.round(d / 1440)} Tg`; };
+      const vor = H.vorText;
       if (a === 'chats') { S.chats.slice(0, 20).forEach(c => inhalt.append(el('div', { class: 'chat' }, el('div', { class: 'chat-kopf' }, el('b', {}, T(c.von)), el('small', {}, vor(c.t))), el('p', {}, T(c.text))))); if (!S.chats.length) inhalt.append(el('p', { class: 'leer' }, 'Noch keine Nachrichten. Benny meldet sich bestimmt.')); }
       if (a === 'klatschr') { S.feed.slice(0, 20).forEach((c, i) => { const h = '@' + c.von.replace(/\s/g, '').replace(/^@+/, ''); const likes = (h.length * 37 + i * 11 + (c.text || '').length * 3) % 900 + 12; inhalt.append(el('div', { class: 'post' }, el('div', { class: 'post-kopf' }, el('span', { class: 'post-av' }, h.charAt(1).toUpperCase()), el('b', {}, h), el('small', {}, vor(c.t))), el('p', {}, T(c.text)), el('div', { class: 'post-fuss' }, `♥ ${likes}  ·  💬 ${Math.round(likes / 9)}  ·  ↻ ${Math.round(likes / 23)}`))); }); if (!S.feed.length) inhalt.append(el('p', { class: 'leer' }, 'Noch nichts los auf Klatschr.')); }
       if (a === 'jobs') {
@@ -707,23 +585,24 @@ function speicherApp(screen) {
   // Deutsche Fehlermeldung statt Browser-Rohtext (Testbericht 92 Nr. 30)
   async function importiere() {
     if (!ta.value.trim()) return toast('Erst einen Spielstand-Code einfügen oder eine Datei wählen.', 'schlecht');
-    try { const s = await importSave(ta.value); setState(s); save(true); schliesseBlatt(); startSpielUI(); toast('Spielstand geladen.', 'gut'); }
+    try { await importieren(ta.value); schliesseBlatt(); startSpielUI(); toast('Spielstand geladen.', 'gut'); }
     catch (e) { console.warn(e); toast('Import fehlgeschlagen: Das ist kein gültiger Spielstand-Code. Bitte den ganzen Code kopieren.', 'schlecht'); }
   }
 }
 function optionenApp(screen) {
   const w = el('div', { class: 'opts' });
   w.append(el('b', {}, 'Währung'));
-  for (const c of D.B.waehrungen) w.append(el('button', { class: 'chipbtn' + (S.settings.waehrung === c.id ? ' an' : ''), 'data-nav': '', onclick: () => { S.settings.waehrung = c.id; save(); handy('optionen'); refresh(); } }, `${c.symbol} ${c.name}`));
+  for (const c of D.B.waehrungen) w.append(el('button', { class: 'chipbtn' + (S.settings.waehrung === c.id ? ' an' : ''), 'data-nav': '', onclick: () => { H.setzeWaehrung(c.id); handy('optionen'); refresh(); } }, `${c.symbol} ${c.name}`));
   w.append(el('b', {}, 'Textgröße'));
-  for (const [v, n] of [[1, 'Normal'], [1.12, 'Groß'], [1.25, 'Sehr groß']]) w.append(el('button', { class: 'chipbtn' + (S.settings.textgroesse === v ? ' an' : ''), 'data-nav': '', onclick: () => { S.settings.textgroesse = v; save(); handy('optionen'); refresh(); } }, n));
+  for (const [v, n] of H.TEXTGROESSEN) w.append(el('button', { class: 'chipbtn' + (S.settings.textgroesse === v ? ' an' : ''), 'data-nav': '', onclick: () => { H.setzeTextgroesse(v); handy('optionen'); refresh(); } }, n));
   w.append(el('b', {}, 'Ton'));
   const regler = (label, key) => { const anz = el('span', {}, `${label} ${Math.round(einst[key] * 100)} %`); return el('label', { class: 'regler' }, anz, el('input', { type: 'range', min: 0, max: 100, step: 5, value: Math.round(einst[key] * 100), 'data-nav': '', 'aria-label': label, oninput: e => { einst[key] = +e.target.value / 100; anz.textContent = `${label} ${e.target.value} %`; speichereEinst(); }, onchange: () => sfx('tap') })); };
   w.append(regler('Musik', 'musik'), regler('Geräusche', 'sfx'));
   w.append(el('button', { class: 'chipbtn' + (einst.stumm ? ' an' : ''), 'data-nav': '', id: 'btn-stumm', onclick: () => { einst.stumm = !einst.stumm; speichereEinst(); handy('optionen'); } }, einst.stumm ? '🔇 Ton ist aus – tippen zum Einschalten' : '🔊 Ton ist an – tippen zum Stummschalten'));
   w.append(el('b', {}, 'Radiosender'));
-  for (const sd of SENDER) w.append(el('button', { class: 'chipbtn' + (einst.sender === sd.id ? ' an' : ''), 'data-nav': '', onclick: () => { einst.sender = sd.id; speichereEinst(); musikUpdate(); handy('optionen'); } }, sd.name));
-  w.append(el('b', {}, 'Steuerung'), el('p', { class: 'hinweis' }, 'Controller: Steuerkreuz/Stick = Auswahl · A = OK · B = Zurück · LB/RB = Reiter · X = Karte · Y = Handy · LT/RT = Zoom. Tastatur: Pfeile/WASD, Enter, Esc, M, H, Q/E, 1–7.'));
+  for (const sd of SENDER) w.append(el('button', { class: 'chipbtn' + (einst.sender === sd.id ? ' an' : ''), 'data-nav': '', onclick: () => { einst.sender = sd.id; speichereEinst(); H.musikUpdate(); handy('optionen'); } }, sd.name));
+  w.append(el('b', {}, 'Hilfe'), el('button', { class: 'btn', 'data-nav': '', id: 'btn-wiki-menue', onclick: () => oeffneWiki() }, '📖 Wiki: Wie geht was?'));
+  w.append(el('b', {}, 'Steuerung'), el('p', { class: 'hinweis' }, 'Controller: Steuerkreuz/Stick = Auswahl · A = OK · B = Zurück · LB/RB = Reiter · X = Karte · Y = Handy · LT/RT = Zoom. Tastatur: Pfeile/WASD, Enter, Esc, M, H, Q/E, 1–7, F1 = Wiki.'));
   w.append(el('button', { class: 'btn', 'data-nav': '', onclick: () => { save(true); location.reload(); } }, 'Speichern & zum Titel'));
   // Eigener Dialog statt confirm(): mit Controller bedienbar, im Comic-Look
   w.append(el('button', { class: 'btn rot', 'data-nav': '', onclick: () => szene({ titel: 'Neu anfangen?', kat: 'schlecht', text: 'Der aktuelle Spielstand wird gelöscht. Das kann man nicht rückgängig machen.', optionen: [{ text: 'Ja, Spielstand löschen', onWahl: () => { deleteSave(); location.reload(); } }, { text: 'Zurück', haupt: true, onWahl: () => schliesseSzene() }] }) }, 'Neues Spiel'));

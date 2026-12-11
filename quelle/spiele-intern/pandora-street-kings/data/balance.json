@@ -322,10 +322,10 @@
    },
    "auto": {
     "name": "Auto",
-    "basis": 24,
-    "proTempo": 2,
+    "basis": 20,
+    "proTempo": 6,
     "proFahren": 0.3,
-    "max": 52,
+    "max": 120,
     "schnellstrasse": 1.6,
     "gasse": 0.6,
     "spritProKm": 0.1
@@ -364,9 +364,10 @@
    ]
   },
   "animation": {
-   "proSM": 0.15,
-   "min": 1.5,
-   "max": 8
+   "_info": "Echte Sekunden pro Spielminute Reise (Martin 10.12.: zu Fuß soll lange dauern, Rad schneller, Auto/Sportwagen deutlich schneller)",
+   "proSM": 0.5,
+   "min": 0.6,
+   "max": 35
   },
   "unauffaelligAufschlag": 0.5,
   "unterwegs": {

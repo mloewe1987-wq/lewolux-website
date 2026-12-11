@@ -1,9 +1,9 @@
 // Minimap und große Karte (Canvas). Punkt = Spieler, animierte Route, Suchkreis, Symbole.
-import { D, edgePoint } from './data.js';
-import { S } from './state.js';
-import { sterne, sternInfo, istOffen, istNacht } from './sim.js';
-import { ortSymbol, ortFarbe, ORT_KUERZEL } from './art.js';
-import { aktiveQuestZiele, kartenZieleDetail } from './game.js';
+import { D, edgePoint } from '../kern/data.js';
+import { S } from '../kern/state.js';
+import { sterne, sternInfo, istOffen, istNacht } from '../kern/sim.js';
+import { ortSymbol, ortFarbe, ORT_KUERZEL } from '../kern/art.js';
+import { aktiveQuestZiele, kartenZieleDetail } from '../kern/game.js';
 
 const ZOOM = [1 / 1.6, 1 / 4, 1 / 10]; // px pro Meter (3 Stufen)
 export class MapView {

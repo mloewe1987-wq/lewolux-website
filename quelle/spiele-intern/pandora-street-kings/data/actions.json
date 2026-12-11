@@ -61,7 +61,7 @@
   {
    "id": "terminal_job",
    "text": "Schicht als Hafenarbeiter",
-   "sub": "Schichtjob · ab Stärke 25",
+   "sub": "Schichtjob · ab Stärke 20",
    "orte": [
     "KAI-02"
    ],

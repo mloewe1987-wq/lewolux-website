@@ -1,56 +1,74 @@
-// Start: Daten laden, Titel, Charakter-Erstellung, Prolog, Offline-Fortschritt
-import { D, loadData } from './data.js';
-import { S, setState, newState, loadSaved, save, importSave } from './state.js';
-import { el, esc, fill } from './util.js';
+// Handy-Variante (Hochformat): Start, Titel, Charakter-Erstellung. Spiellogik kommt aus ../kern/ (spiel.js, handlung.js …).
+// Debug-/Test-Zugang window.PSK: für Release DEBUG_ZUGANG = false setzen (dann wird window.PSK nach dem Laden entfernt).
+const DEBUG_ZUGANG = false;
+import { D } from '../kern/data.js';
+import { S } from '../kern/state.js';
+import { el, esc, fill } from '../kern/util.js';
+import { setzeAnsicht } from '../kern/ansicht.js';
+import { ladeSpiel, gespeicherterStand, fortsetzen, neuesSpiel, importieren } from '../kern/spiel.js';
 import * as ui from './ui.js';
-import * as G from './game.js';
+import * as comic from './comic.js';
 import { initInput, fokusReset } from './input.js';
-import { avatarSVG, ICON } from './art.js';
-import * as M from './mission.js';
-import * as AK from './aktivitaeten.js';
-import { initAudio, spieleMusik } from './audio.js';
-import { fuelle, PFAD } from './assets.js';
+import { initWiki, oeffneWiki, wikiZurueck, wikiOffen } from './wiki-ansicht.js';
+import { avatarSVG, ICON } from '../kern/art.js';
+import { spieleMusik, sfx } from '../kern/audio.js';
+import { fuelle, PFAD } from '../kern/assets.js';
 
 const $ = s => document.querySelector(s);
 
+// Darstellung beim Kern anmelden (Schnittstelle kern → Variante, docs/80-technik.md „Varianten-Architektur“)
+setzeAnsicht({
+  refresh: ui.refresh, toast: ui.toast, szene: ui.szene, schliesseSzene: ui.schliesseSzene, szeneOffen: ui.szeneOffen, ergebnis: ui.ergebnis,
+  geldFlug: ui.geldFlug, ticker: ui.ticker, reiseStart: ui.reiseStart, reiseEnde: ui.reiseEnde, animiere: ui.animiere,
+  oeffneKarte: ui.oeffneKarte, zeigeAutos: ui.zeigeAutos, laden: ui.laden, garage: ui.garage, hehler: ui.hehler, lackiererei: ui.lackiererei,
+  inventar: ui.inventar, startSpielUI: ui.startSpielUI,
+  jobFortschritt: ui.jobFortschritt,
+  nachItem: () => { if (!$('#blatt').hidden && $('#blatt .filter')) ui.inventar(); },
+  comic: { oeffne: comic.oeffne, zeige: comic.zeige, schliesse: comic.schliesse, offen: comic.offen, platzhalter: comic.platzhalter },
+});
+
+// Klick-Geräusche je Button-Art (kennt die CSS-Klassen dieser Variante)
+function klickKlaenge() {
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button, label.btn'); if (!b || b.disabled) return;
+    if (b.dataset.sfx) return sfx(b.dataset.sfx);
+    if (b.matches('.tab')) return sfx('tab');
+    if (b.matches('.zu, .zurueck')) return sfx('zurueck');
+    if (b.matches('.kat-QU, .qb, .app')) return sfx('oeffnen');
+    if (b.matches('.kat-FA')) return sfx('sireneKurz');
+    if (b.matches('.modus')) return; // Reise-Start spielt eigenes Geräusch
+    sfx('tap');
+  }, true);
+}
+
 async function boot() {
-  try { await loadData(); } catch (e) { $('#screen-title').innerHTML = `<div class="fehler">Daten konnten nicht geladen werden (${esc(e.message)}). Starte das Spiel über einen Webserver, z. B. <code>python3 -m http.server</code>.</div>`; throw e; }
+  try { await ladeSpiel(); } catch (e) { $('#screen-title').innerHTML = `<div class="fehler">Daten konnten nicht geladen werden (${esc(e.message)}). Starte das Spiel über einen Webserver, z. B. <code>python3 -m http.server</code>.</div>`; throw e; }
+  if (DEBUG_ZUGANG) window.PSK.ui = ui; // Test-Zugriff auf die Handy-Darstellung
+  else delete window.PSK;
   await document.fonts?.ready;
-  initAudio();
-  M.verbinde(G, ui);
-  initInput({ karte: () => S && !$('#screen-game').hidden && ui.oeffneKarte(), handy: () => S && !$('#screen-game').hidden && ui.handy(), tab: d => S && ui.naechsterTab(d), zoom: f => ui.zoomMinimap(f), schliesseBlatt: () => ui.schliesseBlatt(), inventar: () => S && ui.inventar(), zurueck: () => ui.setTab('hier') });
+  klickKlaenge();
+  // Wiki: „Auf Karte zeigen“ nur im laufenden Spiel (schließt Handy/Blatt, öffnet die große Karte mit Ziel)
+  initWiki({ imSpiel: () => !!S && !$('#screen-game').hidden, karte: ortId => { if (!$('#blatt').hidden) ui.schliesseBlatt(); ui.oeffneKarte({ ziel: D.place.get(ortId) }); } });
+  initInput({ wiki: () => { if (!wikiOffen() && $('#comic').hidden && $('#szene').hidden) oeffneWiki(); }, wikiZurueck: () => wikiZurueck(), karte: () => S && !$('#screen-game').hidden && ui.oeffneKarte(), handy: () => S && !$('#screen-game').hidden && ui.handy(), tab: d => S && ui.naechsterTab(d), zoom: f => ui.zoomMinimap(f), schliesseBlatt: () => ui.schliesseBlatt(), inventar: () => S && ui.inventar(), zurueck: () => ui.setTab('hier') });
   titel();
-  setInterval(() => { if (S) ui.jobTick(); }, 1000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S) save(true); });
-  window.addEventListener('pagehide', () => S && save(true));
-  window.PSK = { get S() { return S; }, D, G, ui, M, AK, save }; // Debug/Test-Zugriff
 }
 
 function titel() {
   const t = $('#screen-title'); t.hidden = false; $('#screen-game').hidden = true;
-  const gespeichert = loadSaved();
+  const gespeichert = gespeicherterStand();
   t.innerHTML = ''; spieleMusik('titel_thema');
   const hg = el('div', { class: 'titel-bild' }); t.append(hg); fuelle(hg, PFAD.titel(), '', 'Titelbild');
   t.append(el('div', { class: 'titel' },
     el('div', { class: 'logo' }, el('span', { class: 'l1' }, 'PANDORA'), el('span', { class: 'l2' }, 'STREET KINGS')),
     el('div', { class: 'claim' }, 'Kein Deckel drauf. · San Moro'),
     el('div', { class: 'titel-btns' },
-      gespeichert ? el('button', { class: 'btn gross', 'data-nav': '', id: 'btn-weiter', onclick: () => weiter(gespeichert) }, `Weiterspielen · ${esc(gespeichert.spieler.name)}, Tag ${Math.floor(gespeichert.t / 1440) + 1}`) : null,
+      gespeichert ? el('button', { class: 'btn gross', 'data-nav': '', id: 'btn-weiter', onclick: () => fortsetzen(gespeichert) }, `Weiterspielen · ${esc(gespeichert.spieler.name)}, Tag ${Math.floor(gespeichert.t / 1440) + 1}`) : null,
       el('button', { class: 'btn gross gelb', 'data-nav': '', id: 'btn-neu', onclick: () => erstellung() }, 'Neues Spiel'),
-      el('label', { class: 'btn', 'data-nav': '' }, 'Spielstand importieren', el('input', { type: 'file', accept: '.ppsave,.txt,.json', onchange: async e => { try { const s = await importSave(await e.target.files[0].text()); weiter(s); } catch (err) { const f = t.querySelector('.import-fehler') || el('p', { class: 'import-fehler warnung', role: 'alert' }); f.textContent = 'Import fehlgeschlagen: ' + err.message; t.querySelector('.titel-btns').after(f); } } }))),
+      el('button', { class: 'btn', 'data-nav': '', id: 'btn-wiki', onclick: () => oeffneWiki() }, '📖 Wiki & Hilfe'),
+      el('label', { class: 'btn', 'data-nav': '' }, 'Spielstand importieren', el('input', { type: 'file', accept: '.ppsave,.txt,.json', onchange: async e => { try { const s = await importieren(await e.target.files[0].text()); fortsetzen(s); } catch (err) { const f = t.querySelector('.import-fehler') || el('p', { class: 'import-fehler warnung', role: 'alert' }); f.textContent = 'Import fehlgeschlagen: ' + err.message; t.querySelector('.titel-btns').after(f); } } }))),
     el('p', { class: 'ab18' }, 'Ab 16. Satire. Alle Figuren, Firmen und Orte sind erfunden. Straftaten nur als Spiel-Abstraktion.'),
     el('p', { class: 'version' }, 'Kapitel 1 · Version 0.2 · Lewolux Studio')));
   fokusReset();
-}
-
-function weiter(s) {
-  setState(s); M.registriereDyn();
-  // Offline-Fortschritt (GDD 10.4): nur Jobs, Weltuhr steht
-  const jetzt = Date.now(); s.echtzeitGespeichert = Math.max(s.echtzeitGespeichert || 0, Math.min(jetzt, s.echtzeitGespeichert || jetzt));
-  ui.startSpielUI(); M.tick();
-  const st = G.jobStatus();
-  if (st?.fertig) { const r = G.jobAbschliessen(false, true); ui.jobErgebnis(r); }
-  save(true);
 }
 
 // Charakter-Erstellung (GDD 13.9), 4 Schritte
@@ -99,14 +117,7 @@ function erstellung() {
   };
   render();
 }
-function start(opt) {
-  // Name säubern: keine Platzhalter-/HTML-Zeichen, keine Doppel-Leerzeichen
-  opt.name = String(opt.name || '').replace(/[{}<>]/g, '').replace(/\s+/g, ' ').trim() || 'Jacky';
-  const s = newState(opt); s.settings.waehrung = opt.waehrung; setState(s); save(true);
-  // Prolog P-01 startet direkt als Comic am Fähranleger (keine Extra-Panels mehr)
-  ui.startSpielUI(); M.tick(); save(true);
-  M.spiele('P-01');
-}
+const start = opt => neuesSpiel(opt);
 function prologBild(i) {
   const bg = ['#1b2a4a', '#67c3ff', '#2a2440'][i];
   const moewe = `<g transform="translate(250 40)"><path d="M0 20 Q20 0 40 20 Q60 0 80 20" stroke="#141018" stroke-width="5" fill="#fff"/><circle cx="40" cy="22" r="6" fill="#ffd23f" stroke="#141018" stroke-width="2"/></g>`;

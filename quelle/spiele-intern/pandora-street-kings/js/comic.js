@@ -1,10 +1,10 @@
 // Comic-Ansicht (Hochformat): Panel-Bild 4:5 oben, Sprechblasen/Erzählkasten als HTML-Overlay im Bild,
 // Entscheidungen im Daumenbereich darunter. Bilder laut Asset-Vertrag, sonst stilvoller Platzhalter.
-import { el, esc } from './util.js';
-import { fuelle } from './assets.js';
+import { el, esc } from '../kern/util.js';
+import { fuelle } from '../kern/assets.js';
 import { fokusReset } from './input.js';
-import * as sim from './sim.js';
-import { sfx } from './audio.js';
+import * as sim from '../kern/sim.js';
+import { sfx } from '../kern/audio.js';
 
 const $ = s => document.querySelector(s);
 let ro = null;

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-variante="handy">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="claude:search" content="Textbasiertes Gangster-Abenteuer im Comic-Stil für Erwachsene, spielbar im Hochformat. Man erkundet die Hafenstadt San Moro über eine Minimap, erledigt Missionen, Jobs und Autodiebstähle und liest die Story als Comic-Seiten. Ähnlich wie ein GTA als Text-Adventure.">
 <meta name="theme-color" content="#1a1424">
+<meta name="claude:search" content="Textbasiertes Gangster-Abenteuer im Comic-Stil (ab 16 Jahren), Handy-Fassung im Hochformat. Man erkundet die Hafenstadt San Moro über eine Minimap, erledigt Missionen, Jobs und Autodiebstähle und liest die Story als Comic-Seiten. Ähnlich wie ein GTA als Text-Adventure.">
 <title>Pandora Street Kings – Handy</title>
 <link rel="preload" href="fonts/bangers-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/nunito-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -35,6 +35,7 @@
     <nav id="quickbar"></nav>
   </section>
   <div id="blatt" class="blatt" hidden></div>
+  <div id="wiki" class="wiki" hidden role="dialog" aria-label="Wiki"></div>
   <div id="szene" hidden><div id="szene-box" class="szene-box" role="dialog" aria-modal="true"></div></div>
   <div id="comic" hidden></div>
   <div id="ticker" hidden></div>
@@ -45,7 +46,7 @@
  <div style="max-width:420px;width:100%;background:#1b1626;border:3px solid #ffd23f;border-radius:18px;padding:22px;box-shadow:6px 6px 0 #000">
   <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px"><span style="flex:none;width:56px;height:56px;border-radius:10px;background:#1e88e5;color:#fff;display:grid;place-items:center;font:800 28px/1 system-ui;border:3px solid #fff" aria-label="Freigegeben ab 16 Jahren">16</span><b id="psk-h-t" style="font-size:20px;line-height:1.2">Pandora Street Kings<br><span style="font-size:15px;color:#ffd23f">Handy-Version · ab 16 Jahren</span></b></div>
   <p style="margin:0 0 8px;font-size:15px;line-height:1.45"><b>Inhalt:</b> Gewalt (comicartig, ohne Blut), Kriminalität, Alkohol, simuliertes Glücksspiel mit Spielgeld. Keine Käufe, keine Werbung.</p>
-  <p id="psk-pc" hidden style="margin:0 0 8px;font-size:15px;line-height:1.45;background:#2a2238;border-radius:10px;padding:10px"><b>Hinweis:</b> Diese Version ist fürs Handy gemacht (Android &amp; iPhone, hochkant). Eine eigene PC-Version folgt. Du kannst trotzdem schon spielen.</p>
+  <p id="psk-pc" hidden style="margin:0 0 8px;font-size:15px;line-height:1.45;background:#2a2238;border-radius:10px;padding:10px"><b>Hinweis:</b> Diese Version ist fürs Handy gemacht (Android &amp; iPhone, hochkant). Am PC spielst du besser die <b>PC-Version</b> (lewolux.de → Pandora Street Kings – PC-Version). Du kannst trotzdem hier spielen.</p>
   <button id="psk-ok" type="button" style="margin-top:10px;width:100%;min-height:48px;border:3px solid #000;border-radius:12px;background:#ffd23f;color:#000;font:800 17px system-ui;cursor:pointer">Ich bin mindestens 16 – Weiter</button>
  </div>
 </div>

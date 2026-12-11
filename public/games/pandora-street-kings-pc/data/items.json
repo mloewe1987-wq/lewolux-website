@@ -1,0 +1,774 @@
+{
+ "_info": "Items (GDD 5.4 / 14.8). typ: essen | werkzeug | kleidung | fahrzeug | beute | quest | sonstiges. wirkung.hunger = Hunger +, kcal für Kalorienbilanz.",
+ "items": {
+  "kiosk_riegel": {
+   "name": "Kiosk-Riegel",
+   "typ": "essen",
+   "preis": 2,
+   "stapel": 10,
+   "wirkung": {
+    "hunger": 10,
+    "kcal": 250
+   },
+   "text": "Schokolade, Erdnüsse, Reue."
+  },
+  "fischbroetchen": {
+   "name": "Krabbenbrötchen",
+   "typ": "essen",
+   "preis": 4,
+   "stapel": 5,
+   "wirkung": {
+    "hunger": 28,
+    "kcal": 450
+   },
+   "text": "Kalles Klassiker. Die Möwen wissen das auch."
+  },
+  "pommes": {
+   "name": "Pommes",
+   "typ": "essen",
+   "preis": 5,
+   "stapel": 5,
+   "wirkung": {
+    "hunger": 30,
+    "kcal": 700
+   },
+   "text": "Fettig, heiß, ehrlich."
+  },
+  "grillteller": {
+   "name": "Ćevapi-Teller",
+   "typ": "essen",
+   "preis": 9,
+   "stapel": 3,
+   "wirkung": {
+    "hunger": 55,
+    "kcal": 1100,
+    "protein": true
+   },
+   "text": "Dragans Grillteller. Zwiebeln inklusive, Freunde nicht."
+  },
+  "pizza": {
+   "name": "Pizza (ganze)",
+   "typ": "essen",
+   "preis": 10,
+   "stapel": 3,
+   "wirkung": {
+    "hunger": 60,
+    "kcal": 1600
+   },
+   "text": "Fett-Turbo mit Käse."
+  },
+  "pastel": {
+   "name": "Kaffee & Puddingtörtchen",
+   "typ": "essen",
+   "preis": 4,
+   "stapel": 5,
+   "wirkung": {
+    "hunger": 15,
+    "kcal": 350,
+    "schlaf": 8
+   },
+   "text": "Dona Fátimas Zuckerschock."
+  },
+  "pelmeni": {
+   "name": "Pelmeni (Packung)",
+   "typ": "essen",
+   "preis": 5,
+   "stapel": 6,
+   "wirkung": {
+    "hunger": 40,
+    "kcal": 700
+   },
+   "text": "Tiefgekühlt, unkaputtbar, satt."
+  },
+  "salat": {
+   "name": "Salat-Bowl",
+   "typ": "essen",
+   "preis": 9,
+   "stapel": 3,
+   "wirkung": {
+    "hunger": 30,
+    "kcal": 450,
+    "gesundheit": 1
+   },
+   "text": "Grün. Gesund. Traurig."
+  },
+  "protein_shake": {
+   "name": "Protein-Shake",
+   "typ": "essen",
+   "preis": 4,
+   "stapel": 5,
+   "wirkung": {
+    "hunger": 15,
+    "kcal": 300,
+    "protein": true
+   },
+   "text": "Schmeckt nach Vanille und Verzweiflung."
+  },
+  "energy": {
+   "name": "Stierblut Energy",
+   "typ": "essen",
+   "preis": 3,
+   "stapel": 5,
+   "wirkung": {
+    "hunger": 5,
+    "kcal": 150,
+    "schlaf": 20,
+    "crash": 25
+   },
+   "text": "Verleiht Hörner! Und Herzrasen."
+  },
+  "bier": {
+   "name": "Bier",
+   "typ": "essen",
+   "preis": 4,
+   "stapel": 6,
+   "wirkung": {
+    "hunger": 3,
+    "kcal": 200,
+    "rausch": 0.5
+   },
+   "text": "Flüssiges Brot, sagt der Wirt."
+  },
+  "wodka": {
+   "name": "Wodka Wolkow",
+   "typ": "essen",
+   "preis": 6,
+   "stapel": 3,
+   "wirkung": {
+    "hunger": 0,
+    "kcal": 100,
+    "rausch": 1
+   },
+   "text": "Olegs Hausmarke. Brennt doppelt."
+  },
+  "pfandbroetchen": {
+   "name": "Fundbrötchen",
+   "typ": "essen",
+   "preis": 0,
+   "stapel": 5,
+   "wirkung": {
+    "hunger": 10,
+    "kcal": 200,
+    "risiko": 0.1
+   },
+   "text": "Aus der Tonne. Fast unbenutzt."
+  },
+  "w1_buegel": {
+   "name": "Drahtbügel „König“",
+   "typ": "werkzeug",
+   "stufe": 1,
+   "preis": 20,
+   "illegal": true,
+   "stapel": 1,
+   "text": "Gebogener Draht mit Gummigriff und Panda-Aufkleber. Öffnet Schloss ★1. Von Jojo.",
+   "story": true
+  },
+  "w2_schlag": {
+   "name": "Schlagschlüssel-Set",
+   "typ": "werkzeug",
+   "stufe": 2,
+   "preis": 250,
+   "illegal": true,
+   "stapel": 1,
+   "text": "Erst ab Akt 2. Öffnet ★1–2.",
+   "story": true
+  },
+  "fahrrad_z01": {
+   "name": "Hollandrad „Oma Gesine“",
+   "typ": "fahrzeug",
+   "preis": 0,
+   "stapel": 1,
+   "text": "Geliehen. Korb, Klingel, Kindersitz. Fährt 16 km/h, wenn der Wind mitspielt."
+  },
+  "warnweste": {
+   "name": "Warnweste",
+   "typ": "kleidung",
+   "slot": "oberkoerper",
+   "preis": 15,
+   "stapel": 1,
+   "wirkung": {
+    "tarnung": 0.1
+   },
+   "text": "Mit Warnweste darfst du alles. Fast."
+  },
+  "wollmuetze": {
+   "name": "Wollmütze",
+   "typ": "kleidung",
+   "slot": "kopf",
+   "preis": 12,
+   "stapel": 1,
+   "wirkung": {
+    "tarnung": 0.1
+   },
+   "text": "Hafen-Chic. Juckt."
+  },
+  "trainingsanzug": {
+   "name": "Trainingsanzug „Viererstreifen“",
+   "typ": "kleidung",
+   "slot": "oberkoerper",
+   "preis": 45,
+   "stapel": 1,
+   "wirkung": {
+    "tarnung": 0.1,
+    "rufBET": 2
+   },
+   "text": "In Betonia trägt man Respekt in Polyester."
+  },
+  "kapuzenjacke": {
+   "name": "Kapuzenjacke grau",
+   "typ": "kleidung",
+   "slot": "oberkoerper",
+   "preis": 35,
+   "stapel": 1,
+   "wirkung": {
+    "tarnung": 0.1
+   },
+   "text": "Unsichtbarkeit für Anfänger."
+  },
+  "sonnenbrille": {
+   "name": "Sonnenbrille",
+   "typ": "beute",
+   "preis": 25,
+   "stapel": 5,
+   "text": "Aus einem Handschuhfach. Hat schon Kratzer."
+  },
+  "handy_geklaut": {
+   "name": "Fremdes Handy",
+   "typ": "beute",
+   "preis": 60,
+   "illegal": true,
+   "stapel": 5,
+   "text": "Sperrbildschirm: Ein Dackel im Pullover."
+  },
+  "pfandflaschen": {
+   "name": "Pfandflaschen",
+   "typ": "beute",
+   "preis": 1,
+   "stapel": 30,
+   "text": "Klimpert nach Kleingeld."
+  },
+  "turbo_ticket": {
+   "name": "Turbo-Ticket",
+   "typ": "sonstiges",
+   "preis": 0,
+   "stapel": 9,
+   "text": "Halbiert eine Job-Schicht. Nicht kaufbar."
+  },
+  "rubbellos": {
+   "name": "Rubbellos „Pandora Glück“",
+   "typ": "sonstiges",
+   "preis": 2,
+   "stapel": 10,
+   "text": "Die Chance ist klein. Die Hoffnung riesig."
+  },
+  "ev_plueschpanda": {
+   "name": "Plüschpanda",
+   "typ": "beute",
+   "preis": 5,
+   "text": "Aus einem Ereignis. Verkauf 5 je"
+  },
+  "ev_warnweste": {
+   "name": "Gesines alte Warnweste",
+   "typ": "kleidung",
+   "preis": 10,
+   "text": "Aus einem Ereignis. Gesines alte"
+  },
+  "ev_taschenmesser": {
+   "name": "Taschenmesser",
+   "typ": "beute",
+   "preis": 10,
+   "text": "Aus einem Ereignis. "
+  },
+  "ev_ibirne": {
+   "name": "iBirne",
+   "typ": "beute",
+   "preis": 60,
+   "text": "Aus einem Ereignis. Verkauf 60–140; 30 % Fake: 8"
+  },
+  "ev_goldring": {
+   "name": "Goldring",
+   "typ": "beute",
+   "preis": 40,
+   "text": "Aus einem Ereignis. "
+  },
+  "ev_foto_geldwaesche": {
+   "name": "Foto „Geldwäsche",
+   "typ": "beute",
+   "preis": 10,
+   "text": "Aus einem Ereignis. Erpressungs-Material für Nebenmissionen, F08 kauft es für ₭ 150"
+  },
+  "ev_regenschirm": {
+   "name": "Regenschirm",
+   "typ": "beute",
+   "preis": 10,
+   "text": "Aus einem Ereignis. bei Regen: Schlaf-Verbrauch normal,  "
+  },
+  "ev_salami": {
+   "name": "Salami",
+   "typ": "beute",
+   "preis": 10,
+   "text": "Aus einem Ereignis.  "
+  },
+  "ev_vespa_schluessel": {
+   "name": "Vespa-Schlüssel",
+   "typ": "beute",
+   "preis": 10,
+   "text": "Aus einem Ereignis. 24 Std. gültig, Fahrzeug ohne Check"
+  },
+  "ev_schluessel": {
+   "name": "Schlüssel",
+   "typ": "beute",
+   "preis": 10,
+   "text": "Aus einem Ereignis. Pfeilwerk 911½ A29 in der Marina-Tiefgarage, Aufbrechen nicht nötig, GPS aktiv, Hitze 40 nach Abfahrt"
+  },
+  "ev_uhr": {
+   "name": "Uhr",
+   "typ": "beute",
+   "preis": 300,
+   "text": "Aus einem Ereignis. Verkauf 300"
+  },
+  "ev_speicherkarte": {
+   "name": "Speicherkarte",
+   "typ": "beute",
+   "preis": 120,
+   "text": "Aus einem Ereignis. Famiglia zahlt ₭ 120, Lotus zahlt ₭ 120 für die Rückgabe; Wahl später"
+  },
+  "ev_handy": {
+   "name": "Handy",
+   "typ": "beute",
+   "preis": 60,
+   "text": "Aus einem Ereignis. "
+  },
+  "ev_goldketten": {
+   "name": "Goldketten",
+   "typ": "beute",
+   "preis": 200,
+   "text": "Aus einem Ereignis. Hehler: ₭ 200–400"
+  },
+  "ev_maehroboter": {
+   "name": "Mähroboter",
+   "typ": "beute",
+   "preis": 150,
+   "text": "Aus einem Ereignis. Verkauf ₭ 150"
+  },
+  "ev_luxusuhr": {
+   "name": "Luxusuhr",
+   "typ": "beute",
+   "preis": 250,
+   "text": "Aus einem Ereignis. Verkauf je 250"
+  },
+  "ev_sonnenbrille": {
+   "name": "Sonnenbrille",
+   "typ": "kleidung",
+   "preis": 10,
+   "text": "Aus einem Ereignis.  "
+  },
+  "ev_handtuch_prunkvoll": {
+   "name": "Handtuch „Prunkvoll",
+   "typ": "beute",
+   "preis": 15,
+   "text": "Aus einem Ereignis. Verkauf 15"
+  },
+  "ev_chantals_handy": {
+   "name": "Chantals Handy",
+   "typ": "beute",
+   "preis": 400,
+   "text": "Aus einem Ereignis. Erpressungsmaterial über 3 Promis,  ; Verkauf an Prof. Byte ₭ 400"
+  },
+  "ev_kiste_kokosnuesse": {
+   "name": "Kiste „Kokosnüsse",
+   "typ": "beute",
+   "preis": 180,
+   "text": "Aus einem Ereignis. Verkauf an Mama Ifeoma oder Hehler ₭ 180"
+  },
+  "ev_jacke": {
+   "name": "Jacke",
+   "typ": "kleidung",
+   "preis": 10,
+   "text": "Aus einem Ereignis. "
+  },
+  "ev_satellitenschuessel": {
+   "name": "Satellitenschüssel",
+   "typ": "beute",
+   "preis": 15,
+   "text": "Aus einem Ereignis. Verkauf 15 beim Schrott"
+  },
+  "ev_polizeifunk": {
+   "name": "Polizeifunk",
+   "typ": "beute",
+   "preis": 10,
+   "text": "Aus einem Ereignis. 3 Tage: Polizeifunk-Meldungen im Feed, Sichtung −10 %"
+  },
+  "ev_kluengel_kuli": {
+   "name": "Klüngel-Kuli",
+   "typ": "beute",
+   "preis": 10,
+   "text": "Aus einem Ereignis. "
+  },
+  "ev_laptop": {
+   "name": "Laptop",
+   "typ": "beute",
+   "preis": 250,
+   "text": "Aus einem Ereignis. Prof. Byte zahlt ₭ 250,  "
+  },
+  "ev_parkschein": {
+   "name": "Parkschein",
+   "typ": "beute",
+   "preis": 10,
+   "text": "Aus einem Ereignis. Luxusauto ohne Aufbruch, A11/A29/A32"
+  },
+  "ev_vertrag_kluengel_bau": {
+   "name": "Vertrag Klüngel-Bau",
+   "typ": "beute",
+   "preis": 300,
+   "text": "Aus einem Ereignis. F08 zahlt ₭ 300 für Rückgabe, Knüller ₭ 200 für Veröffentlichung"
+  },
+  "ev_aktenkoffer": {
+   "name": "Aktenkoffer",
+   "typ": "beute",
+   "preis": 30,
+   "text": "Aus einem Ereignis. Verkauf 30"
+  },
+  "ev_felgen": {
+   "name": "Felgen",
+   "typ": "beute",
+   "preis": 80,
+   "text": "Aus einem Ereignis. Verkauf 80"
+  },
+  "ev_autoradio": {
+   "name": "Autoradio",
+   "typ": "beute",
+   "preis": 30,
+   "text": "Aus einem Ereignis. Verkauf je 30"
+  },
+  "ev_polizei_taschenlampe": {
+   "name": "Polizei-Taschenlampe",
+   "typ": "beute",
+   "preis": 10,
+   "text": "Aus einem Ereignis. Tarnung bei Verkleidung +0,1, Gag"
+  },
+  "ev_kamera": {
+   "name": "Kamera",
+   "typ": "beute",
+   "preis": 150,
+   "text": "Aus einem Ereignis. Verkauf 150"
+  },
+  "ev_holo_karte": {
+   "name": "Holo-Karte",
+   "typ": "beute",
+   "preis": 0,
+   "text": "Aus einem Ereignis. Sammelobjekt; Verkauf 0, Erfolg „Pixelheld“"
+  },
+  "ev_ausweis": {
+   "name": "Ausweis",
+   "typ": "beute",
+   "preis": 15,
+   "text": "Aus einem Ereignis. Hehler 15, Akt 3: Papiere-Baustein"
+  },
+  "ev_flitzr_freifahrt": {
+   "name": "Flitzr-Freifahrt",
+   "typ": "beute",
+   "preis": 10,
+   "text": "Aus einem Ereignis. "
+  },
+  "ev_stierblut": {
+   "name": "Stierblut",
+   "typ": "beute",
+   "preis": 10,
+   "text": "Aus einem Ereignis. "
+  },
+  "ev_knoellchen_block": {
+   "name": "Knöllchen-Block",
+   "typ": "beute",
+   "preis": 10,
+   "text": "Aus einem Ereignis. Gag: Du kannst Autos von Gang-Bossen „verwarnen“, Ruf −2 bzw.  "
+  },
+  "ev_kopfgeld_liste": {
+   "name": "Kopfgeld-Liste",
+   "typ": "beute",
+   "preis": 10,
+   "text": "Aus einem Ereignis. zeigt, wer noch kommt"
+  },
+  "ev_taschenrechner": {
+   "name": "Taschenrechner",
+   "typ": "beute",
+   "preis": 10,
+   "text": "Aus einem Ereignis. "
+  },
+  "ev_moewenfeder": {
+   "name": "Möwenfeder",
+   "typ": "beute",
+   "preis": 10,
+   "text": "Aus einem Ereignis. "
+  },
+  "ev_knastpost": {
+   "name": "Knastpost",
+   "typ": "beute",
+   "preis": 100,
+   "text": "Aus einem Ereignis. Insasse auf der Insel zahlt ₭ 100 für Zustellung, oder Polizei zahlt ₭ 50 für Hinweis,  "
+  },
+  "falsche_truhe": {
+   "name": "Truhe mit Panda-Kopf",
+   "typ": "sonstiges",
+   "preis": 0,
+   "text": "Schwer, verschlossen, riecht nach Brand. Auf dem Boden: „Made in Lotushöfe“."
+  },
+  "sporttasche": {
+   "name": "Sporttasche mit Turnschuhen",
+   "typ": "beute",
+   "preis": 40,
+   "text": "Getragen. Riecht nach Ehrgeiz."
+  },
+  "tagebuch": {
+   "name": "Fremdes Tagebuch",
+   "typ": "beute",
+   "preis": 2,
+   "text": "„Liebes Tagebuch, heute hat mich wieder niemand verstanden.“"
+  },
+  "vergaser": {
+   "name": "Doppelvergaser (Ladanov 2107)",
+   "typ": "sonstiges",
+   "preis": 0,
+   "text": "Original. Mit Rost an den richtigen Stellen.",
+   "story": true
+  },
+  "panda_keks": {
+   "name": "Krümel & Söhne Panda-Keks",
+   "typ": "essen",
+   "preis": 3,
+   "wirkung": {
+    "hunger": 15,
+    "kcal": 220
+   },
+   "text": "Von Benny. Leicht zerbrochen."
+  },
+  "ingrids_schatz": {
+   "name": "Ingrids Schatz",
+   "typ": "sonstiges",
+   "preis": 0,
+   "text": "Glänzende Unterlegscheibe. Möwen-Beute #1.",
+   "sammel": true
+  },
+  "puddingtoertchen": {
+   "name": "Puddingtörtchen (Schachtel)",
+   "typ": "sonstiges",
+   "preis": 6,
+   "text": "Pastéis de nata. Zöllner lieben sie."
+  },
+  "moewen_koeder": {
+   "name": "Tüte Pommes (Köder)",
+   "typ": "sonstiges",
+   "preis": 4,
+   "text": "Kalt. Für Möwen trotzdem Kaviar."
+  },
+  "parmesan": {
+   "name": "Laib „Parmiggiano Originale (ECHT!)“",
+   "typ": "beute",
+   "preis": 10,
+   "text": "Riecht nach Turnschuh. Zwei G, drei Ausrufezeichen."
+  },
+  "panda_maske": {
+   "name": "Panda-Maske aus Pappe",
+   "typ": "kleidung",
+   "slot": "kopf",
+   "preis": 2,
+   "text": "Werbegeschenk. Hinten steht „Iss mich!“."
+  },
+  "fritten_gestaendnis": {
+   "name": "Raffkes Fritten-Geständnis",
+   "typ": "sonstiges",
+   "preis": 0,
+   "text": "Tonaufnahme. Wertvoller als jede Pommes.",
+   "story": true
+  },
+  "seekarte": {
+   "name": "Alte Seekarte",
+   "typ": "sonstiges",
+   "preis": 0,
+   "text": "Der Hafen vor 340 Jahren. Ein Kreuz vor dem Leuchtturm. Eine Kiste mit Panda-Kopf.",
+   "story": true
+  },
+  "abrissplaene": {
+   "name": "Abrisspläne Phase 1",
+   "typ": "sonstiges",
+   "preis": 0,
+   "text": "Kai rot schraffiert. Motel, Kutter, Anker eingekreist.",
+   "story": true
+  },
+  "ritter_aufnaeher": {
+   "name": "Aufnäher Ritterhelm",
+   "typ": "kleidung",
+   "slot": "jacke",
+   "preis": 0,
+   "text": "Rostige Ritter MC. Im Revier gern gesehen."
+  },
+  "moewen_botschaft": {
+   "name": "Möwen-Botschaft",
+   "typ": "sonstiges",
+   "preis": 0,
+   "text": "Ein gefalteter Zettel. Nicht lesen. Möwen merken das.",
+   "story": true
+  },
+  "feder_amulett": {
+   "name": "Feder-Amulett",
+   "typ": "kleidung",
+   "slot": "kopf",
+   "preis": 0,
+   "text": "Möwen klauen dir seltener das Essen."
+  },
+  "weste_wachsame_pandas": {
+   "name": "Weste „Wachsame Panda-Augen“",
+   "typ": "kleidung",
+   "slot": "jacke",
+   "preis": 0,
+   "text": "Bürgerwehr. Über jeden Verdacht erhaben."
+  },
+  "trillerpfeife": {
+   "name": "Trillerpfeife",
+   "typ": "sonstiges",
+   "preis": 1,
+   "text": "Für den Ernstfall. Oder für Möwen."
+  },
+  "schluessel_13": {
+   "name": "13er-Schlüssel",
+   "typ": "sonstiges",
+   "preis": 8,
+   "text": "Der Hausmeister wartet seit 1994 darauf."
+  },
+  "wartenummer_4711": {
+   "name": "Wartenummer 4711",
+   "typ": "sonstiges",
+   "preis": 0,
+   "text": "Sammelobjekt. Bedient wurde 0012.",
+   "sammel": true
+  },
+  "pandolino_anstecker": {
+   "name": "Pandolino-Anstecker",
+   "typ": "sonstiges",
+   "preis": 0,
+   "text": "Touristen melden dich seltener."
+  },
+  "flitzr_app": {
+   "name": "Flitzr-Scooter-App",
+   "typ": "fahrzeug",
+   "preis": 0,
+   "text": "Leih-Scooter überall. Code geknackt, frag nicht."
+  },
+  "lieferpaket": {
+   "name": "Lieferpaket",
+   "typ": "sonstiges",
+   "preis": 0,
+   "text": "Nicht reinschauen. Wirklich nicht."
+  },
+  "brummeier_felgen": {
+   "name": "4 Brummeier-Felgen",
+   "typ": "sonstiges",
+   "preis": 0,
+   "text": "Für einen Brautwagen mit Holzrädern."
+  },
+  "ev_flitzr_scooter": {
+   "name": "Geklauter Flitzr-Scooter",
+   "typ": "beute",
+   "preis": 25,
+   "text": "Aus einem Ereignis. Piept beleidigt, wenn man ihn trägt."
+  },
+  "ev_roller": {
+   "name": "Geklauter Roller",
+   "typ": "beute",
+   "preis": 120,
+   "text": "Aus einem Ereignis. Vespetta 50 oder Pizza-Roller – der Hehler fragt nicht."
+  },
+  "ev_verdaechtiges_paeckchen": {
+   "name": "Verdächtiges Päckchen",
+   "typ": "beute",
+   "preis": 10,
+   "text": "Aus einem Ereignis. Quest-Haken: Hafenratten oder Polizei suchen es"
+  },
+  "ev_alufolie": {
+   "name": "Alufolie",
+   "typ": "beute",
+   "preis": 10,
+   "text": "Aus einem Ereignis. kein Effekt"
+  },
+  "ev_eulenfeder": {
+   "name": "Eulenfeder",
+   "typ": "sonstiges",
+   "preis": 0,
+   "text": "Aus der Pixelhölle. Fühlt sich nach Glück an."
+  },
+  "pasta_nonna": {
+   "name": "Pasta della Nonna",
+   "typ": "essen",
+   "preis": 9,
+   "stapel": 3,
+   "wirkung": {
+    "hunger": 55,
+    "kcal": 1100,
+    "protein": true
+   },
+   "text": "Nonna Pinas Pasta. Man lobt sie, auch wenn keiner fragt."
+  }
+ },
+ "shops": {
+  "KAI-06": [
+   "kiosk_riegel",
+   "pelmeni",
+   "salat",
+   "energy",
+   "bier",
+   "protein_shake",
+   "moewen_koeder"
+  ],
+  "BET-03": [
+   "pelmeni",
+   "kiosk_riegel",
+   "energy",
+   "bier",
+   "wodka"
+  ],
+  "BET-02": [
+   "kiosk_riegel",
+   "energy",
+   "rubbellos",
+   "bier"
+  ],
+  "KAI-11": [
+   "warnweste",
+   "wollmuetze",
+   "kapuzenjacke"
+  ],
+  "BET-10": [
+   "trainingsanzug",
+   "kapuzenjacke"
+  ],
+  "KAI-07": [
+   "pastel",
+   "puddingtoertchen"
+  ],
+  "ROS-01": [
+   "w1_buegel"
+  ]
+ },
+ "typShops": {
+  "supermarkt": [
+   "kiosk_riegel",
+   "pelmeni",
+   "salat",
+   "energy",
+   "bier",
+   "protein_shake",
+   "moewen_koeder"
+  ],
+  "kiosk": [
+   "kiosk_riegel",
+   "energy",
+   "bier",
+   "rubbellos"
+  ],
+  "kleidung": [
+   "kapuzenjacke",
+   "wollmuetze",
+   "trainingsanzug"
+  ]
+ }
+}
