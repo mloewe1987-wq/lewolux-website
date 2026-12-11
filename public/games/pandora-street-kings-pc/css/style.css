@@ -786,3 +786,23 @@ body.gamepad .wiki-artikel :focus, body.tastatur .wiki-artikel :focus { box-shad
 .app-ic-emoji.wiki-ic { background: linear-gradient(145deg, #ffd23f, #ff7a1e) !important; }
 @media (max-width: 1400px) { .wiki-kopf::after { content: 'Esc = zurück · F1 = zu'; } .wiki-inhalt { padding: .8rem 1.3rem 2rem; } }
 @media (prefers-reduced-motion: reduce) { .wiki { animation: none; } }
+
+/* Figur mit Ausrüstung (Status, Inventar, Rucksack) */
+.figur { display: grid; grid-template-columns: minmax(96px, 36%) 1fr; gap: 8px; align-items: start; margin: 6px 10px 10px; }
+.liste .figur, #blatt .figur { margin: 2px 0 10px; }
+.figur-bild { border: 2.5px solid var(--ink); border-radius: 10px; background: radial-gradient(circle at 50% 30%, #4a3a68, #1d1529 72%); aspect-ratio: 1 / 2; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: var(--schatten); }
+.figur-bild img.asset { width: 100%; height: 100%; object-fit: contain; }
+.figur-bild svg { width: 100%; height: 100%; }
+.figur-slots { display: grid; grid-template-columns: 1fr; gap: 4px; }
+.fslot { display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 3px 6px; border: 2px solid var(--ink); border-radius: 8px; background: var(--panel2); text-align: left; color: inherit; font: inherit; }
+.fslot.frei { opacity: .5; border-style: dashed; }
+.fslot.an { cursor: pointer; box-shadow: var(--schatten); }
+.fslot .inv-ic { width: 28px; height: 28px; flex: 0 0 28px; }
+.fslot-t { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
+.fslot-t small { font-size: .62em; opacity: .75; text-transform: uppercase; letter-spacing: .04em; }
+.fslot-t b { font-size: .8em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.invslot.getragen { border-color: var(--gelb); }
+.invslot .trag { position: absolute; top: 2px; left: 5px; font-style: normal; font-weight: 900; color: var(--gelb); font-size: .8em; }
+/* Desktop: Figur nicht größer als nötig (Werte/Rucksack bleiben im Blick) */
+.figur { grid-template-columns: clamp(8rem, 11vw, 13rem) minmax(0, 26rem); }
+.fslot .inv-ic { width: 1.9rem; height: 1.9rem; flex-basis: 1.9rem; }

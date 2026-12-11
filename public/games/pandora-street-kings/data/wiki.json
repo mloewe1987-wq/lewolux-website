@@ -212,7 +212,7 @@
     "- **Obere Leiste:** Wochentag und Uhrzeit (bei Zeitlimit ein ⏱-Countdown), Wetter, Fahndungssterne, Bargeld und Konto.",
     "- **Minimap:** dein Punkt, Straßen, Orte, Quest-Sterne (Gold = Story, Weiß = Nebenmission, ! = Angebot), bei Fahndung der rote Suchkreis. Antippen öffnet die große [[karte]].",
     "- **Reiter:** Hier, Quests, Fahndung, Inventar, Nähe, Status. Siehe [[reiter]].",
-    "- **Mitte:** der Inhalt des Reiters – meistens die Aktionsliste. Rechts daneben dein Avatar mit Körperform, Gewicht und Zuständen (z. B. „Müde“, „Betrunken 1“).",
+    "- **Mitte:** der Inhalt des Reiters – meistens die Aktionsliste. Rechts daneben dein Avatar mit Körperform, getragener Kleidung und Ausrüstung ([[kleidung]]), Gewicht und Zuständen (z. B. „Müde“, „Betrunken 1“).",
     "- **Werte-Leiste:** ❤ Gesundheit · 💪 Stärke · 🏃 Fitness · ⚡ Ausdauer · 😴 Schlaf · 🍔 Satt. Unter 25 blinkt Schlaf, Satt oder Gesundheit. Siehe [[werte]].",
     "- **Schnellleiste:** Karte, Handy, Garage, Rucksack, Menü.",
     "",
@@ -1994,9 +1994,9 @@
   },
   {
    "id": "kleidung",
-   "titel": "Kleidung & Tarnung",
+   "titel": "Kleidung, Ausrüstung & Avatar",
    "kategorie": "laeden",
-   "kurz": "Klamotten machen Leute. Und unauffällig.",
+   "kurz": "Was du trägst, sieht man – und es hilft beim Abtauchen.",
    "stichworte": [
     "kleidung",
     "klamotten",
@@ -2004,14 +2004,29 @@
     "tarnung",
     "anziehen",
     "warnweste",
-    "kapuze"
+    "kapuze",
+    "avatar",
+    "ausrüstung",
+    "sonnenbrille",
+    "mütze",
+    "tasche",
+    "figur",
+    "ausziehen"
    ],
    "text": [
     "Kleidung hat zwei Zwecke: Sie sieht gut aus (na ja) und hilft beim [[abtauchen]].",
     "",
     "{{kleidung}}",
     "",
-    "- Anziehen: im Rucksack auf das Teil tippen → „Anziehen“.",
+    "## Auf dem Avatar sichtbar",
+    "Alles, was du trägst, siehst du sofort auf deiner Figur – passend zu Mann/Frau und deiner Körperform. Jeder Platz am Körper hat genau ein Teil:",
+    "",
+    "{{ausruestung}}",
+    "",
+    "- Anziehen: im Rucksack auf das Teil tippen → „Anziehen“, „Aufsetzen“, „Umhängen“ oder „In die Hand nehmen“. Nochmal antippen → ausziehen bzw. abnehmen.",
+    "- Ein neues Teil auf demselben Platz ersetzt das alte (z. B. Panda-Maske statt Wollmütze). Verschiedene Plätze lassen sich kombinieren: Mütze + Sonnenbrille + Kapuzenjacke + Sporttasche geht.",
+    "- Status, Inventar-Reiter und Rucksack zeigen deine Figur groß mit allen Plätzen. Getragenes ist im Rucksack mit ✓ markiert.",
+    "- Verkaufst oder verlierst du ein Teil (z. B. bei einer [[festnahme]]), verschwindet es auch vom Avatar.",
     "- Bei Fahndung gibt es mit Klamotten im Rucksack die Aktion **Kleidung wechseln**: Tarnung +30 %.",
     "- Manche Kleidung bekommst du nur in Missionen oder Ereignissen."
    ]
@@ -2032,7 +2047,7 @@
    "text": [
     "Der Rucksack (Schnellleiste oder Controller-Ansicht-Taste) hat Filter: Alles, Werkzeug, Essen, Kleidung, Beute, Fahrzeug.",
     "",
-    "- **Antippen** zeigt das Item: essen, anziehen, rubbeln.",
+    "- **Antippen** zeigt das Item: essen, anziehen/umhängen, rubbeln. Was du trägst, ist mit ✓ markiert und auf deinem Avatar zu sehen ([[kleidung]]).",
     "- **Werkzeug:** bestimmt, welche Autos du knacken kannst ([[werkzeug]]).",
     "- **Beute** (Sonnenbrillen, Handys, Fundsachen) verkaufst du bei Harry im [[karte:ROS-03|Pfandhaus Hosentasche]] für etwas mehr als den halben Wert.",
     "- **Illegale** Sachen sind bei einer [[festnahme]] weg. Werkzeug und Story-Gegenstände bleiben.",

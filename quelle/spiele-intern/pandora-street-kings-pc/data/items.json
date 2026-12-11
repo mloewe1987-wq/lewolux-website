@@ -1,5 +1,5 @@
 {
- "_info": "Items (GDD 5.4 / 14.8). typ: essen | werkzeug | kleidung | fahrzeug | beute | quest | sonstiges. wirkung.hunger = Hunger +, kcal für Kalorienbilanz.",
+ "_info": "Items (GDD 5.4 / 14.8). typ: essen | werkzeug | kleidung | fahrzeug | beute | quest | sonstiges. wirkung.hunger = Hunger +, kcal für Kalorienbilanz. slot (tragbar): oberkoerper | jacke | hals | augen | kopf | tasche | hand – je Slot ein Item (S.spieler.outfit), sichtbar als Avatar-Ebene img/avatar/outfit/{ebene|id}_{g}_{stufe}.webp.",
  "items": {
   "kiosk_riegel": {
    "name": "Kiosk-Riegel",
@@ -156,6 +156,7 @@
   "w1_buegel": {
    "name": "Drahtbügel „König“",
    "typ": "werkzeug",
+   "slot": "hand",
    "stufe": 1,
    "preis": 20,
    "illegal": true,
@@ -166,6 +167,7 @@
   "w2_schlag": {
    "name": "Schlagschlüssel-Set",
    "typ": "werkzeug",
+   "slot": "hand",
    "stufe": 2,
    "preis": 250,
    "illegal": true,
@@ -228,6 +230,7 @@
   "sonnenbrille": {
    "name": "Sonnenbrille",
    "typ": "beute",
+   "slot": "augen",
    "preis": 25,
    "stapel": 5,
    "text": "Aus einem Handschuhfach. Hat schon Kratzer."
@@ -270,6 +273,8 @@
   "ev_warnweste": {
    "name": "Gesines alte Warnweste",
    "typ": "kleidung",
+   "ebene": "warnweste",
+   "slot": "oberkoerper",
    "preis": 10,
    "text": "Aus einem Ereignis. Gesines alte"
   },
@@ -358,8 +363,10 @@
    "text": "Aus einem Ereignis. Verkauf je 250"
   },
   "ev_sonnenbrille": {
-   "name": "Sonnenbrille",
+   "name": "Pilotenbrille",
    "typ": "kleidung",
+   "ebene": "sonnenbrille_pilot",
+   "slot": "augen",
    "preis": 10,
    "text": "Aus einem Ereignis.  "
   },
@@ -384,6 +391,8 @@
   "ev_jacke": {
    "name": "Jacke",
    "typ": "kleidung",
+   "ebene": "jacke",
+   "slot": "oberkoerper",
    "preis": 10,
    "text": "Aus einem Ereignis. "
   },
@@ -516,6 +525,7 @@
   "sporttasche": {
    "name": "Sporttasche mit Turnschuhen",
    "typ": "beute",
+   "slot": "tasche",
    "preis": 40,
    "text": "Getragen. Riecht nach Ehrgeiz."
   },
@@ -572,7 +582,10 @@
    "typ": "kleidung",
    "slot": "kopf",
    "preis": 2,
-   "text": "Werbegeschenk. Hinten steht „Iss mich!“."
+   "text": "Werbegeschenk. Hinten steht „Iss mich!“.",
+   "verdeckt": [
+    "augen"
+   ]
   },
   "fritten_gestaendnis": {
    "name": "Raffkes Fritten-Geständnis",
@@ -612,13 +625,14 @@
   "feder_amulett": {
    "name": "Feder-Amulett",
    "typ": "kleidung",
-   "slot": "kopf",
+   "slot": "hals",
    "preis": 0,
    "text": "Möwen klauen dir seltener das Essen."
   },
   "weste_wachsame_pandas": {
    "name": "Weste „Wachsame Panda-Augen“",
    "typ": "kleidung",
+   "ebene": "weste_pandas",
    "slot": "jacke",
    "preis": 0,
    "text": "Bürgerwehr. Über jeden Verdacht erhaben."

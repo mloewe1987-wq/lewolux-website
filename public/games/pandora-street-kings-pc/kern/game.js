@@ -11,6 +11,7 @@ import * as H from './handlung.js';
 import * as M from './mission.js';
 import * as AK from './aktivitaeten.js';
 import { sfx } from './audio.js';
+import * as O from './outfit.js';
 
 const B = () => D.B;
 const T = txt => fill(txt, platzhalterCtx());
@@ -75,7 +76,7 @@ export function streifeHier() {
 // ======================= Werkzeug =======================
 export function werkzeugStufe() { let w = 0; for (const [id, n] of Object.entries(S.inventar)) if (n > 0 && D.item[id]?.typ === 'werkzeug') w = Math.max(w, D.item[id].stufe); return w; }
 export const hatItem = id => (S.inventar[id] || 0) > 0;
-export function gibItem(id, n = 1) { S.inventar[id] = Math.max(0, (S.inventar[id] || 0) + n); if (!S.inventar[id]) delete S.inventar[id]; }
+export function gibItem(id, n = 1) { S.inventar[id] = Math.max(0, (S.inventar[id] || 0) + n); if (!S.inventar[id]) { delete S.inventar[id]; O.aufraeumen(); } }
 
 // ======================= Hier & jetzt =======================
 export function aktionsliste() {
@@ -635,8 +636,8 @@ export function fahndungsAktionen(st) {
   const eigen = (o && (garageMiete(o.id) || (S.wohnung[o.id] >= sim.tag()))) || o?.id === 'KAI-04';
   const versteck = eigen ? 'bude' : tags.includes('versteck') ? 'gross' : tags.includes('versteck_klein') || tags.includes('versteck_auto') ? 'klein' : null;
   if (versteck) out.push({ id: 'fa_verstecken', kat: 'FA', text: 'Verstecken (30 Min)', sub: versteck === 'bude' ? 'Eigene Bude · Abbau ×4' : versteck === 'gross' ? 'Sicheres Versteck · Abbau ×3' : 'Kleines Versteck', gewicht: 20, run: () => { ui.toast('Du hältst die Luft an und zählst Fliesen.'); nachAktion(B().zeitkosten.verstecken, { versteck }); } });
-  const kleid = Object.keys(S.inventar).find(id => D.item[id]?.typ === 'kleidung' && S.spieler.outfit[D.item[id].slot] !== id);
-  if (kleid && !S.fahndung.tarnArten.includes('kleidung')) out.push({ id: 'fa_kleidung', kat: 'FA', text: 'Kleidung wechseln', sub: D.item[kleid].name + ' · Tarnung +30 %', gewicht: 15, run: () => { S.spieler.outfit[D.item[kleid].slot] = kleid; S.fahndung.tarnArten.push('kleidung'); S.fahndung.tarnung = Math.min(B().fahndung.tarnungMax, S.fahndung.tarnung + B().fahndung.tarnung.kleidung); ui.toast('Neue Klamotten, neuer Mensch. Fast.'); nachAktion(5, { kein: true }); } });
+  const kleid = Object.keys(S.inventar).find(id => D.item[id]?.typ === 'kleidung' && O.tragbar(id) && !O.getragen(id));
+  if (kleid && !S.fahndung.tarnArten.includes('kleidung')) out.push({ id: 'fa_kleidung', kat: 'FA', text: 'Kleidung wechseln', sub: D.item[kleid].name + ' · Tarnung +30 %', gewicht: 15, run: () => { O.anziehen(kleid); S.fahndung.tarnArten.push('kleidung'); S.fahndung.tarnung = Math.min(B().fahndung.tarnungMax, S.fahndung.tarnung + B().fahndung.tarnung.kleidung); ui.toast('Neue Klamotten, neuer Mensch. Fast.'); nachAktion(5, { kein: true }); } });
   if (tags.includes('hinterausgang')) out.push({ id: 'fa_hinten', kat: 'FA', text: 'Hinterausgang nehmen', sub: '100 m ohne Sichtung', gewicht: 10, run: () => { const n = nachbarPos(120); S.pos = n; ui.toast('Durch die Küche, vorbei an einem verdutzten Koch, raus in den Hof.'); nachAktion(3, { kein: true }); } });
   if (zeugenWert(o) >= B().fahndung.mengeZeugenMin * 0.6 && ['tag', 'abend'].includes(sim.phaseId())) out.push({ id: 'fa_menge', kat: 'FA', text: 'In der Menge abtauchen', sub: 'Sichtung −50 % für 30 Min', gewicht: 5, run: () => { S.fahndung.mengeBis = S.t + 30; ui.toast('Du wirst eins mit Kapuzen, Einkaufstüten und Touristen.'); nachAktion(5, { kein: true }); } });
   return out;
@@ -744,6 +745,7 @@ export function festnahme(text, onEnde, strafeExtra = 0) {
   const weg = [];
   // Werkzeuge und Story-Gegenstände bleiben (sonst Sackgasse, Abnahmetest 94 B1)
   for (const id of Object.keys(S.inventar)) if (D.item[id]?.illegal && !D.item[id].story && D.item[id].typ !== 'werkzeug') { weg.push(D.item[id].name); delete S.inventar[id]; }
+  O.aufraeumen();
   const heiss = S.autos.filter(a => a.gestohlen && a.ort?.edge === S.pos.edge && !a.ort.garage);
   heiss.forEach(a => { S.autos.splice(S.autos.indexOf(a), 1); weg.push(autoName(a)); });
   p.vorstrafen++; p.strafregister += st * F.registerProStern + Math.round(S.fahndung.fp / F.registerFPTeiler);

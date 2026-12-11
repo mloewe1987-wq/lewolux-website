@@ -10,6 +10,7 @@ import * as M from './mission.js';
 import * as AK from './aktivitaeten.js';
 import { V } from './ansicht.js';
 import { carSVG } from './art.js';
+import * as O from './outfit.js';
 import { sfx, spieleMusik, senderDatei } from './audio.js';
 
 // Text mit vollem Platzhalter-Kontext (Name, Geschlecht, Viertel, Straße, Ort, Auto …); Reste {…} werden nie angezeigt
@@ -119,13 +120,14 @@ export function itemKarte(id) {
   const danach = () => V.nachItem?.();
   if (it.typ === 'essen') opts.push({ text: 'Essen / Trinken', onWahl: () => { G.gibItem(id, -1); const x = sim.essen(id) || ''; V.schliesseSzene(); V.toast(it.name + ' weg. ' + x); G.nachAktion(5); danach(); } });
   if (id === 'rubbellos') opts.push({ text: 'Rubbeln', onWahl: () => { V.schliesseSzene(); G.rubbellos(true); danach(); } });
-  if (it.typ === 'kleidung') opts.push({ text: S.spieler.outfit[it.slot] === id ? 'Ausziehen' : 'Anziehen', onWahl: () => { S.spieler.outfit[it.slot] = S.spieler.outfit[it.slot] === id ? null : id; V.schliesseSzene(); G.nachAktion(3, { kein: true }); danach(); } });
+  if (O.tragbar(id)) opts.push({ text: O.anziehText(id), sub: O.SLOT_NAME[it.slot] + (S.spieler.outfit?.[it.slot] && !O.getragen(id) ? ' · statt ' + D.item[S.spieler.outfit[it.slot]].name : ''), onWahl: () => { O.umschalten(id); V.schliesseSzene(); G.nachAktion(it.typ === 'kleidung' ? 3 : 1, { kein: true }); danach(); } });
   opts.push({ text: 'Schließen', onWahl: () => V.schliesseSzene() });
   V.szene({ titel: it.name, text: T(it.text || '') + (it.preis ? `\nWert ~${sim.geldText(it.preis)}` : '') + (it.illegal && !it.story && it.typ !== 'werkzeug' ? '\nIllegal – bei Festnahme weg.' : ''), optionen: opts });
 }
 // Items im Rucksack (optional nach Typ gefiltert): [{ id, item, anzahl }]
 export const rucksack = filter => Object.keys(S.inventar).filter(id => S.inventar[id] > 0 && D.item[id] && (!filter || D.item[id].typ === filter)).map(id => ({ id, item: D.item[id], anzahl: S.inventar[id] }));
-export const angezogen = () => Object.values(S.spieler.outfit).filter(Boolean).map(id => D.item[id].name);
+export const angezogen = () => O.angezogenNamen();
+export { ebenenPfade as avatarEbenen, getragen, SLOTS, SLOT_NAME } from './outfit.js';
 
 // ---------- Läden ----------
 // Läden ohne eigenes Sortiment bekommen das Standard-Sortiment ihres Typs (Supermarkt, Kiosk, Kleidung)

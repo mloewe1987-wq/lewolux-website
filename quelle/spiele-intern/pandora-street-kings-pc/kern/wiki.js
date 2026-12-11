@@ -180,6 +180,11 @@ export const BAUSTEINE = {
   kleidung() {
     return [liste(Object.values(D.item).filter(i => i.typ === 'kleidung' && i.preis > 0 && !i.name.startsWith('Gesines')).map(i => [F(i.name), X(` · ${geld(i.preis)}${i.wirkung?.tarnung ? ' · Tarnung' : ''} · ${i.text}`)]))];
   },
+  ausruestung() {
+    // Alles mit „slot“ in items.json ist tragbar und auf dem Avatar sichtbar (outfit.js). Reihenfolge = Zeichenreihenfolge.
+    const SL = [['oberkoerper', 'Oberkörper'], ['jacke', 'Weste/Aufnäher'], ['hals', 'Hals'], ['kopf', 'Kopf'], ['augen', 'Augen'], ['tasche', 'Tasche'], ['hand', 'Hand']];
+    return [liste(SL.map(([s, n]) => [F(n + ': '), X([...new Set(Object.values(D.item).filter(i => i.slot === s).map(i => i.name))].join(', ') || '–')]))];
+  },
   hehler() {
     const H = D.B.hehler;
     return [liste(Object.entries(H).filter(([k, v]) => /^[A-Z]{3}-\d\d$/.test(k) && v.name).map(([ort, h]) => [F(h.name), X(' · '), K(ort), X(` · nimmt Schloss bis ${'★'.repeat(h.maxSchloss)}${h.ueberSchlossFaktor ? ' (darüber: „Export Ost“ mit Abschlag)' : ''} · höchstens ${h.tageslimit} Autos pro Tag`)]))];

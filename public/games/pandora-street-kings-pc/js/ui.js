@@ -12,7 +12,7 @@ import { MapView, ZOOMSTUFEN } from './map.js';
 import { carSVG, avatarSVG, ortSVG, ICON, WETTER_ICON, ORT_KUERZEL, ortFarbe, ortSymbol } from '../kern/art.js';
 import { naechstePos } from '../kern/graph.js';
 import { fokusReset } from './input.js';
-import { fuelle, PFAD, ortPfade } from '../kern/assets.js';
+import { fuelle, fuelleAvatar, PFAD, ortPfade } from '../kern/assets.js';
 import * as M from '../kern/mission.js';
 import { sfx, einst, speichereEinst, SENDER } from '../kern/audio.js';
 import { oeffneWiki, schliesseWiki, wikiOffen } from './wiki-ansicht.js';
@@ -110,7 +110,24 @@ function avatar() {
   const sp = S.spieler;
   $('#avatar').innerHTML = `<div class="av-bild"></div><div class="av-name">${esc(caps(sp.name))}</div><div class="av-st">${sim.stufeName()} · ${String(sim.gewicht()).replace(".", ",")} kg</div>` +
     `<div class="av-z">${sim.zustaende().map(([t, c]) => `<span class="chip ${c}">${t}</span>`).join('')}</div>`;
-  fuelle($('#avatar .av-bild'), PFAD.avatar(sp.geschlecht, sp.koerperstufe), avatarSVG(sp, { label: sim.stufeName() }), 'Avatar');
+  fuelleAvatar($('#avatar .av-bild'), PFAD.avatar(sp.geschlecht, sp.koerperstufe), H.avatarEbenen(sp), avatarSVG(sp, { label: sim.stufeName() }), 'Avatar');
+}
+
+// Figur mit Ausrüstung (Status, Inventar, Rucksack): Avatar mit allen getragenen Ebenen + Liste der Slots.
+// Getragenes antippen öffnet die Item-Karte (dort Ausziehen/Abnehmen); leere Slots sind keine Knöpfe (Controller springt drüber).
+function figurBlock() {
+  const sp = S.spieler;
+  const box = el('div', { class: 'figur' });
+  const bild = el('div', { class: 'figur-bild' });
+  fuelleAvatar(bild, PFAD.avatar(sp.geschlecht, sp.koerperstufe), H.avatarEbenen(sp), avatarSVG(sp), 'Deine Figur');
+  const slots = el('div', { class: 'figur-slots' });
+  for (const slot of H.SLOTS) {
+    const id = sp.outfit?.[slot]; const it = id && S.inventar[id] > 0 ? D.item[id] : null;
+    if (!it) { slots.append(el('div', { class: 'fslot frei' }, el('span', { class: 'inv-ic' }), el('span', { class: 'fslot-t' }, el('small', {}, H.SLOT_NAME[slot]), el('b', {}, '–')))); continue; }
+    const ic = el('span', { class: 'inv-ic t-' + it.typ }); fuelle(ic, PFAD.item(id), esc(it.name.slice(0, 2).toUpperCase()), it.name);
+    slots.append(el('button', { class: 'fslot an', 'data-nav': '', 'data-slot': slot, onclick: () => H.itemKarte(id) }, ic, el('span', { class: 'fslot-t' }, el('small', {}, H.SLOT_NAME[slot]), el('b', {}, it.name))));
+  }
+  box.append(bild, slots); return box;
 }
 
 // Linke Spalte: Rucksack-Vorschau (erste Gegenstände) + Kleidung
@@ -264,6 +281,7 @@ function invPanel(p) {
   p.append(el('h3', { class: 'ph' }, 'Inventar'));
   const w = G.werkzeugStufe();
   p.append(el('p', {}, `Werkzeug: ${D.B.autos.werkzeuge[w].name} (W${w})`));
+  p.append(figurBlock());
   invListe(p, null, true);
   p.append(el('button', { class: 'btn', 'data-nav': '', onclick: () => inventar() }, 'Alles anzeigen'));
 }
@@ -272,7 +290,7 @@ function invListe(p, filter, kurz, max) {
   const grid = el('div', { class: 'invgrid' });
   for (const { id, item: it } of ids) {
     const ic = el('span', { class: 'inv-ic t-' + it.typ }); fuelle(ic, PFAD.item(id), esc(it.name.slice(0, 2).toUpperCase()), it.name);
-    grid.append(el('button', { class: 'invslot', 'data-nav': '', onclick: () => H.itemKarte(id) }, ic, el('small', {}, it.name), S.inventar[id] > 1 ? el('em', {}, '×' + S.inventar[id]) : null));
+    grid.append(el('button', { class: 'invslot' + (H.getragen(id) ? ' getragen' : ''), 'data-nav': '', onclick: () => H.itemKarte(id) }, ic, el('small', {}, it.name), S.inventar[id] > 1 ? el('em', {}, '×' + S.inventar[id]) : null, H.getragen(id) ? el('i', { class: 'trag', title: 'Getragen', 'aria-label': 'Getragen' }, '✓') : null));
   }
   if (!ids.length) grid.append(el('p', { class: 'leer' }, 'Leer. Wie dein Kühlschrank.'));
   p.append(grid);
@@ -291,6 +309,7 @@ function statusPanel(p) {
   p.append(el('h3', { class: 'ph' }, 'Status'));
   const her = D.B.skills.herkunft.find(h => h.id === sp.herkunft);
   p.append(el('p', {}, `${sp.name} · ${T(her?.name || '')} · ${sim.stufeName()} · ${String(sim.gewicht()).replace(".", ",")} kg`));
+  p.append(figurBlock());
   const tbl = el('div', { class: 'werte' });
   [['Gesundheit', w.gesundheit, 100], ['Stärke', w.muskel, 100], ['Fitness', w.fitness, 100], ['Ausdauer', w.ausdauer, sim.ausdauerMax()], ['Schlaf', w.schlaf, 100], ['Sättigung', w.hunger, 100]].forEach(([n, v, m]) => tbl.append(el('div', { class: 'wz' }, el('span', {}, n), el('b', {}, Math.round(v) + ' / ' + Math.round(m)))));
   tbl.append(el('div', { class: 'wz' }, el('span', {}, 'Fett (± kg)'), el("b", {}, w.fett.toFixed(1).replace(".", ","))));
@@ -564,7 +583,7 @@ export function inventar(filter) {
   let akt = filter || null;
   const render = () => { inh.querySelectorAll('.invgrid,.leer').forEach(x => x.remove()); invListe(inh, akt); };
   for (const [id, n] of [[null, 'Alles'], ['werkzeug', 'Werkzeug'], ['essen', 'Essen'], ['kleidung', 'Kleidung'], ['beute', 'Beute'], ['fahrzeug', 'Fahrzeug']]) f.append(el('button', { class: 'chipbtn' + (akt === id ? ' an' : ''), 'data-nav': '', onclick: e => { akt = id; f.querySelectorAll('.chipbtn').forEach(b => b.classList.remove('an')); e.currentTarget.classList.add('an'); render(); } }, n));
-  inh.append(f); render();
+  inh.append(figurBlock(), f); render();
   inh.append(el('p', { class: 'hinweis' }, 'Angezogen: ' + (H.angezogen().join(', ') || 'Alltagsklamotten')));
   blatt('Rucksack', inh);
 }
