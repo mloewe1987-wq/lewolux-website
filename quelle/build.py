@@ -695,6 +695,17 @@ def lux_data(c):
         "vv": "th2", "chips": ["Ich will mit dir zusammen spielen 🎲", "Was ist das große Update?", "Welche Spiele gibt es?", "Was soll ich spielen?", "Kostet das was?", "DeskBoard herunterladen", "Erzähl einen Witz"]}, ensure_ascii=False).replace("</", "<\\/")
 
 # ---------------------------------------------------------------- pages
+def tiles_section(c):
+    """Alle Spiele als kleine Kacheln ganz oben auf der Startseite (Martin 15.12.): erst die normalen Spiele, Kinderspiele ganz hinten."""
+    kid = lambda g: g.get("group") == "kinder" or g["id"] in KIDS_IDS
+    order = [g for g in GAMES if not kid(g)] + [g for g in GAMES if kid(g)]
+    out = []
+    for g in order:
+        badge = '<span class="gt-age">16</span>' if g.get("age") == 16 else ('<span class="gt-kids">Kids</span>' if kid(g) else "")
+        out.append(f'<a class="gt" href="{c.page(g)}" style="--accent:{g.get("accent", "#7c5cff")}"><span class="gt-img"><img src="{c.shot(g["id"] + "-1", small=True)}" alt="" loading="lazy" decoding="async" width="160" height="90">{badge}</span><span class="gt-name">{e(g.get("tile") or g["short"])}</span></a>')
+    return f'''  <section class="game-tiles" aria-labelledby="gt-h"><div class="wrap"><h2 id="gt-h" class="gt-h">Alle Spiele <span>{len(order)} · kostenlos</span></h2>
+    <div class="gt-grid">{"".join(out)}</div></div></section>'''
+
 def index_page(c):
     feat = GAMES[0]
     faq = "\n".join(f'        <details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in FAQ)
@@ -708,6 +719,7 @@ def index_page(c):
                 .replace("{{POLL}}", poll_items(c)).replace("{{FEEDBACKFORM}}", feedback_form(c)).replace("{{API}}", API)
                 .replace("{{FEAT}}", feat["id"]).replace("{{FEATNAME}}", e(feat["short"])).replace("{{PROMO}}", promo(c)).replace("{{STUDIOTRAILER}}", studio_trailer(c)))
     main = main.replace("{{ENTDECKEN}}", discover_section(c))
+    main = main.replace("{{KACHELN}}", tiles_section(c))
     nav = [("Kostenlose Browser-Games", "kostenlose-browser-games/"), ("Kostenlose Spiele", "kostenlose-spiele/"), ("Lewolux Kids", "kids/"),
            ("Kinderspiele kostenlos", "kinderspiele-kostenlos/")] + [(s["title"], f"software/{s['id']}/") for s in SOFTWARE]
     jsonld = [{"@context": "https://schema.org", "@graph": [ORG,
