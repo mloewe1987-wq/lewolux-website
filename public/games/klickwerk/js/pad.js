@@ -42,6 +42,8 @@ function loop() {
   const pressed = gp.buttons.map((b) => b.pressed);
   const edge = (i) => pressed[i] && !prev[i];
   const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0, rx = gp.axes[2] || 0, ry = gp.axes[3] || 0;
+  const rp = H.rip && H.rip();
+  if (rp) { rp.pad(pressed[0], edge(0), edge(1)); prev = pressed; return; }
   const b = H.build && H.build(), f = H.free && H.free();
   if (b) {
     if (edge(0)) b.placeSel();

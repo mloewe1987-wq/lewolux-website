@@ -378,3 +378,15 @@ img.th.dark.ok { opacity: .9; }
 @keyframes swipe { 0% { transform: translateX(0) rotate(-10deg); opacity: 0 } 15% { opacity: 1 } 70% { transform: translateX(30px) rotate(10deg); opacity: 1 } 100% { transform: translateX(34px); opacity: 0 } }
 .gestL.busy .ghint { opacity: 0; transition: opacity .2s; }
 .ghint .btn { color: var(--ink); }
+/* Tüte aufreißen / Schälchen */
+.ghint .ptxt { display: none; }
+body.pad .ghint .ptxt { display: inline; }
+body.pad .ghint .mtxt { display: none; }
+.ghint .mtxt, .ghint .ptxt { font-size: 13px; font-weight: 700; opacity: .8; }
+.ghint.sorting { animation: ghin .25s ease-out; }
+.bowlic { width: 44px; height: 30px; flex: none; position: relative; border-radius: 4px 4px 22px 22px; background: linear-gradient(#f6c9c4, #e9a9a2); box-shadow: inset 0 4px 0 rgba(255,255,255,.55); }
+.bowlic::before, .bowlic::after { content: ''; position: absolute; top: -7px; width: 13px; height: 9px; border-radius: 2px; background: #3aa6dd; left: 9px; animation: hop 0.7s infinite ease-in-out; }
+.bowlic::after { background: #f8c81c; left: 22px; animation-delay: .35s; }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px) rotate(20deg); } }
+@keyframes ghin { from { transform: translateX(-50%) scale(.94); opacity: .4; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+.titem.bw { background: radial-gradient(ellipse 40% 17% at 50% 66%, rgba(255, 253, 248, .85) 0 92%, transparent 100%), radial-gradient(ellipse 46% 30% at 50% 70%, var(--bowl) 0 97%, transparent 100%), radial-gradient(circle at 50% 38%, #fdfbf7, #e8e0d2); }

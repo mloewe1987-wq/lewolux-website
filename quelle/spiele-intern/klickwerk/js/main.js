@@ -9,7 +9,8 @@ import { SFX, AUDIO, unlock, setMusic, haptic } from './audio.js';
 import * as G from './state.js';
 import { initPad } from './pad.js';
 import { FreeBuild } from './free.js';
-import { makeBox, makeBag, placeBags, ripBag } from './unbox.js';
+import { makeBox, makeBag, placeBags, ripBag, disposeBag } from './unbox.js';
+import { Bowls, bowlAnchor } from './bowls.js';
 import { modelThumb as mthumb } from './icons.js';
 
 const P = G.P;
@@ -222,8 +223,49 @@ cv.addEventListener('pointermove', (e) => { if (swipeFn && sw0 && Math.hypot(e.c
 cv.addEventListener('pointerup', () => { sw0 = null; });
 function swipeOn(fn) { swipeFn = () => { swipeOff(); fn(); }; S.dragLock = true; }
 function swipeOff() { swipeFn = null; S.dragLock = false; }
-let tableBags = [];
-function clearBags() { tableBags.forEach((b) => b && S.root.remove(b)); tableBags = []; }
+let tableBags = [], bowls = null, activeRip = null;
+function clearBags() {
+  if (activeRip) { activeRip.abort(); activeRip = null; } S.dragLock = false;
+  tableBags.forEach((b) => b && disposeBag(b)); tableBags = [];
+  if (bowls) { bowls.dispose(); bowls = null; }
+}
+const bagInfo = (id) => { const st = SET[id], sr = SERIES.find((s) => s.id === st.s); return { name: st.n, color: sr ? sr.c : '#e2563f' }; };
+/* Aufreißen per Finger/Maus: Riss folgt der Bewegung */
+cv.addEventListener('pointerdown', (e) => { if (activeRip) activeRip.down(e.clientX, e.clientY); });
+cv.addEventListener('pointermove', (e) => { if (activeRip) activeRip.move(e.clientX, e.clientY); });
+addEventListener('pointerup', () => { if (activeRip) activeRip.up(); });
+addEventListener('pointercancel', () => { if (activeRip) activeRip.up(); });
+/** Teile der aktuellen Tüte, die noch nicht verbaut sind (für die Schälchen) */
+function restOfBag(b) {
+  const bi = b.bag, end = b.bagStart[bi] + b.m.bags[bi].length, out = [];
+  for (let s = b.step; s < Math.min(end, b.steps.length); s++) {
+    if (s === b.step && b.cur) { for (const q of b.cur) if (!q._done) out.push(q); } else out.push(...b.steps[s]);
+  }
+  return out;
+}
+/** Tüten, die auf dem Platz der Schälchen liegen, rutschen weiter nach links */
+function avoidBowls(animate) {
+  if (!bowls) return;
+  const bx = bowls.box, hw = 2.6, hd = 3.3;
+  const hit = (x, z, self) => (x + hw > bx.x0 - 0.4 && x - hw < bx.x1 + 0.4 && z + hd > bx.z0 - 0.4 && z - hd < bx.z1 + 0.2) ||
+    tableBags.some((o) => o && o !== self && Math.abs((o.userData.tx ?? o.position.x) - x) < hw * 2 - 0.4 && Math.abs(o.position.z - z) < hd * 2 - 0.4);
+  for (const bg of tableBags) {
+    if (!bg || !bg.parent || bg.parent !== S.root) continue;
+    let x = bg.position.x; const z = bg.position.z;
+    if (!hit(x, z, bg)) continue;
+    for (let k = 0; k < 8 && hit(x, z, bg); k++) x -= 5.4;
+    bg.userData.tx = x;
+    if (!animate) { bg.position.x = x; continue; }
+    const x0 = bg.position.x; let t = 0;
+    const tk = (dt) => { t = Math.min(1, t + dt / 0.45); const e = 1 - Math.pow(1 - t, 3); bg.position.x = x0 + (x - x0) * e; bg.position.y = Math.sin(t * Math.PI) * 0.6; if (t >= 1) { bg.position.y = 0; S.tickers.delete(tk); } };
+    S.tickers.add(tk);
+  }
+}
+function makeBowls(b, parts) {
+  const bb = b.m.bb, nb = new Bowls(parts, bowlAnchor(bb), Math.max(bb.x1 - bb.x0, 8) + 6);
+  nb.selFn = () => (builder === b && b.selKey && !activeRip ? b.selKey.split(':')[3] : null);
+  return nb;
+}
 
 /* ================= BAUEN ================= */
 /** Spielstand an neue Schrittfolge anpassen (Bauschritte wurden realistischer sortiert):
@@ -267,8 +309,9 @@ function startBuild(id, resume, bags) {
   clearBags();
   const spots = bagSpots(builder.m);
   if (bags) tableBags = bags;
-  else { tableBags = builder.m.bags.map((bg, i) => (i < startBag || (i === startBag && builder.step !== builder.bagStart[startBag]) ? null : makeBag(i + 1, bg.flat()))); placeBags(tableBags.filter(Boolean), spots.filter((_, i) => tableBags[i])); }
-  if (builder.step === 0 || builder.step === builder.bagStart[startBag]) bagOverlay(startBag); else builder.showStep();
+  else { tableBags = builder.m.bags.map((bg, i) => (i < startBag || (i === startBag && builder.step !== builder.bagStart[startBag]) ? null : makeBag(i + 1, bg.flat(), bagInfo(id)))); placeBags(tableBags.filter(Boolean), spots.filter((_, i) => tableBags[i])); }
+  if (builder.step === 0 || builder.step === builder.bagStart[startBag]) bagOverlay(startBag);
+  else { builder.showStep(); bowls = makeBowls(builder, restOfBag(builder)); bowls.showNow(); avoidBowls(false); }
   $('#pause', hud).onclick = pauseMenu;
   $('#hint', hud).onclick = () => { builder.hint(); SFX.tick(); };
   $('#cam', hud).onclick = () => { frame(builder.m.bb); builder.focusStep(); S.orbit.tTheta = 0.75; S.orbit.tPhi = 1.0; SFX.tick(); };
@@ -285,23 +328,38 @@ function updHud() {
   $('#tlabel', hud).textContent = b.subName ? `Unterbau: ${b.subName}` : 'Teile für diesen Schritt';
   hud.classList.toggle('subm', !!b.subName);
   $('#bpbar', hud).style.width = (done / tot * 100) + '%';
+  if (bowls && !activeRip && b.cur) {
+    bowls.sync(restOfBag(b));
+    // Teile-Leiste passend zu den Schälchen einfärben
+    hud.querySelectorAll('.titem').forEach((el) => { const c = bowls.tint(el.dataset.k.split(':')[3]); if (c && !el.classList.contains('bw')) { el.style.setProperty('--bowl', c); el.classList.add('bw'); } });
+  }
 }
 async function bagOverlay(bi) {
   const b = builder; if (!b) return;
-  const n = b.m.bags[bi].reduce((a, st) => a + st.length, 0);
+  const bp = b.m.bags[bi].flat(), n = bp.length;
   let bag = tableBags[bi];
-  if (!bag) { bag = makeBag(bi + 1, b.m.bags[bi].flat()); const sp = bagSpots(b.m)[bi]; bag.position.copy(sp); S.root.add(bag); tableBags[bi] = bag; }
-  const bb = b.m.bb;
-  const rip = await ripBag(bag, b.m.bags[bi].flat(), { x: (bb.x0 + bb.x1) / 2, z: (bb.z0 + bb.z1) / 2 + (bb.z1 - bb.z0) / 2 + 2 });
-  if (builder !== b) return;
-  const l = layer(`<div class="gest"><div class="ghint"><span class="swipe"><i></i></span><b>Tüte ${bi + 1} von ${b.m.bags.length} · ${n} Teile<br>Wisch über die Tüte, um sie aufzureißen</b><button class="btn sm" id="rip" data-nav data-default>Aufreißen</button></div></div>`, 'gestL');
+  if (!bag) { bag = makeBag(bi + 1, bp, bagInfo(b.id)); const sp = bagSpots(b.m)[bi]; bag.position.copy(sp); S.root.add(bag); tableBags[bi] = bag; }
+  // alte (leere) Schälchen weg, neue für diese Tüte bereitstellen
+  if (bowls) { const old = bowls; bowls = null; old.popOut(); }
+  const nb = makeBowls(b, bp); bowls = nb;
+  tableBags[bi] = null; avoidBowls(true); tableBags[bi] = bag;
+  S.dragLock = true;
+  const rip = ripBag(bag, bp, { x: (nb.box.x0 + nb.box.x1) / 2, z: nb.box.z1 + 3.2 }, { bowls: nb });
+  activeRip = rip; S.dragLock = true;
+  const l = layer(`<div class="gest"><div class="ghint rip"><span class="swipe"><i></i></span><b>Tüte ${bi + 1} von ${b.m.bags.length} · ${n} Teile<br><span class="mtxt">Am Rand oben entlangwischen</span><span class="ptxt">Ⓐ halten zum Aufreißen</span></b><button class="btn sm" id="rip" data-nav data-default>Aufreißen</button></div></div>`, 'gestL');
   l.dataset.back = 'no';
-  const doRip = async () => {
-    if (l.classList.contains('busy')) return; swipeOff(); l.classList.add('busy'); closeLayer(l);
-    await rip.rip(); tableBags[bi] = null;
-    if (builder === b) { frame(b.fbb); b.showStep(); }
+  $('#rip', l).onclick = () => rip.auto();
+  rip.onTorn = () => {
+    const g = $('.ghint', l); if (!g) return;
+    g.classList.add('sorting');
+    g.innerHTML = `<span class="bowlic"></span><b>Steine werden in Schälchen sortiert …<br><span class="mtxt">Tippen = sofort fertig</span><span class="ptxt">Ⓐ = sofort fertig</span></b><button class="btn sm" id="skip" data-nav data-default>Überspringen</button>`;
+    $('#skip', l).onclick = () => rip.skip();
   };
-  $('#rip', l).onclick = doRip; swipeOn(doRip);
+  await rip.done;
+  if (activeRip === rip) activeRip = null;
+  S.dragLock = false; const gh = $('.ghint', l); if (gh) gh.style.visibility = 'hidden'; closeLayer(l);
+  if (tableBags[bi] === bag) tableBags[bi] = null;
+  if (builder === b) { frame(b.fbb); const o = S.orbit; o.tTheta = Math.round(o.theta / (Math.PI * 2)) * Math.PI * 2 + (S.camera.aspect < 1 ? 0.14 : 0.2); o.tPhi = 0.92; b.showStep(); }
 }
 function pauseMenu() {
   if (!builder) return;
@@ -606,8 +664,13 @@ initPad({
   build: () => (builder && !topLayer() ? builder : null), free: () => (free && !topLayer() ? free : null),
   pause: () => { if (builder && !topLayer()) pauseMenu(); },
   orbit: (dx, dy, z) => nudgeOrbit(dx, dy, z),
+  rip: () => (activeRip && !ui.querySelector('.layer.modal') ? activeRip : null),
 });
 addEventListener('keydown', (e) => {
+  if (activeRip && !ui.querySelector('.layer.modal')) {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) activeRip.holdOn(); return; }
+    if (e.key === 'Escape' && activeRip.phase === 'pour') { activeRip.skip(); return; }
+  }
   if (e.key === 'Escape') { if (!back() && builder) pauseMenu(); }
   if (builder && !topLayer()) {
     if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); builder.placeSel(); }
@@ -617,6 +680,7 @@ addEventListener('keydown', (e) => {
     if (e.key === 'h') builder.hint();
   }
 });
+addEventListener('keyup', (e) => { if (activeRip && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); activeRip.holdOff(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) G.save(); });
 
 /* ---------- Start ---------- */
@@ -626,4 +690,4 @@ if (new URLSearchParams(location.search).has('view')) {
 } else {
   home(); window.__ready = true;
 }
-window.__K = { G, P, SETS, model, home, openBox, startBuild, get builder() { return builder; }, showModel, S };
+window.__K = { G, P, SETS, model, home, openBox, startBuild, get builder() { return builder; }, get rip() { return activeRip; }, get bowls() { return bowls; }, showModel, S };

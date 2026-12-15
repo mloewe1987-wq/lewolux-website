@@ -49,6 +49,25 @@ export const SFX = {
   tick() { if (!AUDIO.sfx || !init()) return; const t = ctx.currentTime; noise(t, 0.015, 6000, 5, 0.12); },
   tap() { if (!AUDIO.sfx || !init()) return; const t = ctx.currentTime; tone(t, 660, 0.06, 0.05, 'sine', sfxBus, 520); },
   wrong() { if (!AUDIO.sfx || !init()) return; const t = ctx.currentTime; tone(t, 220, 0.14, 0.08, 'triangle', sfxBus, 170); },
+  /** Folie reißt: kurzes Knistern (Perforation) – k = Reißgeschwindigkeit 0..1 */
+  tear(k = 0.5) {
+    if (!AUDIO.sfx || !init()) return; const t = ctx.currentTime;
+    noise(t, 0.035 + k * 0.03, 2600 + Math.random() * 2600 + k * 1500, 1.6, 0.14 + k * 0.16, 'bandpass');
+    if (Math.random() < 0.5) noise(t + 0.01, 0.02, 6500, 4, 0.08);
+  },
+  /** Tüte ganz auf: kräftiger Ratsch + Plopp */
+  ripEnd() {
+    if (!AUDIO.sfx || !init()) return; const t = ctx.currentTime;
+    const f = noise(t, 0.22, 1800, 1, 0.42); f.frequency.exponentialRampToValueAtTime(7000, t + 0.18);
+    noise(t + 0.03, 0.12, 900, 0.7, 0.18, 'lowpass'); tone(t + 0.02, 320, 0.09, 0.05, 'sine', sfxBus, 180);
+  },
+  /** Stein landet im Keramik-Schälchen */
+  plink(i = 0) {
+    if (!AUDIO.sfx || !init()) return; const t = ctx.currentTime;
+    if (t - lastSnap < 0.025) return; lastSnap = t;
+    const f = 1500 + ((i * 7) % 9) * 120 + Math.random() * 80;
+    tone(t, f, 0.16, 0.035, 'sine'); tone(t, f * 2.7, 0.07, 0.012, 'sine'); noise(t, 0.02, 4800, 3, 0.1);
+  },
   level() { if (!AUDIO.sfx || !init()) return; const t = ctx.currentTime; [392, 523, 659, 784, 1047].forEach((f, i) => tone(t + i * 0.11, f, 0.5, 0.1, 'triangle')); },
 };
 

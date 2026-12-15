@@ -62,7 +62,7 @@ export function initScene(canvas) {
   const wood = woodTexture(); wood.repeat.set(1.5, 1.5);
   const table = new THREE.Mesh(new THREE.CylinderGeometry(70, 70, 3, 96), new THREE.MeshStandardMaterial({ map: wood, roughness: 0.55, metalness: 0 }));
   table.position.y = -1.5 - 0.01; table.receiveShadow = true; scene.add(table);
-  const matM = new THREE.Mesh(new THREE.BoxGeometry(1, 0.08, 1), new THREE.MeshStandardMaterial({ map: matTexture(), roughness: 0.85 }));
+  const matM = new THREE.Mesh(new THREE.BoxGeometry(1, 0.08, 1), new THREE.MeshStandardMaterial({ map: matTexture(), roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
   matM.receiveShadow = true; matM.position.y = -0.04; scene.add(matM);
   // Drehteller (für Präsentation)
   const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.04, 0.5, 64), new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.35 }));
