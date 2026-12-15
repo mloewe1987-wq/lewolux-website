@@ -2,7 +2,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { initScene, S, frame, nudgeOrbit } from './scene.js';
 import { bakeModel, COLORS } from './bricks.js';
-import { SERIES, SETS, SET, model } from './sets.js';
+import { SERIES, SETS, SET, model, PLAN_V } from './sets.js';
 import { modelThumb } from './icons.js';
 import { Builder } from './build.js';
 import { SFX, AUDIO, unlock, setMusic, haptic } from './audio.js';
@@ -128,7 +128,7 @@ function home() {
     <footer class="bottom">
       <button class="nb" data-act="shop" data-nav><span>🛍️</span>Shop</button>
       <button class="nb" data-act="vitrine" data-nav><span>🏛️</span>Vitrine</button>
-      <button class="go" data-act="build" data-id="${next}" data-nav data-default>${P.build ? 'WEITERBAUEN' : 'NÄCHSTES SET'}<small>${SET[next].n} · ${G.parts(next)} Teile${P.build ? ' · ' + Math.round(P.build.done / G.parts(next) * 100) + ' %' : ''}</small></button>
+      <button class="go" data-act="build" data-id="${next}" data-nav data-default>${P.build ? 'WEITERBAUEN' : 'NÄCHSTES SET'}<small>${SET[next].n} · ${G.parts(next)} Teile${P.build ? ' · ' + Math.min(99, Math.round(P.build.done / G.parts(next) * 100)) + ' %' : ''}</small></button>
       <button class="nb" data-act="free" data-nav><span>🧱</span>Freibau</button>
       <button class="nb" data-act="ach" data-nav><span>🏅</span>Erfolge${G.achOpen() ? '<i class="dot"></i>' : ''}</button>
     </footer>
@@ -176,7 +176,7 @@ function openBox(id) {
   const st = SET[id];
   if (P.build && P.build.id === id && P.build.step > 0) return startBuild(id, true);
   if (P.build && P.build.id !== id) {
-    const l = layer(`<div class="panel"><div class="ph">Anderes Set angefangen</div><p>„${SET[P.build.id].n}“ ist noch nicht fertig (${Math.round(P.build.done / G.parts(P.build.id) * 100)} %). Trotzdem neu anfangen? Der alte Fortschritt bleibt im Karton.</p>
+    const l = layer(`<div class="panel"><div class="ph">Anderes Set angefangen</div><p>„${SET[P.build.id].n}“ ist noch nicht fertig (${Math.min(99, Math.round(P.build.done / G.parts(P.build.id) * 100))} %). Trotzdem neu anfangen? Der alte Fortschritt bleibt im Karton.</p>
       <div class="row"><button class="btn" data-back data-nav>Abbrechen</button><button class="btn y" id="go" data-nav data-default>Neu anfangen</button></div></div>`, 'modal');
     $('[data-back]', l).onclick = () => closeLayer(l);
     $('#go', l).onclick = () => { P.owned[P.build.id] = P.owned[P.build.id] || 1; P.build = null; G.save(); closeLayer(l); openBox(id); };
@@ -198,7 +198,7 @@ function openBox(id) {
     $('[data-back]', l).onclick = () => { swipeOff(); box.dispose(); closeLayer(l); home(); };
     const doOpen = async () => {
       swipeOff(); l.classList.add('busy');
-      P.build = { id, step: 0, done: 0, t: 0 }; G.save();
+      P.build = { id, step: 0, done: 0, t: 0, pv: PLAN_V }; G.save();
       const bags = await box.open();
       closeLayer(l);
       startBuild(id, false, bags);
@@ -226,6 +226,18 @@ let tableBags = [];
 function clearBags() { tableBags.forEach((b) => b && S.root.remove(b)); tableBags = []; }
 
 /* ================= BAUEN ================= */
+/** Spielstand an neue Schrittfolge anpassen (Bauschritte wurden realistischer sortiert):
+ *  Schritt aus der Zahl schon verbauter Teile neu bestimmen, nie über das Ende hinaus */
+function fixBuildStep(id) {
+  const m = model(id), b = P.build, n = m.steps.length;
+  if (b.pv !== PLAN_V) {
+    let acc = 0, s = 0;
+    while (s < n - 1 && acc + m.steps[s].length <= (b.done || 0)) { acc += m.steps[s].length; s++; }
+    b.step = s; b.done = acc; b.pv = PLAN_V;
+  }
+  b.step = Math.max(0, Math.min(b.step || 0, n - 1));
+  G.save();
+}
 let buildT0 = 0, hud = null;
 function startBuild(id, resume, bags) {
   clearView(); ui.innerHTML = ''; T.screen = 'build';
@@ -241,6 +253,7 @@ function startBuild(id, resume, bags) {
     <div class="trayw"><div class="tl" id="tlabel">Teile für diesen Schritt</div><div class="trow"><div class="stepno" id="stepno">1</div><div class="tray" id="tray"></div></div></div>
   </div>`);
   ui.appendChild(hud);
+  if (P.build && P.build.id === id) fixBuildStep(id);
   builder = new Builder(id, {
     tray: $('#tray', hud), marker: $('#marker'), startStep: P.build ? P.build.step : 0,
     progress: () => updHud(), stepDone: (s) => { P.build.step = s; P.build.done = builder.partsDone; G.partPlaced(0); G.save(); },

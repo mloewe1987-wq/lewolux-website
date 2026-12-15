@@ -6,17 +6,20 @@ function lighthouse(v, o) {
   // Turm aus großen Rundsteinen (wie im Bausatz), Galerie mit Geländer, Laternenhaus, Kuppel
   const c = o.cx ?? 7, cz = o.cz ?? c, r = o.r || 2.6, hb = o.hb || 9, y0 = o.y0 ?? 1, taper = o.taper ?? 0.8;
   const bands = o.bands || ['white'], bh = o.bh || 2;
+  // optional: Konsole (breite Rundplatte) zwischen zwei Turmsteinen, z. B. für Erker
+  const cons = o.console, yAt = (lv) => y0 + lv * 3 + (cons && lv >= cons.lv ? 1 : 0);
   let D = 0;
   for (let lv = 0; lv < hb; lv++) {
     D = Math.max(2, Math.round(2 * (r - taper * lv / hb)));
     const col = o.spiral ? bands[lv % 2] : bands[Math.floor(lv / bh) % bands.length];
-    v.part('round', c - D / 2, cz - D / 2, y0 + lv * 3, col, { w: D, d: D, h: 3, free: true });
+    if (cons && lv === cons.lv) v.part('round', c - cons.D / 2, cz - cons.D / 2, yAt(lv) - 1, cons.c || 'black', { w: cons.D, d: cons.D, h: 1, free: true });
+    v.part('round', c - D / 2, cz - D / 2, yAt(lv), col, { w: D, d: D, h: 3, free: true });
   }
   // Tür und Fensterchen (Fliesen außen am Turm)
   const D0 = Math.max(2, Math.round(2 * r));
   if (o.door !== false) v.part('door', c - 1, cz - D0 / 2 - 0.35, y0, o.doorC || 'dgreen', { w: 2, d: 1, h: 6, free: true });
-  for (let lv = 2; lv < hb - 1; lv += 3) { const Dl = Math.max(2, Math.round(2 * (r - taper * lv / hb))); v.part('window', c - 0.5, cz - Dl / 2 - 0.4, y0 + lv * 3, 'white', { w: 1, d: 1, h: 3, free: true, c2: 'tblue' }); }
-  const yt = y0 + hb * 3, G = D + 2;
+  for (let lv = 2; lv < hb - 1; lv += 3) { const Dl = Math.max(2, Math.round(2 * (r - taper * lv / hb))); v.part('window', c - 0.5, cz - Dl / 2 - 0.4, yAt(lv), 'white', { w: 1, d: 1, h: 3, free: true, c2: 'tblue' }); }
+  const yt = yAt(hb), G = D + 2;
   return v.sub('Laternenhaus', () => lhTop(v, o, c, cz, yt, G, D));
 }
 function lhTop(v, o, c, cz, yt, G, D) {
@@ -42,7 +45,8 @@ function boat(v, x, z, y, L, hull = 'red', top = 'white', o = {}) {
     v.box(x + 1, cz0, 3, 3, y + 10, 1, o.cabRoof || 'blue'); v.part('bar', x + 2, cz0 + 1, y + 11, 'black', { h: 6, free: true }); v.part('dome', x + 1.5, cz0 + 1.5 - 1, y + 11, 'white', { w: 1, d: 1, h: 1, free: true });
   });
   if (o.mast) { v.part('bar', x + 2, z + 3, y + 4, 'brown', { h: 14, free: true }); v.part('bar', x + 2, z + 8, y + 4, 'brown', { h: 8, free: true }); }
-  for (const zz of [z + 2, z + Math.floor(L / 2)]) v.part('round', x - 0.3, zz, y + 1, 'white', { w: 1, d: 1, h: 2, free: true });
+  // Fender: hängen außen am Rumpf
+  for (const zz of [z + 2, z + Math.floor(L / 2)]) v.part('barrel', x - 0.75, zz, y + 1, 'white', { w: 1, d: 1, h: 2, free: true });
   return v;
 }
 /* ================= Serie: Küste & Leuchttürme ================= */
@@ -59,7 +63,7 @@ const kueste = [
     const v = V(); water(v, 0, 0, 22, 18, 0);
     // Klippe und Wiese
     v.box(5, 5, 17, 13, 0, 3, 'dgray'); v.box(6, 6, 16, 12, 3, 1, 'green'); v.smooth(6, 6, 16, 12, 3);
-    rocks(v, [[1, 6, 4, 3, 5], [3, 11, 3, 4, 4], [5, 2, 4, 3, 3], [10, 1, 3, 3, 3], [2, 15, 4, 3, 4], [15, 2, 3, 3, 3]], 0);
+    rocks(v, [[1, 6, 4, 3, 5], [2, 11, 3, 4, 4], [5, 2, 4, 3, 3], [10, 1, 3, 3, 3], [1, 15, 4, 3, 4], [15, 2, 3, 3, 3]], 1);
     // Weg
     for (let i = 7; i < 20; i++) v.set(i, 4, 14 + ((i >> 2) & 1), 'tan');
     lighthouse(v, { cx: 9, cz: 10, r: 2.6, hb: 10, bands: ['white'], roof: 'black', gallery: 'black', taper: 0.9, y0: 4 });
@@ -90,9 +94,13 @@ const kueste = [
     v.part('round', 3, 3, 1, 'black', { w: 10, d: 10, h: 3, free: true }); v.part('round', 3, 3, 4, 'black', { w: 10, d: 10, h: 3, free: true });
     v.part('round', 2, 2, 7, 'dgray', { w: 12, d: 12, h: 1, free: true });
     for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; v.part('bar', 7.5 + Math.cos(a) * 5.4, 7.5 + Math.sin(a) * 5.4, 8, 'white', { h: 2, free: true }); }
-    lighthouse(v, { cx: 8, cz: 8, r: 2.6, hb: 10, bands: ['red', 'red', 'white', 'white', 'black'], bh: 1, roof: 'black', y0: 8, taper: 0.5 });
-    // Erker (Ecktürmchen) mit Spitzdach
-    for (const [x, z] of [[4.5, 8], [11.5, 8], [8, 4.5]]) { v.part('round', x - 1, z - 1, 29, 'white', { w: 2, d: 2, h: 3, free: true }); v.part('cone', x - 1, z - 1, 32, 'black', { w: 2, d: 2, h: 3, free: true }); }
+    // Konsole oben am Turm: darauf stehen die drei Erker (wie beim echten Roter Sand), seitlich am Turm anliegend
+    lighthouse(v, { cx: 8, cz: 8, r: 2.6, hb: 10, bands: ['red', 'red', 'white', 'white', 'black'], bh: 1, roof: 'black', y0: 8, taper: 0.5, console: { lv: 7, D: 8, c: 'black' } });
+    // Erker (Ecktürmchen) mit Spitzdach: vorne links, vorne rechts, hinten – nicht vor den Fenstern
+    for (const a of [Math.PI * 1.25, Math.PI * 1.75, Math.PI * 0.5]) {
+      const x = 8 + Math.cos(a) * 3.5, z = 8 + Math.sin(a) * 3.5;
+      v.part('round', x - 1, z - 1, 30, 'white', { w: 2, d: 2, h: 3, free: true }); v.part('cone', x - 1, z - 1, 33, 'black', { w: 2, d: 2, h: 3, free: true });
+    }
     v.part('ladder', 7.5, 2, 1, 'dgray', { h: 7, free: true });
     return v;
   } },
@@ -119,11 +127,12 @@ const kueste = [
   } },
   { id: 'peggys', n: "Peggy's Cove", o: 'Nova Scotia, Kanada', f: 'Der Leuchtturm sitzt auf riesigen, vom Gletscher glattgeschliffenen Granitfelsen.', b() {
     const v = V(); water(v, 0, 0, 18, 16, 0, 'blue', 'azure');
-    rocks(v, [[1, 3, 7, 6, 6], [6, 2, 8, 7, 7], [11, 6, 6, 6, 5], [2, 9, 6, 5, 5], [8, 9, 6, 5, 4], [13, 1, 4, 4, 3]], 0);
+    // Granitfelsen rund um den Sockel: liegen auf dem Wasser und berühren sich nur
+    rocks(v, [[1, 3, 5, 6, 6], [6, 1, 6, 4, 6], [12, 5, 5, 6, 5], [1, 9, 5, 5, 5], [6, 11, 6, 4, 4], [12, 1, 4, 4, 3]], 1);
     v.box(6, 5, 6, 6, 0, 9, 'dgray'); v.box(6, 5, 6, 6, 9, 1, 'lgray');
     // achteckiger weißer Turm (Rundsteine) mit rotem Laternenhaus
     lighthouse(v, { cx: 9, cz: 8, r: 2.6, hb: 8, bands: ['white'], roof: 'red', gallery: 'red', taper: 0.7, y0: 10 });
-    fig(v, 14, 12, 4, 'yellow', 'dblue', 'dbrown');
+    fig(v, 13, 7, 6, 'yellow', 'dblue', 'dbrown');
     return v;
   } },
   { id: 'kutter', n: 'Krabbenkutter Anni', o: 'Husum, Deutschland', f: 'Krabbenkutter fangen in der Nordsee Nordseekrabben – gekocht wird gleich an Bord.', b() {
@@ -131,8 +140,8 @@ const kueste = [
     boat(v, 4, 2, 1, 17, 'dgreen', 'white', { stripe: 'white', cabC: 'white', cabRoof: 'red' });
     // Ausleger mit Netzen
     v.part('bar', 6, 8, 5, 'black', { h: 16, free: true });
-    v.part('hbar', 0, 8, 12, 'black', { w: 13, d: 1, h: 1, free: true });
-    for (const x of [0, 11]) { v.part('sail', x, 8.5, 6, 'lgray', { w: 2, d: 1, h: 6, free: true }); }
+    v.part('hbar', 0, 8, 11, 'black', { w: 13, d: 1, h: 1, free: true });
+    for (const x of [0, 11]) { v.part('sail', x, 8, 6, 'lgray', { w: 2, d: 1, h: 7, free: true }); } // Netze hängen am Ausleger
     v.part('flag', 6, 3, 5, 'red', { w: 1, d: 1, h: 6, free: true });
     for (const z of [6, 7]) v.part('crate', 5, z, 5, 'orange', { w: 1, d: 1, h: 2, free: true });
     fig(v, 6, 4, 5, 'yellow', 'yellow', 'black');
@@ -148,7 +157,8 @@ const kueste = [
     for (const x of [3, 8]) for (let j = 5; j < 8; j++) v.box(x, j, 1, 1, 4, 12 - (8 - j) * 2, (j % 2) ? 'blue' : 'white');
     v.box(4, 5, 4, 3, 4, 1, 'yellow'); v.box(4, 7, 4, 1, 5, 4, 'yellow');
     v.box(3, 5, 6, 4, 16, 1, 'blue'); v.smooth(3, 5, 6, 4, 16);
-    for (let i = 0; i < 6; i++) v.part('slope', 3 + i, 3, 14, i % 2 ? 'blue' : 'white', { w: 1, d: 2, r: 0, free: true });
+    // Markise vorne auf dem Dach (liegt mit der hinteren Noppenreihe auf)
+    for (let i = 0; i < 6; i++) v.part('slope', 3 + i, 4, 17, i % 2 ? 'blue' : 'white', { w: 1, d: 2, r: 0, free: true });
     // Strandleben
     v.part('rtile', 9, 2, 1, 'red', { w: 2, d: 2, h: 1, free: true }); v.part('dome', 10, 9, 1, 'white', { w: 1, d: 1, h: 1, free: true });
     v.part('bar', 1, 9, 1, 'white', { h: 10, free: true }); v.part('cone', 0, 8, 11, 'red', { w: 3, d: 3, h: 2, free: true });
@@ -166,8 +176,8 @@ const kueste = [
     house(v, 9, 17, 5, 5, 4, { wall: 'yellow', roofC: 'dgray', frame: 'white', doorC: 'blue' });
     house(v, 15, 17, 6, 5, 4, { wall: 'sky', roofC: 'dred', frame: 'white', doorC: 'red' });
     chimney(v, 3, 19, 18); chimney(v, 17, 19, 18);
-    boat(v, 4, 1, 0, 11, 'blue', 'white', { mast: true });
-    boat(v, 13, 2, 0, 10, 'red', 'white', { cabC: 'lyellow' });
+    boat(v, 4, 1, 1, 11, 'blue', 'white', { mast: true });
+    boat(v, 13, 2, 1, 10, 'red', 'white', { cabC: 'lyellow' });
     for (const [x, z] of [[22, 16], [23, 16], [22, 17]]) v.part('barrel', x, z, 4, 'brown', { w: 1, d: 1, h: 3, free: true });
     v.part('crate', 25, 16, 4, 'tan', { w: 2, d: 2, h: 3, free: true }); v.part('crate', 25, 16, 7, 'tan', { w: 1, d: 1, h: 2, free: true });
     for (const x of [2, 12, 19]) v.part('round', x, 14, 4, 'black', { w: 1, d: 1, h: 2, free: true });
@@ -207,7 +217,7 @@ const newyork = [
     v.box(0, 4, 12, 1, 1, 1, 'white');
     // Hydrant: Rundstein-Körper, Seitenanschlüsse, Kuppel
     v.part('round', 2, 6, 2, 'red', { w: 2, d: 2, h: 1, free: true }); v.part('round', 2.5, 6.5, 3, 'red', { w: 1, d: 1, h: 3, free: true }); v.part('round', 2, 6, 6, 'red', { w: 2, d: 2, h: 1, free: true });
-    v.part('dome', 2.5, 6.5, 7, 'red', { w: 1, d: 1, h: 1, free: true }); v.part('rtile', 1.6, 6.5, 4, 'silver', { w: 1, d: 1, h: 1, free: true }); v.part('rtile', 3.4, 6.5, 4, 'silver', { w: 1, d: 1, h: 1, free: true });
+    v.part('dome', 2.5, 6.5, 7, 'red', { w: 1, d: 1, h: 1, free: true }); v.part('rtile', 1.6, 6.5, 3, 'silver', { w: 1, d: 1, h: 1, free: true }); v.part('rtile', 3.4, 6.5, 3, 'silver', { w: 1, d: 1, h: 1, free: true });
     // Zeitungsbox
     v.box(6, 7, 2, 2, 2, 6, 'blue'); v.box(6, 7, 2, 1, 5, 2, 'tclear'); v.smooth(6, 7, 2, 2, 8); v.box(6, 7, 2, 2, 8, 1, 'blue');
     // Bank
@@ -228,7 +238,8 @@ const newyork = [
     // Stoop: Treppe mit Geländer
     for (let st = 0; st < 4; st++) v.box(5, 6 - st, 2, 1, y, 3 - st * 0.75 | 0 || 1, 'dtan');
     for (let st = 0; st < 4; st++) v.box(5, 3 + st, 2, 1, y, st * 1 + 1, 'dtan');
-    for (const x of [4, 7]) for (let st = 0; st < 4; st++) v.part('bar', x, 3 + st, y + st + 1, 'black', { h: 3, free: true });
+    // Geländer steht auf den Stufenkanten
+    for (const x of [5, 6]) for (let st = 0; st < 4; st++) v.part('bar', x, 3 + st, y + st + 1, 'black', { h: 3, free: true });
     v.part('lamp', 1, 4, 2, 'black', { h: 12 }); tree(v, 10, 4, 2, { trunk: 3, r: 1.8 });
     fence(v, 1, 6, 4, 2, 'black'); fence(v, 7, 6, 4, 2, 'black');
     return v;
@@ -264,7 +275,10 @@ const newyork = [
     const g = 'teal';
     v.ell(10, 13.4, 10, 2.2, 3.2, 2, g); v.ell(10, 17.6, 10, 1.8, 2.6, 1.7, g);
     v.ell(10, 21.4, 10, 1.15, 1.4, 1.15, g);
-    for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i - 3) * 0.42; v.part('bar', 9.5 + Math.cos(a) * 1.2, 9.5 + Math.sin(a) * 1.2, 56, g, { h: 2, free: true }); }
+    // Krone: Rundplatte auf dem Kopf, darauf die Strahlen
+    let ht = 0; for (let y = 70; y > 40 && !ht; y--) if (v.get(9, y, 9) || v.get(10, y, 10)) ht = y + 1;
+    v.part('round', 9, 9, ht, g, { w: 2, d: 2, h: 1, free: true });
+    for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i - 3) * 0.42; v.part('bar', 9.5 + Math.cos(a) * 0.75, 9.5 + Math.sin(a) * 0.75, ht + 1, g, { h: 2, free: true }); }
     v.box(11, 10, 1, 1, 43, 18, g); v.part('round', 10.5, 9.5, 61, 'gold', { w: 2, d: 2, h: 1, free: true }); v.part('cone', 11, 10, 62, 'torange', { w: 1, d: 1, h: 2, free: true });
     v.box(8, 10, 1, 2, 35, 5, 'tan');
     return v;
@@ -293,8 +307,7 @@ const newyork = [
   { id: 'brooklyn', n: 'Brooklyn Bridge', o: 'East River, New York', f: 'Bei ihrer Eröffnung 1883 war sie die längste Hängebrücke der Welt. Zum Beweis der Stabilität führte man 21 Elefanten darüber.', b() {
     const v = V(); water(v, 0, 0, 44, 14, 0, 'blue', 'azure');
     const deckY = 12;
-    v.box(0, 4, 44, 6, deckY, 1, 'dgray'); v.box(0, 4, 44, 1, deckY + 1, 1, 'tan'); v.box(0, 9, 44, 1, deckY + 1, 1, 'tan');
-    for (let x = 0; x < 44; x += 4) v.box(x, 4, 1, 6, deckY - 1, 1, 'black');
+    v.box(0, 4, 44, 6, deckY, 1, 'dgray'); v.box(0, 5, 44, 4, deckY + 1, 1, 'dgray'); v.box(0, 4, 44, 1, deckY + 1, 1, 'tan'); v.box(0, 9, 44, 1, deckY + 1, 1, 'tan');
     for (const tx of [10, 30]) {
       v.box(tx - 1, 2, 6, 10, 0, 6, 'lgray');
       v.walls(tx, 3, 4, 8, 6, 38, 'tan', (i, j, k) => ((j === 2 || j === 5) || (j > 2 && j < 5) ? (k > 24 && k < 32 ? 'tan' : (k >= 8 && k <= 24 && i > 0 && i < 3 ? null : 'tan')) : 'tan'));
@@ -306,7 +319,8 @@ const newyork = [
       if (x % 2 === 0 && (x < 10 || x > 14) && (x < 30 || x > 34)) { v.part('bar', x, 4, deckY + 2, 'lgray', { h: hh, free: true }); v.part('bar', x, 9, deckY + 2, 'lgray', { h: hh, free: true }); }
     }
     v.box(0, 2, 4, 10, 0, 12, 'lgray'); v.box(40, 2, 4, 10, 0, 12, 'lgray');
-    car(v, 16, 5, deckY - 1, 8, 3, 'yellow', {}); 
+    // Fußgänger auf der Promenade
+    fig(v, 17, 6, deckY + 2, 'red', 'dblue', 'brown'); fig(v, 25, 7, deckY + 2, 'yellow', 'black', 'black');
     return v;
   } },
 ];
@@ -318,7 +332,7 @@ const hof = [
     v.walls(2, 3, 12, 10, 1, 15, 'red', (i, j, k) => (k % 15 === 0 ? 'red' : ((j === 0 || j === 9) && (i === 0 || i === 11 || i === 6 || i === 5) ? 'white' : 'red')));
     v.box(4, 3, 8, 1, 1, 12, 'brown'); for (let k = 1; k < 12; k += 3) { v.set(4 + Math.floor(k / 2) % 8, k, 3, 'white'); v.set(11 - Math.floor(k / 2) % 8, k, 3, 'white'); }
     v.box(2, 3, 12, 10, 16, 1, 'red');
-    v.gable(1, 2, 14, 12, 17, 'dgray', 'x', 'red', 'dgray');
+    v.gable(2, 2, 12, 12, 17, 'dgray', 'x', 'red', 'dgray');
     v.box(1, 14, 3, 2, 1, 3, 'yellow'); v.box(12, 14, 2, 2, 1, 3, 'yellow'); v.box(12, 14, 2, 2, 4, 3, 'lyellow');
     fence(v, 0, 0, 16, 1, 'white');
     return v;
@@ -337,7 +351,7 @@ const hof = [
     v.box(3, 8, 6, 6, 4, 6, 'green');
     v.walls(3, 9, 6, 5, 10, 9, 'green', (i, j, k) => ((i === 0 || i === 5 || j === 0 || j === 4) && k > 2 && !(i === 0 && j === 0) && !(i === 5 && j === 0) && !(i === 0 && j === 4) && !(i === 5 && j === 4) ? 'tclear' : 'green'));
     v.box(5, 11, 2, 2, 10, 3, 'black');
-    v.box(2, 8, 8, 7, 19, 1, 'green'); v.smooth(2, 8, 8, 7, 19); v.part('round', 7, 13, 20, 'orange', { w: 1, d: 1, h: 1, free: true });
+    v.box(2, 8, 8, 6, 19, 1, 'green'); v.smooth(2, 8, 8, 6, 19); v.part('round', 7, 13, 20, 'orange', { w: 1, d: 1, h: 1, free: true });
     // Anhängerkupplung
     v.box(5, 14, 2, 2, 3, 1, 'dgray');
     fig(v, 9, 1, 1, 'blue', 'dblue', 'brown');
@@ -356,8 +370,8 @@ const hof = [
     Ds.forEach((D, i) => v.part('round', cx - D / 2, cz - D / 2, 8 + i * 3, i % 2 ? 'dgreen' : 'green', { w: D, d: D, h: 3, free: true }));
     for (const lv of [1, 4, 6]) v.part('window', cx - 0.5, cz - Ds[lv] / 2 - 0.4, 8 + lv * 3, 'white', { w: 1, d: 1, h: 3, c2: 'tclear', free: true });
     v.sub('Kappe & Flügel', () => {
-      v.part('round', cx - 3, cz - 3, 32, 'dgray', { w: 6, d: 6, h: 1, free: true }); v.part('dome', cx - 3, cz - 3, 33, 'dgray', { w: 6, d: 6, h: 5, free: true });
-      v.box(cx - 1, cz - 5, 2, 2, 33, 3, 'dbrown');
+      v.part('round', cx - 3, cz - 3, 32, 'dgray', { w: 6, d: 6, h: 1, free: true }); v.part('dome', cx - 2, cz - 2, 33, 'dgray', { w: 4, d: 4, h: 5, free: true });
+      v.box(cx - 1, cz - 4, 2, 2, 33, 3, 'dbrown'); // Achslager vorne auf der Kappenplatte
       v.part('rotor', cx - 9, cz - 4.6, 0, 'brown', { w: 18, d: 1, h: 34.5, c2: 'white', free: true });
     });
     fence(v, 0, 13, 18, 1, 'white'); flowers(v, [[2, 2], [15, 3], [14, 10], [3, 10]], 1, ['red', 'yellow', 'pink', 'orange']);
@@ -376,9 +390,10 @@ const hof = [
   { id: 'kuh', n: 'Kuh Berta', o: 'Weide am Deich', f: 'Kühe haben vier Mägen-Abteilungen und kauen ihr Futter mehrmals wieder – das nennt man Wiederkäuen.', b() {
     const v = V(); base(v, 10, 14, 'green');
     for (const [x, z] of [[3, 4], [6, 4], [3, 9], [6, 9]]) v.box(x, z, 1, 1, 1, 9, 'white'), v.set(x, 1, z, 'black');
-    v.ell(5, 4.2, 7, 2.6, 1.6, 4.2, 'white', (i, y, j) => ((i * 3 + j * 5 + Math.floor(y / 2)) % 7 < 2 ? 'black' : 'white'));
+    v.ell(5, 4.2, 7, 2.6, 1.6, 4.2, 'white', (i, y, j) => (y >= 9 && (i * 3 + j * 5 + Math.floor(y / 2)) % 7 < 2 ? 'black' : 'white'));
     v.ell(5, 5.2, 12, 1.5, 1.4, 1.4, 'white', (i, y, j) => (j >= 13 ? 'pink' : 'white'));
-    v.part('cone', 3, 11, 15, 'lyellow', { w: 1, d: 1, h: 2, free: true }); v.part('cone', 6, 11, 15, 'lyellow', { w: 1, d: 1, h: 2, free: true });
+    // Hörner stehen oben auf dem Kopf
+    for (const x of [4, 5]) { let t = 0; for (let y = 30; y > 0 && !t; y--) if (v.get(x, y, 11)) t = y + 1; v.part('cone', x, 11, t, 'lyellow', { w: 1, d: 1, h: 2, free: true }); }
     v.set(4, 13, 13, 'black'); v.set(5, 13, 13, 'black');
     v.box(4, 7, 2, 1, 6, 1, 'pink');
     flowers(v, [[0, 1], [9, 12], [0, 12]], 1, ['yellow', 'white']);
@@ -425,7 +440,8 @@ const burg = [
     v.cyl(6, 6, 4.6, 34, 1, 'dgray');
     crenelRing(v, 6, 6, 4.6, 35, 'lgray');
     v.part('door', 5, 2, 1, 'brown', { w: 2, d: 1, h: 6 });
-    v.part('bar', 5.5, 5.5, 35, 'brown', { h: 12, free: true }); v.box(6, 6, 3, 1, 41, 4, 'red');
+    // Fahnenmast mit großer Fahne (Tuch hängt am Mast)
+    v.part('bar', 5.5, 5.5, 35, 'brown', { h: 12, free: true }); v.part('sail', 6, 5.5, 43, 'red', { w: 3, d: 1, h: 4, free: true });
     v.hollow();
     return v;
   } },
@@ -434,7 +450,8 @@ const burg = [
     v.walls(0, 3, 4, 6, 1, 27, 'lgray'); v.walls(14, 3, 4, 6, 1, 27, 'lgray');
     v.box(4, 3, 10, 6, 1, 21, 'lgray');
     v.part('arch', 6, 3, 1, 'lgray', { w: 6, d: 6, h: 12 });
-    for (let i = 7; i < 11; i++) v.part('bar', i + 0.5, 3, 4, 'dgray', { h: 9, free: true });
+    // Fallgitter (heruntergelassen, steht auf dem Boden)
+    for (let i = 7; i < 11; i++) v.part('bar', i + 0.5, 3, 1, 'dgray', { h: 11, free: true });
     crenel(v, 4, 3, 10, 6, 22, 'lgray'); crenel(v, 0, 3, 4, 6, 28, 'dgray'); crenel(v, 14, 3, 4, 6, 28, 'dgray');
     v.box(4, 2, 10, 1, 1, 1, 'brown');
     v.box(8, 3, 2, 1, 16, 3, 'gold');
@@ -445,18 +462,22 @@ const burg = [
     v.box(2, 2, 6, 10, 3, 1, 'brown'); v.box(2, 2, 1, 10, 4, 3, 'brown'); v.box(7, 2, 1, 10, 4, 3, 'brown');
     for (const z of [3, 9]) { v.part('wheel', 1, z, 1, 'brown', { w: 1, d: 2, h: 4, free: true }); v.part('wheel', 8, z, 1, 'brown', { w: 1, d: 2, h: 4, free: true }); }
     v.box(2, 6, 1, 1, 7, 18, 'brown'); v.box(7, 6, 1, 1, 7, 18, 'brown'); v.box(2, 6, 6, 1, 25, 1, 'dbrown');
-    lineYZ(v, 4, 2, 10.5, 9.0, 2.5, 11.5, 'brown', 3);
-    v.box(4, 2, 2, 2, 29, 2, 'dbrown'); v.ell(5, 12.4, 3, 0.9, 0.7, 0.9, 'dgray');
+    // Wurfarm liegt auf der Achse (Querbalken), vorne Schale mit Stein, hinten Gegengewicht
+    v.box(4, 2, 2, 8, 26, 3, 'brown');
+    v.box(4, 2, 2, 2, 29, 2, 'dbrown'); v.ell(5, 12.4, 3, 0.9, 0.7, 0.9, 'dgray'); v.box(4, 8, 2, 2, 29, 3, 'dgray');
     for (const [x, z] of [[0, 12], [1, 12], [0, 13]]) v.part('round', x, z, 1, 'dgray', { w: 1, d: 1, h: 3 });
     return v;
   } },
   { id: 'wachturm', n: 'Holz-Wachturm', o: 'Grenzwald', f: 'Von Wachtürmen aus sahen die Wächter Feinde schon kilometerweit kommen.', b() {
     const v = V(); base(v, 10, 10, 'green');
     for (const [x, z] of [[2, 2], [7, 2], [2, 7], [7, 7]]) v.box(x, z, 1, 1, 1, 24, 'brown');
-    for (let k = 6; k < 24; k += 9) { v.box(2, 2, 6, 1, k, 1, 'dbrown'); v.box(2, 7, 6, 1, k, 1, 'dbrown'); v.box(2, 2, 1, 6, k, 1, 'dbrown'); v.box(7, 2, 1, 6, k, 1, 'dbrown'); }
+    // Querstreben: erst vorne/hinten, eine Platte höher links/rechts (liegen auf den Enden der unteren)
+    for (let k = 6; k < 24; k += 9) { v.box(2, 2, 6, 1, k, 1, 'dbrown'); v.box(2, 7, 6, 1, k, 1, 'dbrown'); v.box(2, 2, 1, 6, k + 1, 1, 'dbrown'); v.box(7, 2, 1, 6, k + 1, 1, 'dbrown'); }
     v.box(1, 1, 8, 8, 25, 1, 'brown'); fence(v, 2, 1, 6, 26, 'brown'); fence(v, 2, 8, 6, 26, 'brown'); fence(v, 1, 2, 6, 26, 'brown', 'z'); fence(v, 8, 2, 6, 26, 'brown', 'z');
+    for (const [x, z] of [[1, 1], [8, 1], [1, 8], [8, 8]]) v.box(x, z, 1, 1, 26, 6, 'brown');
+    // Dachbalken vorne/hinten, darauf eine Dachplatte, darauf das Walmdach
+    v.box(1, 1, 8, 1, 32, 1, 'dbrown'); v.box(1, 8, 8, 1, 32, 1, 'dbrown'); v.box(1, 1, 8, 8, 33, 1, 'dbrown');
     v.hip(1, 1, 8, 8, 34, 'dred');
-    for (const [x, z] of [[1, 1], [8, 1], [1, 8], [8, 8]]) v.box(x, z, 1, 1, 26, 8, 'brown');
     tree(v, 0, 0, 1, { trunk: 2, r: 1.6 });
     return v;
   } },
@@ -470,7 +491,7 @@ const burg = [
     v.sub('Zeltdach', () => {
       v.part('cone', c - 4, c - 4, 11, 'blue', { w: 8, d: 8, h: 4, free: true }); v.part('cone', c - 3, c - 3, 15, 'white', { w: 6, d: 6, h: 4, free: true });
       v.part('cone', c - 2, c - 2, 19, 'blue', { w: 4, d: 4, h: 3, free: true }); v.part('cone', c - 1, c - 1, 22, 'yellow', { w: 2, d: 2, h: 3, free: true });
-      v.part('flag', c - 0.5, c - 0.5, 25, 'red', { w: 1, d: 1, h: 10, free: true });
+      v.part('flag', c - 0.1, c - 0.5, 25, 'red', { w: 1, d: 1, h: 10, free: true });
     });
     // Waffenständer, Schild, Ritter, Pferdetrog
     v.box(12, 2, 3, 1, 1, 1, 'brown'); for (const x of [12, 14]) v.box(x, 2, 1, 1, 2, 6, 'brown'); v.box(12, 2, 3, 1, 8, 1, 'brown');
@@ -495,7 +516,8 @@ const burg = [
     // Schwanz
     chain(v, 9, 2, 16, 1, 8, -1.2, 6, 3, 'green');
     // Flügel aus Platten (rot), am Rücken befestigt
-    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const x = s < 0 ? 7 - i : 12 + i; const d = 6 - i; v.box(x, 8, 1, d, 13 + i, 1, i % 2 ? 'dred' : 'red'); v.box(x, 8, 1, 1, 13 + i, 2, 'dred'); }
+    // jede Flügel-Lage ist 2 breit und liegt mit der inneren Reihe auf der Lage darunter
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const x = s < 0 ? 7 - i : 11 + i; const d = 6 - i; v.box(x, 8, 2, d, 13 + i, 1, i % 2 ? 'dred' : 'red'); }
     for (let j = 8; j < 16; j += 2) { let top = 0; for (let y = 30; y > 0; y--) if (v.get(10, y, j)) { top = y + 1; break; } if (top) v.part('cone', 9.5, j, top, 'orange', { w: 1, d: 1, h: 2, free: true }); }
     return v;
   } },
@@ -504,7 +526,7 @@ const burg = [
     v.box(0, 9, 16, 5, 1, 21, 'lgray'); crenel(v, 0, 9, 16, 5, 22, 'lgray');
     v.part('arch', 5, 9, 1, 'lgray', { w: 6, d: 5, h: 12 });
     v.box(6, 3, 4, 6, 1, 1, 'brown'); for (let j = 3; j < 9; j += 2) v.box(6, j, 4, 1, 2, 1, 'dbrown');
-    v.part('bar', 5, 7, 2, 'black', { h: 12, free: true }); v.part('bar', 10, 7, 2, 'black', { h: 12, free: true });
+    v.part('bar', 6, 7, 3, 'black', { h: 11, free: true }); v.part('bar', 9, 7, 3, 'black', { h: 11, free: true }); // Ketten stehen auf der Brücke
     v.box(6, 9, 4, 1, 17, 3, 'red'); v.box(7, 9, 2, 1, 18, 1, 'gold');
     return v;
   } },
@@ -565,7 +587,7 @@ const autos = [
     // Drehleiter auf Drehteller
     v.part('round', 4, 18, 17, 'dgray', { w: 3, d: 3, h: 1, free: true }); v.box(5, 19, 1, 1, 18, 2, 'silver');
     v.part('ladder', 4.5, 9, 18, 'silver', { w: 1, d: 1, h: 2, free: true }); v.box(4, 9, 3, 11, 18, 1, 'silver'); for (let j = 9; j < 20; j += 2) v.set(5, 19, j, 'lgray');
-    v.part('barrel', 7, 24, 4, 'yellow', { w: 1, d: 1, h: 3, free: true });
+    v.part('barrel', 7, 21, 17, 'yellow', { w: 1, d: 1, h: 3, free: true });
     fig(v, 0, 10, 1, 'dblue', 'dblue', 'yellow');
     return v;
   } },
@@ -577,7 +599,7 @@ const autos = [
     return v;
   } },
   { id: 'bus', n: 'Stadtbus', o: 'Linie 7', f: 'Ein Gelenkbus kann bis zu 150 Fahrgäste befördern.', b() {
-    const v = V(); base(v, 11, 30, 'dgray'); v.box(0, 0, 2, 30, 1, 1, 'lgray'); v.smooth(0, 0, 2, 30, 1);
+    const v = V(); base(v, 11, 30, 'dgray'); v.box(0, 0, 1, 30, 1, 1, 'lgray'); v.smooth(0, 0, 1, 30, 1);
     v.box(2, 2, 7, 26, 3, 1, 'black');
     for (const z of [5, 22]) { v.part('wheel', 1, z, 1, 'lgray', { w: 1, d: 2, h: 4, free: true }); v.part('wheel', 9, z, 1, 'lgray', { w: 1, d: 2, h: 4, free: true }); }
     v.box(2, 2, 7, 26, 4, 3, 'yellow'); v.walls(2, 2, 7, 26, 4, 1, 'dgray');
@@ -617,7 +639,7 @@ const autos = [
     v.box(6, 2, 2, 6, 3, 2, 'red'); v.box(5, 8, 4, 10, 3, 3, 'red'); v.smooth(6, 2, 2, 6, 5);
     v.box(3, 1, 8, 2, 2, 1, 'red'); v.box(3, 1, 1, 2, 3, 2, 'black'); v.box(10, 1, 1, 2, 3, 2, 'black');
     v.box(3, 10, 2, 6, 3, 3, 'red'); v.box(9, 10, 2, 6, 3, 3, 'red'); v.box(3, 10, 2, 1, 4, 2, 'black'); v.box(9, 10, 2, 1, 4, 2, 'black');
-    v.box(6, 10, 2, 1, 4, 2, null); v.box(6, 9, 2, 1, 6, 1, 'black'); v.box(6, 11, 2, 1, 6, 1, 'black'); fig(v, 6, 10, 4, 'red', 'red', 'none'); v.part('dome', 6.5, 10, 12, 'white', { w: 1, d: 1, h: 1, free: true });
+    v.box(6, 10, 2, 1, 4, 2, null); v.box(6, 9, 2, 1, 6, 1, 'black'); v.box(6, 11, 2, 1, 6, 1, 'black'); fig(v, 6, 10, 4, 'red', 'red', 'none'); v.part('dome', 6.5, 10, 13, 'white', { w: 1, d: 1, h: 1, free: true });
     v.box(6, 13, 2, 5, 6, 3, 'red'); v.box(5, 18, 4, 2, 6, 3, 'black');
     v.box(3, 19, 8, 2, 9, 1, 'red'); v.box(3, 19, 1, 2, 7, 2, 'black'); v.box(10, 19, 1, 2, 7, 2, 'black'); v.box(4, 19, 6, 1, 10, 1, 'white');
     v.box(4, 8, 6, 1, 6, 1, 'white');
@@ -666,7 +688,6 @@ const bahn = [
     v.box(0, 1, 6, 8, 19, 1, 'black');
     v.cyl(3, 18, 0.9, 10, 7, 'black'); v.cyl(3, 18, 1.2, 17, 1, 'dgray');
     v.part('dome', 2, 13, 10, 'gold', { w: 2, d: 2, h: 2 });
-    for (const z of [5, 9, 13, 17]) { v.set(0, 3, z, 'red'); v.set(5, 3, z, 'red'); }
     v.box(1, 20, 4, 1, 4, 3, 'red'); v.box(2, 21, 2, 1, 6, 1, 'tyellow');
     return v;
   } },
@@ -681,8 +702,9 @@ const bahn = [
   { id: 'gueterwagen', n: 'Holzwagen', o: 'Güterbahnhof', f: 'Holz wird oft mit dem Zug transportiert – ein Wagen trägt so viel wie drei Lastwagen.', b() {
     const v = V(); rails(v, 0, 0, 18);
     bogie(v, 1, 1, 1, 16);
-    v.box(1, 1, 4, 16, 3, 1, 'brown');
-    for (const z of [1, 6, 11, 16]) { v.box(0, z, 1, 1, 3, 9, 'dgray'); v.box(5, z, 1, 1, 3, 9, 'dgray'); }
+    v.box(1, 0, 4, 17, 3, 1, 'brown');
+    // Rungen stehen vorn und hinten auf der Ladefläche
+    for (const z of [0, 16]) { v.box(1, z, 1, 1, 4, 9, 'dgray'); v.box(4, z, 1, 1, 4, 9, 'dgray'); }
     for (let lvl = 0; lvl < 3; lvl++) for (let i = 0; i < 4 - (lvl === 2 ? 1 : 0); i++) v.part('round', 1 + i + (lvl === 2 ? 0.5 : 0), 1, 4 + lvl * 3, 'tan', { w: 1, d: 1, h: 3, free: true });
     for (let lvl = 0; lvl < 3; lvl++) for (let i = 0; i < 4; i++) { const xx = 1 + i; v.box(xx, 2, 1, 14, 4 + lvl * 3, 3, (i + lvl) % 2 ? 'brown' : 'dtan'); }
     return v;
@@ -698,7 +720,7 @@ const bahn = [
     const v = V(); base(v, 24, 16, 'green'); rails(v, 0, 0, 24); for (let x = 0; x < 24; x++) for (let j = 0; j < 6; j++) v.set(x, 0, j, v.get(x, 0, j));
     v.box(0, 6, 24, 3, 1, 3, 'lgray'); v.box(0, 6, 24, 3, 4, 1, 'dgray'); v.smooth(0, 6, 24, 3, 4);
     house(v, 4, 9, 14, 6, 1, { wall: 'dred', trim: 'white', roofC: 'dgray', axis: 'x', doorC: 'dgreen', floors: 1 });
-    v.box(4, 6, 14, 3, 13, 1, 'dgray'); for (const x of [5, 10, 16]) v.box(x, 6, 1, 1, 5, 8, 'white');
+    v.box(4, 6, 14, 3, 13, 1, 'dgray'); for (const x of [5, 9, 13, 17]) v.box(x, 6, 1, 1, 5, 8, 'white');
     v.box(9, 9, 4, 1, 9, 2, 'white'); v.box(10, 8, 2, 1, 9, 2, 'white');
     v.part('lamp', 1, 7, 5, 'black', { h: 11 }); v.part('lamp', 22, 7, 5, 'black', { h: 11 });
     fig(v, 19, 7, 5, 'red', 'dblue', 'black', { hat: 'plate' });
@@ -709,12 +731,14 @@ const bahn = [
     v.box(0, 0, 5, 14, 0, 1, 'dgray'); v.box(11, 0, 5, 14, 0, 1, 'dgray'); for (let j = 1; j < 14; j += 3) v.set(2, 0, j, 'white');
     // Andreaskreuz mit Blinklicht
     v.box(3, 2, 1, 1, 1, 15, 'white'); v.box(3, 2, 1, 1, 4, 3, 'red'); v.box(3, 2, 1, 1, 10, 3, 'red');
-    v.box(2, 2, 3, 1, 14, 1, 'black'); v.part('round', 2, 1, 13, 'tred', { w: 1, d: 1, h: 3, free: true }); v.part('round', 4, 1, 13, 'tred', { w: 1, d: 1, h: 3, free: true });
-    for (let i = 0; i < 6; i++) v.box(1 + i, 2, 1, 1, 16, 4, i % 2 ? 'red' : 'white');
+    // Querträger auf dem Mast, darauf Blinklichter und das Kreuz (rot-weißes X auf einer Tafel)
+    v.box(2, 2, 3, 1, 13, 1, 'black'); v.box(1, 2, 6, 1, 14, 1, 'black');
+    v.part('round', 1, 2, 15, 'tred', { w: 1, d: 1, h: 3, free: true }); v.part('round', 6, 2, 15, 'tred', { w: 1, d: 1, h: 3, free: true });
+    for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) v.box(2 + i, 2, 1, 1, 15 + k, 1, i === k || i === 3 - k ? 'red' : 'white');
     // Schranke (Schlagbaum) auf Sockel
     v.box(0, 5, 2, 2, 1, 6, 'lgray'); v.box(0, 5, 2, 2, 7, 1, 'dgray');
-    for (let i = 0; i < 9; i++) v.box(2 + i, 6, 1, 1, 6, 1, i % 2 ? 'red' : 'white');
-    v.box(2, 6, 9, 1, 5, 0, 'white');
+    // Schlagbaum liegt auf dem Sockel auf (weiß, mit roten Streifen-Fliesen)
+    v.box(0, 6, 8, 1, 8, 1, 'white'); for (const x of [2, 4, 6]) { v.box(x, 6, 1, 1, 9, 1, 'red'); v.smooth(x, 6, 1, 1, 9); }
     // Lichtsignal (rot/gelb/grün) am Mast
     v.box(13, 10, 1, 1, 1, 24, 'dgray'); v.box(12, 9, 3, 2, 18, 9, 'black');
     v.set(13, 24, 9, 'tred'); v.set(13, 21, 9, 'tyellow'); v.set(13, 19, 9, 'tgreen');
@@ -792,8 +816,10 @@ const zimmer = [
     v.box(1, 1, 10, 4, 10, 1, 'tan'); v.smooth(1, 1, 10, 4, 10);
     for (const [x, z, c] of [[2, 3, 'green'], [4, 2, 'lime'], [8, 3, 'green'], [9, 1, 'dgreen']]) v.box(x, z, 1, 1, 11, 6 + (x % 3) * 2, c);
     v.part('round', 6, 3, 11, 'coral', { w: 1, d: 1, h: 3 }); v.part('round', 6, 2, 11, 'pink', { w: 1, d: 1, h: 2 });
-    for (const [x, z, y, c] of [[3, 2, 18, 'orange'], [7, 3, 16, 'yellow'], [5, 1, 21, 'azure'], [8, 2, 20, 'red']]) { v.box(x, z, 2, 1, y, 1, c); v.set(x + 2, y, z, c === 'orange' ? 'white' : c); }
-    for (let j = 0; j < 4; j++) v.part('round', 10, 3, 13 + j * 3, 'tclear', { w: 1, d: 1, h: 1, free: true });
+    // Fische sitzen auf durchsichtigen Stangen (wie im echten Bausatz)
+    for (const [x, z, y, c] of [[3, 2, 18, 'orange'], [7, 3, 16, 'yellow'], [5, 1, 21, 'azure'], [8, 2, 20, 'red']]) { v.part('bar', x, z, 11, 'tclear', { h: y - 11, free: true }); v.box(x, z, 2, 1, y, 1, c); v.set(x + 2, y, z, c === 'orange' ? 'white' : c); }
+    // Sprudelstein mit Luftschlauch
+    v.part('bar', 10, 3, 11, 'tclear', { h: 12, free: true }); v.part('round', 10, 3, 11, 'dgray', { w: 1, d: 1, h: 1, free: true });
     return v;
   } },
   { id: 'klavier', n: 'Klavier', o: 'Musikzimmer', f: 'Ein Klavier hat 88 Tasten – 52 weiße und 36 schwarze.', b() {

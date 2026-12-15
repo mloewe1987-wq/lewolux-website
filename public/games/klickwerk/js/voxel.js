@@ -4,6 +4,11 @@
 const BRICK_SHAPES = [[2, 8], [8, 2], [2, 6], [6, 2], [2, 4], [4, 2], [2, 3], [3, 2], [2, 2], [1, 8], [8, 1], [1, 6], [6, 1], [1, 4], [4, 1], [1, 3], [3, 1], [1, 2], [2, 1], [1, 1]];
 const PLATE_SHAPES = [[8, 16], [16, 8], [16, 16], [8, 8], [6, 8], [8, 6], [6, 6], [4, 8], [8, 4], [4, 6], [6, 4], [4, 4], [2, 8], [8, 2], [2, 6], [6, 2], [3, 4], [4, 3], [2, 4], [4, 2], [2, 3], [3, 2], [2, 2], [1, 8], [8, 1], [1, 6], [6, 1], [1, 4], [4, 1], [1, 3], [3, 1], [1, 2], [2, 1], [1, 1]];
 
+// Zellschlüssel als Zahl (schneller als Text)
+const KEY = (x, y, z) => ((x + 1024) * 2048 + (y + 1024)) * 2048 + (z + 1024);
+const K2 = (x, z) => (x + 1024) * 2048 + (z + 1024);
+const UNKEY = (k) => { const z = k % 2048, r = (k - z) / 2048, y = r % 2048, x = (r - y) / 2048; return [x - 1024, y - 1024, z - 1024]; };
+
 export class Vox {
   constructor() {
     this.cells = new Map(); // "x,y,z" -> farbe
@@ -14,7 +19,7 @@ export class Vox {
   }
   /** Unterbau (wie im Bauheft: wird neben dem Modell gebaut und dann aufgesetzt) */
   sub(name, fn) { const o = this.curSub; this.curSub = name; const r = fn(); this.curSub = o; return r; }
-  k(x, y, z) { return x + ',' + y + ',' + z; }
+  k(x, y, z) { return KEY(x, y, z); }
   set(x, y, z, c) { const k = this.k(x, y, z); if (c == null) { this.cells.delete(k); this.subOf.delete(k); } else { this.cells.set(k, c); if (this.curSub) this.subOf.set(k, this.curSub); else this.subOf.delete(k); } return this; }
   get(x, y, z) { return this.cells.get(this.k(x, y, z)); }
   /** Quader: x,z Ecke, w×d Noppen, y Platten-Start, h Platten-Höhe */
@@ -116,7 +121,7 @@ export class Vox {
     const has = (x, y, z) => this.cells.has(this.k(x, y, z));
     const kill = [];
     for (const key of this.cells.keys()) {
-      const [x, y, z] = key.split(',').map(Number);
+      const [x, y, z] = UNKEY(key);
       if (y < 4) continue;
       let inner = true;
       for (let dx = -2; dx <= 2 && inner; dx++) for (let dz = -2; dz <= 2 && inner; dz++) for (const dy of [-6, -3, 0, 3, 6]) if (!has(x + dx, y + dy, z + dz)) { inner = false; break; }
@@ -125,16 +130,100 @@ export class Vox {
     kill.forEach((k) => this.cells.delete(k));
     return this;
   }
-  /** In echte Teile zerlegen */
+  /** In echte Teile zerlegen. Danach Statik: hängende Teile bekommen eine Stütze (Glas-Stein-Säule) oder fallen weg,
+   * wenn sie nur als „Tropfen“ unter einem getragenen Teil hängen. So liegt jedes Teil wie beim echten Bauen auf. */
   toParts() {
+    this.fixLog = { del: 0, pil: 0 };
+    let parts = this.decompose();
+    for (let it = 0; it < (globalThis.KW_NOFIX ? 0 : 40); it++) {
+      const bad = unsupportedCells(parts);
+      if (!bad.size) break;
+      if (!this.fixStatics(bad, parts)) break;
+      parts = this.decompose();
+    }
+    return parts;
+  }
+  /** hängende Zellen reparieren: Tropfen löschen, sonst Säule unter die tiefste Zelle */
+  fixStatics(bad, parts) {
+    const has = (k) => this.cells.has(k);
+    const free = this.parts.map(pshape);
+    const freeAt = (x, y, z) => free.some((sh) => y >= sh.y0 - 0.01 && y < sh.y1 - 0.01 && inShape(sh, x + 0.5, z + 0.5));
+    const seen = new Set(); let changed = false;
+    for (const k0 of bad) {
+      if (seen.has(k0)) continue;
+      const comp = [], st = [k0]; seen.add(k0);
+      while (st.length) { const k = st.pop(); comp.push(k); const [x, y, z] = UNKEY(k); for (const [a, b, c] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) { const nk = this.k(x + a, y + b, z + c); if (bad.has(nk) && !seen.has(nk)) { seen.add(nk); st.push(nk); } } }
+      const cs = comp.map(UNKEY);
+      // Überhang in anderer Farbe als die tragende Nachbarzelle: Farbe angleichen, damit ein Teil hineingreifen kann
+      let rec = 0; this.recd = this.recd || new Set();
+      for (const [x, y, z] of cs) {
+        if (has(this.k(x, y - 1, z)) || this.recd.has(this.k(x, y, z))) continue;
+        for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nk = this.k(x + dx, y, z + dz);
+          if (!has(nk) || bad.has(nk) || !has(this.k(x + dx, y - 1, z + dz))) continue;
+          const k = this.k(x, y, z), nc = this.cells.get(nk), ns = this.subOf.get(nk);
+          if (this.cells.get(k) === nc && (this.subOf.get(k) || null) === (ns || null) && this.tile.has(k) === this.tile.has(nk)) continue;
+          this.cells.set(k, nc); this.recd.add(k); if (ns) this.subOf.set(k, ns); else this.subOf.delete(k); if (this.tile.has(nk)) this.tile.add(k); else this.tile.delete(k);
+          rec++; break;
+        }
+      }
+      if (rec) { this.fixLog.rec = (this.fixLog.rec || 0) + rec; changed = true; continue; }
+      // Tropfen? jede Säule endet oben an einer getragenen Zelle
+      const top = new Map(); for (const [x, y, z] of cs) { const kk = x + ',' + z; if (!top.has(kk) || top.get(kk) < y) top.set(kk, y); }
+      let drip = true; for (const [kk, y] of top) { const [x, z] = kk.split(',').map(Number); const ak = this.k(x, y + 1, z); if (!has(ak) || bad.has(ak)) { drip = false; break; } }
+      // kurze Säulen (max. 3 Platten, in Teilfarbe) unter die Unterseiten: je zusammenhängender Unterseiten-Gruppe eine
+      const bottoms = cs.filter(([x, y, z]) => !has(this.k(x, y - 1, z)));
+      const grp = new Map(); for (const c of bottoms) grp.set(this.k(c[0], c[1], c[2]), c);
+      const seenB = new Set(); let added = 0, longest = 0;
+      for (const [kb, cb] of grp) {
+        if (seenB.has(kb)) continue;
+        const cl = [], st2 = [cb]; seenB.add(kb);
+        while (st2.length) { const c = st2.pop(); cl.push(c); for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nk = this.k(c[0] + dx, c[1], c[2] + dz); if (grp.has(nk) && !seenB.has(nk)) { seenB.add(nk); st2.push(grp.get(nk)); } } }
+        const mx = cl.reduce((a, c) => a + c[0], 0) / cl.length, mz = cl.reduce((a, c) => a + c[2], 0) / cl.length;
+        cl.sort((a, b) => Math.hypot(a[0] - mx, a[2] - mz) - Math.hypot(b[0] - mx, b[2] - mz));
+        let pick = null;
+        for (const [px, py, pz] of cl) { let y = py - 1, n = 0; while (y >= 0 && !has(this.k(px, y, pz)) && !freeAt(px, y, pz)) { n++; y--; } if (n && (!pick || n < pick.n)) pick = { px, py, pz, n }; if (pick && pick.n <= 1) break; }
+        if (!pick) continue;
+        longest = Math.max(longest, pick.n);
+        if (pick.n > (this.maxPillar ?? 3)) continue;
+        const col = this.cells.get(this.k(pick.px, pick.py, pick.pz));
+        for (let y = pick.py - 1; y >= pick.py - pick.n; y--) { this.cells.set(this.k(pick.px, y, pick.pz), col); this.subOf.delete(this.k(pick.px, y, pick.pz)); }
+        this.fixLog.pil++; added++;
+      }
+      if (drip && comp.length <= 400 && !added) { comp.forEach((k) => { this.cells.delete(k); this.subOf.delete(k); this.tile.delete(k); }); this.fixLog.del += comp.length; changed = true; continue; }
+      if (!added) {
+        // nächster Versuch: diese Zellen bei der Zerlegung zuerst versorgen
+        this.prio = this.prio || new Set(); let nw = 0;
+        for (const k of comp) if (!this.prio.has(k)) { this.prio.add(k); nw++; }
+        if (nw) changed = true;
+        continue;
+      }
+      changed = true;
+    }
+    return changed;
+  }
+  /** Zerlegung (stützend: jedes Teil soll auf Noppen darunter liegen) */
+  decompose() {
     const cells = this.cells, used = new Set();
     let minY = Infinity, maxY = -Infinity; const byY = new Map();
     for (const key of cells.keys()) {
-      const [x, y, z] = key.split(',').map(Number);
+      const [x, y, z] = UNKEY(key);
       if (!byY.has(y)) byY.set(y, []);
       byY.get(y).push([x, z]);
       if (y < minY) minY = y; if (y > maxY) maxY = y;
     }
+    // Oberseiten der Sonderteile: dort darf ein Stein aufsitzen
+    const freeTop = new Set();
+    for (const p of this.parts) {
+      const sh = pshape(p); if (!sh) continue;
+      const yt = Math.round(sh.top);
+      if (Math.abs(sh.top - yt) > 0.01) continue;
+      for (let x = Math.floor(sh.x0); x < Math.ceil(sh.x1); x++) for (let z = Math.floor(sh.z0); z < Math.ceil(sh.z1); z++) if (inShape(sh, x + 0.5, z + 0.5, 'top')) freeTop.add(this.k(x, yt, z));
+    }
+    // gestützt = Zelle darunter gehört zu einem Teil, das selbst (bis zum Boden) gestützt ist
+    const supCells = new Set();
+    const sup0 = (x, y, z) => y <= 0 || cells.has(this.k(x, y - 1, z)) || freeTop.has(this.k(x, y, z));
+    const sup = (x, y, z) => y <= 0 || supCells.has(this.k(x, y - 1, z)) || freeTop.has(this.k(x, y, z));
     const out = [];
     let curS = null;
     const fits = (x, z, w, d, y, h, c, isTile) => {
@@ -146,10 +235,71 @@ export class Vox {
       }
       return true;
     };
+    // Zellen, die eine überstehende Nachbarzelle gleicher Farbe tragen müssen: dort keine durchgehenden Steine
+    // (sonst kann die Überhang-Platte nicht in die Wand greifen)
+    const needy = new Set();
+    for (const [key, c] of cells) {
+      const [x, y, z] = UNKEY(key);
+      if (!sup0(x, y, z)) continue;
+      const sb = this.subOf.get(key) || null, tl = this.tile.has(key);
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nk = this.k(x + dx, y, z + dz);
+        if (cells.get(nk) === c && (this.subOf.get(nk) || null) === sb && this.tile.has(nk) === tl && !sup0(x + dx, y, z + dz)) { needy.add(key); break; }
+      }
+    }
+    const brickOK = (x, z, w, d, y) => { for (let k = 1; k < 3; k++) for (let i = 0; i < w; i++) for (let j = 0; j < d; j++) if (needy.has(this.k(x + i, y + k, z + j))) return false; return true; };
+    const supported = (x, z, w, d, y) => { for (let i = 0; i < w; i++) for (let j = 0; j < d; j++) if (sup(x + i, y, z + j)) return true; return false; };
+    const take = (best, y, c, isTile) => {
+      const ok = supported(best.x, best.z, best.w, best.d, y);
+      for (let k = 0; k < best.h; k++) for (let i = 0; i < best.w; i++) for (let j = 0; j < best.d; j++) { const kk = this.k(best.x + i, y + k, best.z + j); used.add(kk); if (ok) supCells.add(kk); }
+      const np = { t: best.h === 3 ? 'brick' : (isTile ? 'tile' : 'plate'), x: best.x, z: best.z, y, w: best.w, d: best.d, h: best.h, c, r: 0 }; if (curS) np.sub = curS; out.push(np);
+    };
+    // bestes Rechteck, das Zelle x0,z0 enthält (beliebige Lage) und auf einer gestützten Zelle liegt
+    // Ausdehnung der gleichfarbigen freien Fläche um eine Zelle (begrenzt die Suche)
+    const region = (x0, z0, y, c) => {
+      const sb = curS; let bx0 = x0, bx1 = x0, bz0 = z0, bz1 = z0; const seen = new Set([K2(x0, z0)]), st = [[x0, z0]];
+      while (st.length && seen.size < 600) { const [x, z] = st.pop(); for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, nz = z + dz, kk = K2(nx, nz); if (seen.has(kk)) continue; const ck = this.k(nx, y, nz); if (used.has(ck) || cells.get(ck) !== c || (this.subOf.get(ck) || null) !== sb) continue; seen.add(kk); st.push([nx, nz]); if (nx < bx0) bx0 = nx; if (nx > bx1) bx1 = nx; if (nz < bz0) bz0 = nz; if (nz > bz1) bz1 = nz; } }
+      return { bx0, bx1, bz0, bz1, seen };
+    };
+    const anyRect = (x0, z0, y, c, isTile) => {
+      // Wertung: Anteil ungestützter Zellen (schmale Streifen entlang der Kante), dann Anzahl, dann Größe
+      let best = null, br = -1, bu = -1, bv = 0;
+      const R = region(x0, z0, y, c), RW = R.bx1 - R.bx0 + 1, RD = R.bz1 - R.bz0 + 1;
+      const unsup = (x, z, w, d) => { let n = 0; for (let i = 0; i < w; i++) for (let j = 0; j < d; j++) if (!sup(x + i, y, z + j)) n++; return n; };
+      const tryAll = (shapes, h) => {
+        for (const [w, d] of shapes) {
+          if (w > RW || d > RD) continue;
+          for (let i = Math.max(0, x0 + w - 1 - R.bx1); i < w && x0 - i >= R.bx0; i++) for (let j = Math.max(0, z0 + d - 1 - R.bz1); j < d && z0 - j >= R.bz0; j++) {
+            const x = x0 - i, z = z0 - j;
+            if (!fits(x, z, w, d, y, h, c, isTile) || !supported(x, z, w, d, y) || (h === 3 && !brickOK(x, z, w, d, y))) continue;
+            const u = unsup(x, z, w, d), vol = w * d * h, rt = u / (w * d);
+            if (rt > br + 1e-9 || (Math.abs(rt - br) < 1e-9 && (u > bu || (u === bu && vol > bv)))) { best = { x, z, w, d, h }; br = rt; bu = u; bv = vol; }
+          }
+        }
+      };
+      if (!isTile) tryAll(BRICK_SHAPES, 3);
+      tryAll(PLATE_SHAPES, 1);
+      return best;
+    };
     for (let y = minY; y <= maxY; y++) {
       const list = byY.get(y); if (!list) continue;
       const flip = y % 2 === 1;
       list.sort((a, b) => flip ? (b[0] - a[0]) || (b[1] - a[1]) : (a[0] - b[0]) || (a[1] - b[1]));
+      // 1) Zellen ohne eigene Stütze zuerst (die am weitesten von einer Stütze entfernten zuerst):
+      //    sie brauchen ein Teil, das in eine gestützte Zelle greift
+      const dist = new Map(), q = [];
+      for (const [x0, z0] of list) if (sup(x0, y, z0)) { dist.set(K2(x0, z0), 0); q.push([x0, z0]); }
+      for (let qi = 0; qi < q.length; qi++) { const [x, z] = q[qi], dd = dist.get(K2(x, z)), c = cells.get(this.k(x, y, z)); for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const kk = K2(x + dx, z + dz); if (dist.has(kk) || cells.get(this.k(x + dx, y, z + dz)) !== c) continue; dist.set(kk, dd + 1); q.push([x + dx, z + dz]); } }
+      const pr = this.prio || new Set(), P = (c) => (pr.has(this.k(c[0], y, c[1])) ? 1000 : 0);
+      const ulist = list.filter(([x0, z0]) => !sup(x0, y, z0)).sort((a, b) => (P(b) + (dist.get(K2(b[0], b[1])) ?? -1)) - (P(a) + (dist.get(K2(a[0], a[1])) ?? -1)));
+      for (const [x0, z0] of ulist) {
+        const key = this.k(x0, y, z0); if (used.has(key)) continue;
+        if (!dist.has(K2(x0, z0))) continue;
+        const c = cells.get(key), isTile = this.tile.has(key); curS = this.subOf.get(key) || null;
+        const best = anyRect(x0, z0, y, c, isTile); if (best) take(best, y, c, isTile);
+      }
+      // 2) übrige Zellen: größtes gestütztes Teil in Scanrichtung
+      const later = [];
       for (const [x0, z0] of list) {
         const key = this.k(x0, y, z0); if (used.has(key)) continue;
         const c = cells.get(key), isTile = this.tile.has(key); curS = this.subOf.get(key) || null;
@@ -157,52 +307,217 @@ export class Vox {
         const tryShapes = (shapes, h) => {
           for (const [w, d] of shapes) {
             if (w * d * h <= bv) continue;
-            // Zelle x0,z0 ist die erste in Scanrichtung → Rechteck in Scanrichtung aufspannen
             const x = flip ? x0 - w + 1 : x0, z = flip ? z0 - d + 1 : z0;
-            if (fits(x, z, w, d, y, h, c, isTile)) { best = { x, z, w, d, h }; bv = w * d * h; }
+            if (fits(x, z, w, d, y, h, c, isTile) && supported(x, z, w, d, y) && (h === 1 || brickOK(x, z, w, d, y))) { best = { x, z, w, d, h }; bv = w * d * h; }
           }
         };
         if (!isTile) tryShapes(BRICK_SHAPES, 3);
         tryShapes(PLATE_SHAPES, 1);
-        if (!best) continue;
-        for (let k = 0; k < best.h; k++) for (let i = 0; i < best.w; i++) for (let j = 0; j < best.d; j++) used.add(this.k(best.x + i, y + k, best.z + j));
-        const np = { t: best.h === 3 ? 'brick' : (isTile ? 'tile' : 'plate'), x: best.x, z: best.z, y, w: best.w, d: best.d, h: best.h, c, r: 0 }; if (curS) np.sub = curS; out.push(np);
+        if (!best) { later.push([x0, z0]); continue; }
+        take(best, y, c, isTile);
+      }
+      // 3) Rest: erst irgendeine gestützte Lage, sonst wie früher (meldet die Statik)
+      for (const [x0, z0] of later) {
+        const key = this.k(x0, y, z0); if (used.has(key)) continue;
+        const c = cells.get(key), isTile = this.tile.has(key); curS = this.subOf.get(key) || null;
+        let best = anyRect(x0, z0, y, c, isTile), bv = 0;
+        if (!best) {
+          // ohne Stütze nur Platten: so können die Lagen darüber stufenweise auskragen
+          const tryShapes = (shapes, h) => { for (const [w, d] of shapes) { if (w * d * h <= bv) continue; const x = flip ? x0 - w + 1 : x0, z = flip ? z0 - d + 1 : z0; if (fits(x, z, w, d, y, h, c, isTile)) { best = { x, z, w, d, h }; bv = w * d * h; } } };
+          tryShapes(PLATE_SHAPES, 1);
+        }
+        if (best) take(best, y, c, isTile);
       }
     }
     return out.concat(this.parts.map((p) => ({ ...p })));
   }
 }
 
-/** Teile in Schritte und Tüten aufteilen */
+/** Zellen von Voxel-Teilen, die (über alle Teile) keine Verbindung zum Boden haben */
+function unsupportedCells(parts) {
+  const sup = supportedSet(parts), out = new Set();
+  parts.forEach((p, i) => { if (sup.has(i) || p.t !== 'brick' && p.t !== 'plate' && p.t !== 'tile') return; for (let a = 0; a < p.w; a++) for (let b = 0; b < p.d; b++) for (let c = 0; c < p.h; c++) out.add(KEY(p.x + a, p.y + c, p.z + b)); });
+  return out;
+}
+/** Teile, die von unten nach oben gebaut auf etwas liegen (Index-Menge) */
+export function supportedSet(parts) {
+  const S = parts.map(pshape), n = parts.length, E = 0.01;
+  const grid = new Map(), gk = (x, z) => x * 4096 + z;
+  const cellsOf = (s, f) => { for (let x = Math.floor(s.x0 - 0.1); x <= Math.floor(s.x1 + 0.1); x++) for (let z = Math.floor(s.z0 - 0.1); z <= Math.floor(s.z1 + 0.1); z++) f(gk(x, z)); };
+  S.forEach((s, i) => cellsOf(s, (k) => { let l = grid.get(k); if (!l) grid.set(k, (l = [])); l.push(i); }));
+  const ord = [...Array(n).keys()].sort((a, b) => S[a].y0 - S[b].y0);
+  const sup = new Set();
+  for (let pass = 0; pass < 4; pass++) {
+    let ch = false;
+    for (const i of ord) {
+      if (sup.has(i)) continue;
+      const s = S[i], p = parts[i];
+      if (s.y0 <= E) { sup.add(i); ch = true; continue; }
+      const nb = new Set(); cellsOf(s, (k) => { const l = grid.get(k); if (l) for (const j of l) if (j !== i && sup.has(j)) nb.add(j); });
+      for (const j of nb) {
+        const q = S[j], pq = parts[j];
+        if (restsOn(s, q) || ((LATERAL.has(p.t) && q.y0 <= s.y0 + E) || pq.t === 'wheel' || (p.t === 'sail' && pq.t === 'hbar')) && sideTouch(s, q)) { sup.add(i); ch = true; break; }
+      }
+    }
+    if (!ch) break;
+  }
+  return sup;
+}
+const areaOf = (s, w) => (s.c ? Math.PI * (w === 'top' ? s.rt : w === 'bot' ? s.rb : s.r) ** 2 : (s.x1 - s.x0) * (s.z1 - s.z0));
+export function restsOn(a, b) {
+  if (Math.abs(a.y0 - b.top) > 0.01) return false;
+  const ar = ovl(a, 'bot', b, 'top'); return ar > 0.04 && ar >= Math.min(0.2, 0.5 * areaOf(a, 'bot'), 0.5 * areaOf(b, 'top')) - 1e-9;
+}
+export function sideTouch(a, b) { return Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) >= 0.5 && ovl(a, 'full', b, 'full', 0.06) > 0.03; }
+
+/* ---------- Form eines Teils (für Statik und Bau-Reihenfolge) ---------- */
+// runde Teile: Kreis; Höhe in Platten. top/bot = Radius der Auflagefläche oben/unten
+const CIRC = { round: 1, cone: 1, dome: 1, lantern: 1, rtile: 1, barrel: 1, leaf: 1, bar: 1, lamp: 1, flower: 1, plant: 1, bush: 1, roomlamp: 1, umbrella: 1, dish: 1, flag: 1 };
+/** seitlich befestigte Teile (Fenster, Türen, Leitern, Fahnen, Stangen …) */
+export const LATERAL = new Set(['door', 'window', 'ladder', 'wheel', 'flag', 'rotor', 'sail', 'hbar', 'lattice', 'fence', 'barrel']);
+export function pshape(p) {
+  const fw = p.r % 2 ? p.d : p.w, fd = p.r % 2 ? p.w : p.d, cx = p.x + fw / 2, cz = p.z + fd / 2, t = p.t;
+  const s = { cx, cz, x0: p.x, x1: p.x + fw, z0: p.z, z1: p.z + fd, y0: p.y, y1: p.y + p.h, top: p.y + p.h };
+  const a = (p.r || 0) * Math.PI / 2, rot = (lx, lz) => [lx * Math.cos(a) + lz * Math.sin(a), -lx * Math.sin(a) + lz * Math.cos(a)];
+  if (CIRC[t]) {
+    let R = Math.min(fw, fd) / 2, top = R, bot = R;
+    if (t === 'cone' || t === 'dome') top = 0.3;
+    else if (t === 'barrel') R = top = bot = 0.4;
+    else if (t === 'leaf') { R *= 0.92; top = bot = R; }
+    else if (t === 'bar') R = top = bot = 0.17;
+    else if (t === 'lamp') { R = bot = 0.46; top = 0.1; s.y1 = s.top = p.y + Math.max(p.h, 10.5); }
+    else if (t === 'flower' || t === 'roomlamp') { R = bot = 0.42; top = 0.1; }
+    else if (t === 'plant') { R = bot = 0.3; top = 0.05; }
+    else if (t === 'bush') R = top = bot = R * 0.8;
+    else if (t === 'umbrella') { bot = 0.15; top = 0.1; }
+    else if (t === 'dish') { bot = Math.min(fw, fd) / 4; top = 0.05; }
+    else if (t === 'flag') { const [dx, dz] = rot(-0.4, 0); s.cx += dx; s.cz += dz; R = top = bot = 0.12; }
+    s.c = true; s.r = R; s.rt = top; s.rb = bot;
+    s.x0 = s.cx - R; s.x1 = s.cx + R; s.z0 = s.cz - R; s.z1 = s.cz + R;
+  } else {
+    let lw = null, ld = null;
+    if (t === 'ladder') { lw = 0.8; ld = 0.12; }
+    else if (t === 'fence' || t === 'lattice') { lw = p.w; ld = 0.2; }
+    else if (t === 'sail') { lw = p.w; ld = 0.5; }
+    else if (t === 'hbar') { lw = p.w - 0.1; ld = 0.24; s.y0 = p.y + p.h - 0.3; s.y1 = s.top = p.y + p.h + 0.3; }
+    else if (t === 'rotor') { lw = 1; ld = 1; s.y0 = p.y + p.h - 1.2; s.y1 = s.top = p.y + p.h + 1.2; }
+    if (lw != null) { const [q1, q2] = rot(lw / 2, ld / 2), [q3, q4] = rot(lw / 2, -ld / 2); const hx = Math.max(Math.abs(q1), Math.abs(q3)), hz = Math.max(Math.abs(q2), Math.abs(q4)); s.x0 = cx - hx; s.x1 = cx + hx; s.z0 = cz - hz; s.z1 = cz + hz; }
+  }
+  return s;
+}
+export function inShape(s, x, z, which = 'full', grow = 0) {
+  if (s.c) { const R = (which === 'top' ? s.rt : which === 'bot' ? s.rb : s.r) + grow, dx = x - s.cx, dz = z - s.cz; return dx * dx + dz * dz <= R * R; }
+  return x >= s.x0 - grow && x <= s.x1 + grow && z >= s.z0 - grow && z <= s.z1 + grow;
+}
+function ovl(a, wa, b, wb, grow = 0) {
+  const x0 = Math.max(a.x0 - grow, b.x0), x1 = Math.min(a.x1 + grow, b.x1), z0 = Math.max(a.z0 - grow, b.z0), z1 = Math.min(a.z1 + grow, b.z1);
+  if (x1 <= x0 || z1 <= z0) return 0;
+  if (!a.c && !b.c && !grow) return (x1 - x0) * (z1 - z0);
+  const st = 0.125; let n = 0;
+  for (let x = x0 + st / 2; x < x1; x += st) for (let z = z0 + st / 2; z < z1; z += st) if (inShape(a, x, z, wa, grow) && inShape(b, x, z, wb)) n++;
+  return n * st * st;
+}
+
+/** Abhängigkeiten: welches Teil muss vor welchem liegen (Stütze, Darunter, Wandbefestigung, Achse) */
+export function dependencies(parts) {
+  const S = parts.map(pshape), E = 0.01, n = parts.length;
+  const grid = new Map(), gk = (x, z) => x * 4096 + z;
+  const cellsOf = (s, f) => { for (let x = Math.floor(s.x0 - 0.1); x <= Math.floor(s.x1 + 0.1); x++) for (let z = Math.floor(s.z0 - 0.1); z <= Math.floor(s.z1 + 0.1); z++) f(gk(x, z)); };
+  S.forEach((s, i) => cellsOf(s, (k) => { let l = grid.get(k); if (!l) grid.set(k, (l = [])); l.push(i); }));
+  const pre = parts.map(() => new Set());
+  for (let i = 0; i < n; i++) {
+    const s = S[i], p = parts[i], nb = new Set();
+    cellsOf(s, (k) => { const l = grid.get(k); if (l) for (const j of l) if (j !== i) nb.add(j); });
+    for (const j of nb) {
+      const q = S[j], pq = parts[j];
+      // q liegt darunter (in der Grundfläche) → zuerst
+      if (q.y1 <= s.y0 + E) { if (ovl(q, 'full', s, 'full') > 0.06) pre[i].add(j); continue; }
+      const yo = Math.min(s.y1, q.y1) - Math.max(s.y0, q.y0);
+      if (yo < 0.5) continue;
+      const touch = () => ovl(s, 'full', q, 'full', 0.06) > 0.03;
+      // Wandteil an tragendem Teil: Träger zuerst
+      if (LATERAL.has(p.t) && p.t !== 'wheel' && !LATERAL.has(pq.t) && q.y0 <= s.y0 + E && touch()) pre[i].add(j);
+      // Netz/Segel hängt an einer Querstange
+      else if (p.t === 'sail' && pq.t === 'hbar' && touch()) pre[i].add(j);
+      // Rad mit Achse: Rad zuerst, dann das Fahrgestell daran
+      else if (pq.t === 'wheel' && p.t !== 'wheel' && q.y0 <= s.y0 + E && touch()) pre[i].add(j);
+      else if (p.t === 'wheel' && !LATERAL.has(pq.t) && q.y0 < s.y0 - E && touch()) pre[i].add(j);
+    }
+  }
+  return pre;
+}
+
+/** Teile in Schritte und Tüten aufteilen – immer von unten nach oben, jedes Teil erst nach seinen Stützen */
 export function planSteps(parts) {
+  const n = parts.length, idx = new Map(parts.map((p, i) => [p, i]));
+  const pre = dependencies(parts), S = parts.map(pshape);
   const basic = (p) => (p.t === 'brick' || p.t === 'plate' || p.t === 'tile' ? 0 : 1);
-  const ord = (a, b) => (a.y - b.y) || basic(a) - basic(b) || (a.x - b.x) || (a.z - b.z);
-  const main = parts.filter((p) => !p.sub).sort(ord);
-  const subs = new Map(); for (const p of parts) if (p.sub) { if (!subs.has(p.sub)) subs.set(p.sub, []); subs.get(p.sub).push(p); }
-  // Unterbauten werden eingefügt, sobald das Hauptmodell ihre Höhe erreicht hat
-  const blocks = [...subs.entries()].map(([name, l]) => ({ name, l: l.sort(ord), y: Math.min(...l.map((p) => p.y)) })).sort((a, b) => a.y - b.y);
-  const seq = []; let mi = 0;
-  for (const bl of blocks) { while (mi < main.length && main[mi].y < bl.y) seq.push({ p: main[mi++], s: null }); bl.l.forEach((p) => seq.push({ p, s: bl.name })); }
-  while (mi < main.length) seq.push({ p: main[mi++], s: null });
+  const cmp = (a, b) => (a[0] - b[0]) || (a[1] - b[1]) || (a[2] - b[2]) || (a[3] - b[3]);
+  const keyOf = (i) => { const p = parts[i]; return [S[i].y0, basic(p), p.x, p.z]; };
+  // Heap
+  const heap = { a: [], push(e) { const a = this.a; a.push(e); let i = a.length - 1; while (i > 0) { const j = (i - 1) >> 1; if (cmp(a[j].k, a[i].k) <= 0) break; [a[i], a[j]] = [a[j], a[i]]; i = j; } }, pop() { const a = this.a, top = a[0], last = a.pop(); if (a.length) { a[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < a.length && cmp(a[l].k, a[m].k) < 0) m = l; if (r < a.length && cmp(a[r].k, a[m].k) < 0) m = r; if (m === i) break; [a[i], a[m]] = [a[m], a[i]]; i = m; } } return top; } };
+  /** topologisch sortieren; Unterbauten bleiben zusammen (als ein Knoten) */
+  const order = () => {
+    const subOf = parts.map((p) => p.sub || null);
+    const node = (i) => (subOf[i] ? 's:' + subOf[i] : i);
+    const nodes = new Map(); // node -> {members, preN:Set, k}
+    for (let i = 0; i < n; i++) { const nd = node(i); let o = nodes.get(nd); if (!o) nodes.set(nd, (o = { id: nd, m: [], pre: new Set(), post: new Set() })); o.m.push(i); }
+    for (let i = 0; i < n; i++) for (const j of pre[i]) { const a = node(j), b = node(i); if (a !== b) { nodes.get(b).pre.add(a); nodes.get(a).post.add(b); } }
+    for (const o of nodes.values()) { o.k = o.m.map(keyOf).sort(cmp)[0]; if (typeof o.id === 'string') o.k = [o.k[0], -1, o.k[2], o.k[3]]; o.cnt = o.pre.size; }
+    heap.a = []; for (const o of nodes.values()) if (!o.cnt) heap.push(o);
+    const seq = [];
+    while (heap.a.length) {
+      const o = heap.pop();
+      if (typeof o.id === 'string') {
+        // innen: eigene Reihenfolge
+        const mem = new Set(o.m), cnt = new Map(o.m.map((i) => [i, [...pre[i]].filter((j) => mem.has(j)).length]));
+        const h2 = []; const take = () => { h2.sort((x, y) => cmp(keyOf(y), keyOf(x))); return h2.pop(); };
+        for (const i of o.m) if (!cnt.get(i)) h2.push(i);
+        const post = new Map(o.m.map((i) => [i, []])); for (const i of o.m) for (const j of pre[i]) if (mem.has(j)) post.get(j).push(i);
+        let got = 0;
+        while (h2.length) { const i = take(); seq.push({ i, s: subOf[i] }); got++; for (const k of post.get(i)) { cnt.set(k, cnt.get(k) - 1); if (!cnt.get(k)) h2.push(k); } }
+        if (got < o.m.length) o.m.filter((i) => !seq.some((e) => e.i === i)).sort((x, y) => cmp(keyOf(x), keyOf(y))).forEach((i) => seq.push({ i, s: subOf[i] }));
+      } else seq.push({ i: o.id, s: null });
+      for (const b of o.post) { const ob = nodes.get(b); if (!--ob.cnt) heap.push(ob); }
+    }
+    return { seq, nodes, ok: seq.length === n, left: [...nodes.values()].filter((o) => o.cnt > 0) };
+  };
+  let res = order();
+  for (let tries = 0; !res.ok && tries < 40; tries++) {
+    // Ring zwischen Hauptmodell und Unterbau: Teile, die zwischen Unterbau-Teilen stecken, gehören zum Unterbau
+    let changed = false;
+    for (const o of res.left) {
+      if (typeof o.id === 'string') continue;
+      const i = o.id, subsBefore = new Set([...pre[i]].map((j) => parts[j].sub).filter(Boolean));
+      for (let k = 0; k < n && !changed; k++) if (parts[k].sub && subsBefore.has(parts[k].sub) && pre[k].has(i)) { parts[i].sub = parts[k].sub; changed = true; }
+      if (changed) break;
+    }
+    if (!changed) { const sb = res.left.find((o) => typeof o.id === 'string'); if (!sb) break; for (const i of sb.m) delete parts[i].sub; }
+    res = order();
+  }
+  if (!res.ok) { const have = new Set(res.seq.map((e) => e.i)); for (let i = 0; i < n; i++) if (!have.has(i)) res.seq.push({ i, s: parts[i].sub || null }); }
+  const seq = res.seq.map(({ i, s }) => ({ p: parts[i], s }));
   const total = seq.length;
   const per = total < 60 ? 3 : total < 200 ? 4 : total < 500 ? 5 : 6;
   const steps = [];
-  let cur = [], curY = null, curS;
-  const flush = () => { if (cur.length) { cur.sub = curS || null; steps.push(cur); } cur = []; };
+  let cur = [], curY = null, curS, curIdx = new Set();
+  const flush = () => { if (cur.length) { cur.sub = curS || null; steps.push(cur); } cur = []; curIdx = new Set(); };
   for (const { p, s } of seq) {
-    if (cur.length && (s !== curS || cur.length >= per || (p.y !== curY && cur.length >= 2) || p.y - curY > 3)) flush();
+    const i = idx.get(p), dep = [...pre[i]].some((j) => curIdx.has(j));
+    if (cur.length && (s !== curS || dep || cur.length >= per || (p.y !== curY && cur.length >= 2) || p.y - curY > 3)) flush();
     if (!cur.length) { curY = p.y; curS = s; }
-    cur.push(p);
+    cur.push(p); curIdx.add(i);
   }
   flush();
-  // Tüten
+  // Tüten (nie mitten in einem Unterbau trennen)
   const bagCount = Math.max(1, Math.min(12, Math.round(total / (total < 120 ? 40 : total < 400 ? 70 : 110))));
   const target = total / bagCount;
   const bags = []; let acc = 0, bag = [];
-  for (const s of steps) {
+  steps.forEach((s, si) => {
     bag.push(s); acc += s.length;
-    if (acc >= target * (bags.length + 1) && bags.length < bagCount - 1) { bags.push(bag); bag = []; }
-  }
+    const nx = steps[si + 1], inSub = s.sub && nx && nx.sub === s.sub;
+    if (!inSub && acc >= target * (bags.length + 1) && bags.length < bagCount - 1) { bags.push(bag); bag = []; }
+  });
   if (bag.length) bags.push(bag);
   return { steps, bags, total };
 }

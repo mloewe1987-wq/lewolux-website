@@ -36,7 +36,7 @@ function tree0(v, x, z, y, o = {}) {
     const sz = Math.max(2, Math.round(big * (0.45 + 0.55 * prof)));
     const ox = [0, 0.5, -0.5, 0.5, 0][i % 5] * (sz > 3 ? 1 : 0), oz = [0, -0.5, 0.5, 0.5, -0.5][i % 5] * (sz > 3 ? 1 : 0);
     v.part('leaf', x + 0.5 - sz / 2 + ox, z + 0.5 - sz / 2 + oz, yy, i % 2 ? leaf2 : leaf, { w: sz, d: sz, h: 1, r: i % 4, free: true });
-    if (fruit && sz > 3 && i % 2 === 0) { v.part('round', x + 0.5 - sz / 2 + 0.6, z + 0.5, yy + 1, fruit, { w: 1, d: 1, h: 1, free: true }); v.part('round', x + sz / 2 - 0.6, z - 0.5 + sz / 2 - 1, yy + 1, fruit, { w: 1, d: 1, h: 1, free: true }); }
+    if (fruit && sz > 3 && i % 2 === 0) { const cx = x + 0.5 + ox, cz = z + 0.5 + oz, rr = sz / 2 * 0.92 - 0.9; v.part('round', cx - rr - 0.5, cz - 0.5, yy + 1, fruit, { w: 1, d: 1, h: 1, free: true }); v.part('round', cx + rr * 0.7 - 0.5, cz + rr * 0.7 - 0.5, yy + 1, fruit, { w: 1, d: 1, h: 1, free: true }); }
     yy += 1;
   }
   return v;
@@ -46,6 +46,8 @@ export function fir(v, x, z, y, o = {}) {
   const lv = o.levels ?? 4, c = o.c || 'dgreen', c2 = o.c2 || 'green';
   v.box(x, z, 1, 1, y, 3, 'brown');
   let yy = y + 3;
+  // Unterseite der untersten Etage wächst lagenweise aus dem Stamm (jede Lage liegt auf der darunter)
+  for (let r0 = 1.5; r0 < lv * 0.9 + 0.6 - 0.01; r0 += 0.9) { v.cyl(x + 0.5, z + 0.5, r0, yy, 1, c); yy += 1; }
   for (let i = 0; i < lv; i++) {
     const r = (lv - i) * 0.9 + 0.6;
     v.cyl(x + 0.5, z + 0.5, r, yy, 2, i % 2 ? c2 : c);
