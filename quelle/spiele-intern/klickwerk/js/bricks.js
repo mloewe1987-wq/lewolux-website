@@ -335,13 +335,13 @@ export function partGeo(p) {
     const legs = []; [-0.24, 0.24].forEach((x) => { const l = rbox(0.42, 1.2, 0.56, 0.05); l.translate(x, 0.6, 0); legs.push(l); const f = rbox(0.42, 0.16, 0.66, 0.04); f.translate(x, 0.08, 0.05); legs.push(f); });
     const hip = rbox(0.96, 0.18, 0.56, 0.04); hip.translate(0, 1.29, 0); legs.push(hip);
     const torso = new THREE.CylinderGeometry(0.42, 0.56, 1.28, 4, 1); torso.rotateY(Math.PI / 4); torso.scale(1.18, 1, 0.62); torso.translate(0, 2.02, 0);
-    const arms = []; [-1, 1].forEach((sg) => { const a = new THREE.CylinderGeometry(0.15, 0.17, 0.95, 10); a.rotateZ(sg * 0.18); a.translate(sg * 0.66, 2.05, 0.04); arms.push(a); });
-    const hands = []; [-1, 1].forEach((sg) => { const hnd = new THREE.SphereGeometry(0.14, 10, 8); hnd.translate(sg * 0.76, 1.5, 0.1); hands.push(hnd); });
+    const arms = []; [-1, 1].forEach((sg) => { const a = new THREE.CylinderGeometry(0.15, 0.17, 0.95, 10); a.rotateZ(sg * 0.18); a.translate(sg * 0.55, 2.05, 0.04); arms.push(a); });
+    const hands = []; [-1, 1].forEach((sg) => { const hnd = new THREE.SphereGeometry(0.14, 10, 8); hnd.translate(sg * 0.64, 1.52, 0.08); hands.push(hnd); });
     const neck = new THREE.CylinderGeometry(0.14, 0.14, 0.1, 10); neck.translate(0, 2.7, 0);
     const head = new THREE.CylinderGeometry(0.33, 0.33, 0.62, 20); head.translate(0, 3.06, 0);
     const hs = new THREE.CylinderGeometry(0.17, 0.17, 0.14, 12); hs.translate(0, 3.42, 0);
     const eyes = []; [-0.11, 0.11].forEach((x) => { const e = new THREE.SphereGeometry(0.045, 6, 5); e.translate(x, 3.1, 0.31); eyes.push(e); });
-    const hair = new THREE.SphereGeometry(0.37, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.55); hair.scale(1, 0.8, 1); hair.translate(0, 3.2, -0.03);
+    const hair = new THREE.SphereGeometry(0.38, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.56); hair.scale(1, 1.1, 1); hair.translate(0, 3.24, -0.03);
     out = [{ geo: merge(legs), mat: '$c2' }, { geo: merge([torso, ...arms]) }, { geo: merge([...hands, neck, head]), mat: 'lyellow' }, { geo: merge(eyes), mat: 'black' }, { geo: merge([hair]), mat: '$c3' }];
     if (p.c3 === 'none') out.pop();
   } else {
