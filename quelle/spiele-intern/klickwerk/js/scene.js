@@ -72,7 +72,7 @@ export function initScene(canvas) {
 
   Object.assign(S, { renderer, scene, camera, sun, root, table, matM, plinth,
     orbit: { theta: 0.75, phi: 1.02, dist: 40, tTheta: 0.75, tPhi: 1.02, tDist: 40, target: new THREE.Vector3(), tTarget: new THREE.Vector3(), auto: 0, minD: 6, maxD: 160 },
-    tickers: new Set(), w: 1, h: 1, frameSize: 20 });
+    tickers: new Set(), w: 1, h: 1, frameSize: 20, vs: { cur: 0, tgt: 0, applied: 0 } });
   resize();
   addEventListener('resize', resize);
   bindOrbit(canvas);
@@ -88,7 +88,16 @@ export function initScene(canvas) {
 export function resize() {
   const w = innerWidth, h = innerHeight; S.w = w; S.h = h;
   S.renderer.setSize(w, h, false);
-  S.camera.aspect = w / h; S.camera.updateProjectionMatrix();
+  S.camera.aspect = w / h; S.vs.applied = null; applyShift();
+}
+/** Bildmitte nach unten verschieben (px), z. B. wenn oben eine Teile-Leiste liegt. Weich, ohne Sprung. */
+export function setViewShift(px, snap) { S.vs.tgt = Math.round(px || 0); if (snap) { S.vs.cur = S.vs.tgt; applyShift(); } }
+function applyShift() {
+  const v = S.vs, y = Math.round(v.cur);
+  if (v.applied === y) return;
+  v.applied = y;
+  if (y) S.camera.setViewOffset(S.w, S.h, 0, -y, S.w, S.h); else S.camera.clearViewOffset();
+  S.camera.updateProjectionMatrix();
 }
 
 /** Rahmen auf ein Modell einstellen */
@@ -97,7 +106,7 @@ export function frame(bb, o = {}) {
   S.frameSize = size;
   const vf = S.camera.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * S.camera.aspect);
   // sichtbare Fläche: oben/unten sind Leisten → nur ~60 % der Höhe nutzbar
-  const fitD = Math.max(size * 0.62 / Math.tan(hf / 2), size * 0.85 / Math.tan(vf / 2)) * (o.zoom || 1);
+  const fitD = Math.max(size * 0.62 / Math.tan(hf / 2), size * 0.85 / Math.tan(vf / 2)) * (o.zoom || 1) * (S.fitK || 1);
   S.orbit.tDist = Math.max(8, fitD);
   S.orbit.minD = Math.max(5, size * 0.4); S.orbit.maxD = Math.max(60, fitD * 2.8);
   S.orbit.tTarget.set((bb.x0 + bb.x1) / 2, Math.min(bb.y1 * 0.42, size * 0.4) + (o.lift || 0), (bb.z0 + bb.z1) / 2);
@@ -116,6 +125,7 @@ function updateCamera(dt) {
   const k = 1 - Math.pow(0.0008, dt);
   o.theta = lerp(o.theta, o.tTheta, k); o.phi = lerp(o.phi, o.tPhi, k); o.dist = lerp(o.dist, o.tDist, k);
   o.target.lerp(o.tTarget, k);
+  const v = S.vs; if (v.cur !== v.tgt) { v.cur = Math.abs(v.tgt - v.cur) < 0.6 ? v.tgt : lerp(v.cur, v.tgt, k); applyShift(); }
   const sp = Math.sin(o.phi);
   S.camera.position.set(o.target.x + o.dist * sp * Math.sin(o.theta), o.target.y + o.dist * Math.cos(o.phi), o.target.z + o.dist * sp * Math.cos(o.theta));
   S.camera.lookAt(o.target);

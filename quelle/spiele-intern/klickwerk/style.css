@@ -390,3 +390,29 @@ body.pad .ghint .mtxt { display: none; }
 @keyframes hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px) rotate(20deg); } }
 @keyframes ghin { from { transform: translateX(-50%) scale(.94); opacity: .4; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
 .titem.bw { background: radial-gradient(ellipse 40% 17% at 50% 66%, rgba(255, 253, 248, .85) 0 92%, transparent 100%), radial-gradient(ellipse 46% 30% at 50% 70%, var(--bowl) 0 97%, transparent 100%), radial-gradient(circle at 50% 38%, #fdfbf7, #e8e0d2); }
+
+/* ---------- PC/Breitbild beim Bauen: Teile-Leiste mittig oben über dem Modell (Handy unverändert) ---------- */
+@media (min-width: 900px) and (min-height: 560px) and (min-aspect-ratio: 1/1) {
+  .build .trayw { top: calc(74px + var(--sat)); bottom: auto; left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: min(1180px, calc(100% - 40px)); padding: 0; display: flex; flex-direction: column; align-items: center; }
+  .build .tl { margin: 0; border-radius: 10px 10px 0 0; font-size: 12px; padding: 3px 14px; }
+  .build .tl::after { content: ' · von hier auf den leuchtenden Platz ziehen'; opacity: .8; font-weight: 700; }
+  .build .trow { max-width: 100%; }
+  .build .trow .tray { flex: 0 1 auto; min-width: 200px; justify-content: flex-start; }
+  .build .titem { cursor: grab; }
+  .build .titem:active { cursor: grabbing; }
+  body:has(.screen.build) #toasts { top: calc(222px + var(--sat)); }
+}
+@media (min-width: 1600px) and (min-height: 900px) and (min-aspect-ratio: 1/1) {
+  .build .titem { width: 96px; height: 96px; } .build .titem img { width: 80px; height: 80px; }
+  .build .tray { min-height: 116px; }
+  .build .stepno { min-width: 74px; font-size: 40px; }
+  .build .tl { font-size: 13px; }
+  body:has(.screen.build) #toasts { top: calc(250px + var(--sat)); }
+}
+@media (min-width: 2200px) and (min-height: 1200px) and (min-aspect-ratio: 1/1) {
+  .build .titem { width: 112px; height: 112px; border-radius: 22px; } .build .titem img { width: 94px; height: 94px; } .build .titem b { font-size: 17px; }
+  .build .tray { min-height: 132px; gap: 10px; }
+  .build .stepno { min-width: 86px; font-size: 46px; }
+  .build .tl { font-size: 15px; padding: 4px 18px; }
+  body:has(.screen.build) #toasts { top: calc(275px + var(--sat)); }
+}

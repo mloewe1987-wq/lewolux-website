@@ -34,7 +34,7 @@ SERIES.forEach((s, si) => s.sets.forEach((st, i) => { st.s = s.id; st.si = si; s
 const cache = new Map();
 /* Teile-Zwischenspeicher im Browser: die Statik-Zerlegung großer Sets dauert etwas,
    darum wird das Ergebnis pro Gerät gemerkt. PARTS_V erhöhen, wenn sich voxel.js oder kit.js ändern. */
-export const PARTS_V = 's1';
+export const PARTS_V = 's2';
 /** Version der Bauschritt-Planung: alte Spielstände (Schrittnummer) werden beim Weiterbauen umgerechnet */
 export const PLAN_V = 2;
 const PKEY = 'klickwerk-parts-';

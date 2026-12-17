@@ -1,6 +1,6 @@
 // Klickwerk – Hauptprogramm: Bildschirme, Ablauf, Belohnungen
 import * as THREE from '../vendor/three.module.min.js';
-import { initScene, S, frame, nudgeOrbit } from './scene.js';
+import { initScene, S, frame, nudgeOrbit, setViewShift, raycast } from './scene.js';
 import { bakeModel, COLORS } from './bricks.js';
 import { SERIES, SETS, SET, model, PLAN_V } from './sets.js';
 import { modelThumb } from './icons.js';
@@ -81,7 +81,17 @@ function boxCard(id, o = {}) {
 function fillThumbs(el) { el.querySelectorAll('[data-thumb]').forEach((d) => { if (!d.firstChild) d.appendChild(thumb(d.dataset.thumb, d.dataset.dark === '1')); }); }
 
 /* ---------- Tisch-Anzeige ---------- */
-function clearView() { if (view) { S.root.remove(view); view.traverse((m) => { if (m.isMesh && !m.userData.keep) m.geometry.dispose(); }); view = null; } S.plinth.visible = false; }
+function clearView() { if (view) { S.root.remove(view); view.traverse((m) => { if (m.isMesh && !m.userData.keep) m.geometry.dispose(); }); view = null; } S.plinth.visible = false; updShift(); }
+/* PC/Breitbild: Teile-Leiste liegt mittig oben über dem Modell (CSS) → Bildmitte um die halbe Leistenhöhe nach unten,
+   damit das Modell im freien Bereich darunter steht. Handy: unverändert (0). */
+const WIDE = matchMedia('(min-width: 900px) and (min-height: 560px) and (min-aspect-ratio: 1/1)');
+function updShift(snap) {
+  let px = 0;
+  if (T.screen === 'build' && hud && !activeRip && WIDE.matches) { const tw = $('.trayw', hud); if (tw) px = Math.max(0, tw.getBoundingClientRect().bottom * 0.5 - 20); }
+  S.fitK = px ? 0.88 : 1; // großer Bildschirm: Modell etwas näher heran, Leiste und Modell rücken zusammen
+  setViewShift(px, snap);
+}
+addEventListener('resize', () => updShift(true));
 function showModel(id, o = {}) {
   clearView();
   const m = model(id); view = new THREE.Group();
@@ -295,6 +305,7 @@ function startBuild(id, resume, bags) {
     <div class="trayw"><div class="tl" id="tlabel">Teile für diesen Schritt</div><div class="trow"><div class="stepno" id="stepno">1</div><div class="tray" id="tray"></div></div></div>
   </div>`);
   ui.appendChild(hud);
+  updShift(true);
   if (P.build && P.build.id === id) fixBuildStep(id);
   builder = new Builder(id, {
     tray: $('#tray', hud), marker: $('#marker'), startStep: P.build ? P.build.step : 0,
@@ -312,11 +323,54 @@ function startBuild(id, resume, bags) {
   else { tableBags = builder.m.bags.map((bg, i) => (i < startBag || (i === startBag && builder.step !== builder.bagStart[startBag]) ? null : makeBag(i + 1, bg.flat(), bagInfo(id)))); placeBags(tableBags.filter(Boolean), spots.filter((_, i) => tableBags[i])); }
   if (builder.step === 0 || builder.step === builder.bagStart[startBag]) bagOverlay(startBag);
   else { builder.showStep(); bowls = makeBowls(builder, restOfBag(builder)); bowls.showNow(); avoidBowls(false); }
+  updShift(true);
   $('#pause', hud).onclick = pauseMenu;
   $('#hint', hud).onclick = () => { builder.hint(); SFX.tick(); };
   $('#cam', hud).onclick = () => { frame(builder.m.bb); builder.focusStep(); S.orbit.tTheta = 0.75; S.orbit.tPhi = 1.0; SFX.tick(); };
   updHud();
 }
+/* Maus: Teil direkt aus dem passenden Schälchen ziehen (wer zuerst zur Schale greift, landet nicht im Leeren).
+   Touch bleibt wie bisher (Leiste), damit Drehen am Handy nicht versehentlich ein Teil greift. */
+function bowlAt(x, y) {
+  if (!bowls || !bowls.list.length) return null;
+  const hit = raycast(x, y, bowls.list.map((b) => b.g)); if (!hit) return null;
+  for (let o = hit.object; o; o = o.parent) { const b = bowls.list.find((q) => q.g === o); if (b) return b; }
+  return null;
+}
+function bowlKey(b, bw) {
+  if (!b.cur || bw.left <= 0) return null;
+  const own = (c) => bowls.bowlByColor(c) === bw;
+  const ok = (k) => k && own(k.split(':')[3]) && b.candidates(k).length;
+  if (ok(b.selKey)) return b.selKey;
+  for (const el of b.o.tray.querySelectorAll('.titem:not(.gone)')) if (ok(el.dataset.k)) return el.dataset.k;
+  return null;
+}
+
+let bowlDrag = null;
+addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'mouse' || e.button !== 0 || e.target !== cv || T.screen !== 'build' || !builder || activeRip || builder.waiting || builder.drag) return;
+  const bw = bowlAt(e.clientX, e.clientY); if (!bw) return;
+  const k = bowlKey(builder, bw);
+  if (!k) { if (bw.left > 0) toast('Diese Farbe brauchst du erst später', '🥣'); return; }
+  e.preventDefault();
+  builder.selKey = k; builder.markSel(); SFX.pick();
+  bowlDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false };
+  S.dragLock = true;
+}, true);
+addEventListener('pointermove', (e) => {
+  if (!bowlDrag) { if (e.pointerType === 'mouse' && e.target === cv && T.screen === 'build' && bowls && !S.dragLock && e.buttons === 0) { const bw = bowlAt(e.clientX, e.clientY); cv.style.cursor = bw && builder && bowlKey(builder, bw) ? 'grab' : ''; } return; }
+  if (e.pointerId !== bowlDrag.id || !builder) return;
+  if (!bowlDrag.on && Math.hypot(e.clientX - bowlDrag.x, e.clientY - bowlDrag.y) > 6) { bowlDrag.on = true; cv.style.cursor = 'grabbing'; builder.startDrag(builder.selKey, e); }
+  if (bowlDrag.on) builder.moveDrag(e);
+}, true);
+const bowlUp = (e) => {
+  if (!bowlDrag || e.pointerId !== bowlDrag.id) return;
+  const d = bowlDrag; bowlDrag = null; cv.style.cursor = '';
+  if (!builder) { S.dragLock = false; return; }
+  if (d.on && builder.drag) builder.endDrag(e); else { S.dragLock = false; if (!d.on) builder.hint(); }
+};
+addEventListener('pointerup', bowlUp, true);
+addEventListener('pointercancel', (e) => { if (bowlDrag && e.pointerId === bowlDrag.id) { const on = bowlDrag.on; bowlDrag = null; cv.style.cursor = ''; S.dragLock = false; if (on && builder) builder.cancelDrag(); } }, true);
 let lastParts = 0;
 function updHud() {
   if (!builder || !hud) return;
@@ -345,7 +399,7 @@ async function bagOverlay(bi) {
   tableBags[bi] = null; avoidBowls(true); tableBags[bi] = bag;
   S.dragLock = true;
   const rip = ripBag(bag, bp, { x: (nb.box.x0 + nb.box.x1) / 2, z: nb.box.z1 + 3.2 }, { bowls: nb });
-  activeRip = rip; S.dragLock = true;
+  activeRip = rip; S.dragLock = true; updShift(); // Tüte/Schälchen wie bisher mittig, Leiste ist dabei leer
   const l = layer(`<div class="gest"><div class="ghint rip"><span class="swipe"><i></i></span><b>Tüte ${bi + 1} von ${b.m.bags.length} · ${n} Teile<br><span class="mtxt">Am Rand oben entlangwischen</span><span class="ptxt">Ⓐ halten zum Aufreißen</span></b><button class="btn sm" id="rip" data-nav data-default>Aufreißen</button></div></div>`, 'gestL');
   l.dataset.back = 'no';
   $('#rip', l).onclick = () => rip.auto();
@@ -357,6 +411,7 @@ async function bagOverlay(bi) {
   };
   await rip.done;
   if (activeRip === rip) activeRip = null;
+  updShift();
   S.dragLock = false; const gh = $('.ghint', l); if (gh) gh.style.visibility = 'hidden'; closeLayer(l);
   if (tableBags[bi] === bag) tableBags[bi] = null;
   if (builder === b) { frame(b.fbb); const o = S.orbit; o.tTheta = Math.round(o.theta / (Math.PI * 2)) * Math.PI * 2 + (S.camera.aspect < 1 ? 0.14 : 0.2); o.tPhi = 0.92; b.showStep(); }
@@ -381,7 +436,7 @@ const COMMENTS = ['Wow, so viele Details! 😍', 'Das steht jetzt in meinem Rega
 function finished(id) {
   const secs = Math.round((performance.now() - buildT0) / 1000);
   const res = G.finishSet(id, secs);
-  builder.destroy(); builder = null; hud = null; lastParts = 0; clearBags();
+  builder.destroy(); builder = null; hud = null; lastParts = 0; clearBags(); updShift();
   ui.innerHTML = '';
   showModel(id, { spin: 0.45 });
   SFX.done(); haptic(40);
