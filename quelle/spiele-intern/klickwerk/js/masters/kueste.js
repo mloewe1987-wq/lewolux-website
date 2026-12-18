@@ -26,7 +26,7 @@ function fin(v, pred) {
 /** Figur (klassisch). r: 2 = schaut nach vorn, 0 = nach hinten (zur offenen Puppenhaus-Seite) */
 function fg(v, x, z, y, shirt, legs, hair, o = {}) { return fig(v, x, z, y, shirt, legs, hair || 'none', { r: 2, ...o }); }
 /** Sitz mit Lehne vorn (Blick nach hinten, +z): Fläche 2×1 bei z, Lehne bei z-1. Rückgabe: Sitzhöhe */
-function seatB(v, x, z, y, c, h = 2, back = 5) { v.box(x, z, 2, 1, y, h, c); if (back) v.box(x, z - 1, 2, 1, y, h + back, c); return y + h; }
+function seatB(v, x, z, y, c, h = 2, back = 5) { v.box(x, z, 2, 1, y, h, c); if (back) v.box(x, z - 1, 2, 1, y, h + back, c); v.seatArea(x, z, 2, 1, y + h); return y + h; }
 /** Tisch: 4 Beine + Platte */
 function table(v, x, z, y, w, d, c = 'brown', leg = 'dbrown', lh = 3) { for (const [a, b] of [[0, 0], [w - 1, 0], [0, d - 1], [w - 1, d - 1]]) v.box(x + a, z + b, 1, 1, y, lh, leg); v.box(x, z, w, d, y + lh, 1, c); return y + lh + 1; }
 /** runder Tisch: Fuß + Rundplatte 2×2 */

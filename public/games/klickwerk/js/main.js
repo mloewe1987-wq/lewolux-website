@@ -11,6 +11,7 @@ import { initPad } from './pad.js';
 import { FreeBuild } from './free.js';
 import { makeBox, makeBag, placeBags, ripBag, disposeBag } from './unbox.js';
 import { Bowls, bowlAnchor } from './bowls.js';
+import { applyMat, matUrl, MAT_IDS } from './mats.js';
 import { modelThumb as mthumb } from './icons.js';
 
 const P = G.P;
@@ -81,7 +82,7 @@ function boxCard(id, o = {}) {
 function fillThumbs(el) { el.querySelectorAll('[data-thumb]').forEach((d) => { if (!d.firstChild) d.appendChild(thumb(d.dataset.thumb, d.dataset.dark === '1')); }); }
 
 /* ---------- Tisch-Anzeige ---------- */
-function clearView() { if (view) { S.root.remove(view); view.traverse((m) => { if (m.isMesh && !m.userData.keep) m.geometry.dispose(); }); view = null; } S.plinth.visible = false; updShift(); }
+function clearView() { if (view) { S.root.remove(view); view.traverse((m) => { if ((m.isMesh || m.userData.edges) && !m.userData.keep) m.geometry.dispose(); }); view = null; } S.plinth.visible = false; updShift(); }
 /* PC/Breitbild: Teile-Leiste liegt mittig oben über dem Modell (CSS) → Bildmitte um die halbe Leistenhöhe nach unten,
    damit das Modell im freien Bereich darunter steht. Handy: unverändert (0). */
 const WIDE = matchMedia('(min-width: 900px) and (min-height: 560px) and (min-aspect-ratio: 1/1)');
@@ -225,7 +226,7 @@ function openBox(id) {
   if (!ok) return toast('Dieses Set hast du noch nicht.', '🔒');
   const m = model(id), r = G.rarity(id), sr = SERIES.find((s) => s.id === st.s);
   ui.querySelectorAll('.screen,.layer').forEach((x) => x.remove());
-  clearView(); S.matM.visible = true; frame(m.bb, { snap: true });
+  clearView(); S.matM.visible = true; frame(m.bb, { snap: true }); applyMat(P.mat);
   const img = new Image(); img.src = mthumb(id, m.parts, 512);
   const bagParts = m.bags.map((bg) => bg.flat());
   const go = () => {
@@ -299,7 +300,8 @@ function avoidBowls(animate) {
   }
 }
 function makeBowls(b, parts) {
-  const bb = b.m.bb, nb = new Bowls(parts, bowlAnchor(bb), Math.max(bb.x1 - bb.x0, 8) + 6);
+  // Hochformat (Handy): schmaler, dafür mehrere Reihen – sonst ragen die äußeren Schalen links/rechts aus dem Bild
+  const bb = b.m.bb, wide = Math.max(bb.x1 - bb.x0, 8) + 6, nb = new Bowls(parts, bowlAnchor(bb), S.camera.aspect < 1 ? Math.min(wide, 11) : wide);
   nb.selFn = () => (builder === b && b.selKey && !activeRip ? b.selKey.split(':')[3] : null);
   return nb;
 }
@@ -320,7 +322,7 @@ function fixBuildStep(id) {
 let buildT0 = 0, hud = null;
 function startBuild(id, resume, bags) {
   clearView(); ui.innerHTML = ''; T.screen = 'build';
-  S.matM.visible = true;
+  S.matM.visible = true; applyMat(P.mat);
   const st = SET[id];
   hud = h(`<div class="screen build">
     <header class="bh">
@@ -339,7 +341,7 @@ function startBuild(id, resume, bags) {
     progress: () => updHud(), stepDone: (s) => { P.build.step = s; P.build.done = builder.partsDone; G.partPlaced(0); G.save(); },
     bagDone: (b) => bagOverlay(b), done: () => { updHud(); const bc = $('#bcount', hud); if (bc) { $('#bcn', hud).textContent = fmt(G.parts(id) && builder ? builder.total : 0); bc.classList.add('gold'); } setTimeout(() => { if (builder) finished(id); }, 700); },
     tapHint: () => { if (!P.seen.drag) { P.seen.drag = 1; G.save(); } toast('Zieh das Teil mit dem Finger auf den leuchtenden Platz', '👆'); },
-    subDone: (n) => toast(`${n} fertig – wird aufgesetzt!`, '🧩'),
+    subDone: (n) => toast(`${String(n).replace(/#\d+$/, '')} fertig – wird aufgesetzt!`, '🧩'),
   });
   buildT0 = performance.now();
   const startBag = builder.bagOf[builder.step] ?? 0;
@@ -349,7 +351,11 @@ function startBuild(id, resume, bags) {
   if (bags) tableBags = bags;
   else { tableBags = builder.m.bags.map((bg, i) => (i < startBag || (i === startBag && builder.step !== builder.bagStart[startBag]) ? null : makeBag(i + 1, bg.flat(), bagInfo(id)))); placeBags(tableBags.filter(Boolean), spots.filter((_, i) => tableBags[i])); }
   if (builder.step === 0 || builder.step === builder.bagStart[startBag]) bagOverlay(startBag);
-  else { builder.showStep(); bowls = makeBowls(builder, restOfBag(builder)); bowls.showNow(); avoidBowls(false); }
+  else {
+    // Weiterbauen: Blick wie nach dem Aufreißen von vorn (nicht der zufällige Drehwinkel der Vitrine) – so liegen die Schälchen im Bild
+    const o = S.orbit; o.auto = 0; o.tTheta = Math.round(o.theta / (Math.PI * 2)) * Math.PI * 2 + (S.camera.aspect < 1 ? 0.14 : 0.2); o.tPhi = 0.92;
+    builder.showStep(); bowls = makeBowls(builder, restOfBag(builder)); bowls.showNow(); avoidBowls(false);
+  }
   updShift(true);
   $('#pause', hud).onclick = pauseMenu;
   $('#hint', hud).onclick = () => { builder.hint(); SFX.tick(); };
@@ -406,7 +412,7 @@ function updHud() {
   lastParts = done;
   $('#bstep', hud).textContent = `Tüte ${Math.min(b.bag + 1, b.m.bags.length)}/${b.m.bags.length} · Schritt ${Math.min(b.step + 1, b.steps.length)}/${b.steps.length}`;
   $('#stepno', hud).textContent = Math.min(b.step + 1, b.steps.length);
-  $('#tlabel', hud).textContent = b.subName ? `Unterbau: ${b.subName}` : 'Teile für diesen Schritt';
+  $('#tlabel', hud).textContent = b.subName ? `Unterbau: ${b.subName.replace(/#\d+$/, '')}` : 'Teile für diesen Schritt';
   hud.classList.toggle('subm', !!b.subName);
   $('#bpbar', hud).style.width = (done / tot * 100) + '%';
   // Teile-Zähler: verbaut / gesamt (inkl. Figurenteile), kurzer Puls beim Hochzählen, golden bei 100 %
@@ -456,8 +462,10 @@ function pauseMenu() {
     <div class="col"><button class="btn y" data-back data-nav data-default>Weiterbauen</button>
     <button class="btn" id="toHome" data-nav>Zum Startbildschirm</button>
     <button class="btn" id="snd" data-nav>${AUDIO.sfx ? '🔊 Klänge an' : '🔇 Klänge aus'}</button>
-    <button class="btn" id="mus" data-nav>${AUDIO.music ? '🎵 Musik an' : '🎵 Musik aus'}</button></div>
+    <button class="btn" id="mus" data-nav>${AUDIO.music ? '🎵 Musik an' : '🎵 Musik aus'}</button>
+    <button class="btn" id="mats" data-nav>🧶 Spielmatte</button></div>
     <p class="hint">Dein Fortschritt wird nach jedem Schritt gespeichert.</p></div>`, 'modal');
+  $('#mats', l).onclick = () => { closeLayer(l); matsScreen(); };
   $('[data-back]', l).onclick = () => closeLayer(l);
   $('#toHome', l).onclick = () => { closeLayer(l); home(); };
   $('#snd', l).onclick = (e) => { AUDIO.sfx = P.set.sfx = !AUDIO.sfx; G.save(); e.target.textContent = AUDIO.sfx ? '🔊 Klänge an' : '🔇 Klänge aus'; };
@@ -468,6 +476,9 @@ const COMMENTS = ['Wow, so viele Details! 😍', 'Das steht jetzt in meinem Rega
 function finished(id) {
   const secs = Math.round((performance.now() - buildT0) / 1000);
   const res = G.finishSet(id, secs);
+  // Master-Set fertig → Spielmatte der Serie freischalten (Geschenk kommt nach der Fertig-Tafel)
+  let newMat = null;
+  if (SET[id].master && MAT_IDS.includes(SET[id].s)) { P.matsGot = P.matsGot || []; if (!P.matsGot.includes(SET[id].s)) { P.matsGot.push(SET[id].s); newMat = SET[id].s; G.save(); } }
   builder.destroy(); builder = null; hud = null; lastParts = 0; clearBags(); updShift();
   ui.innerHTML = '';
   showModel(id, { spin: 0.45 });
@@ -485,7 +496,44 @@ function finished(id) {
       <div class="coms">${coms.map((c) => `<div class="com"><span class="cav">${c.av}</span><div><b>${c.u}</b><p>${c.t}</p></div><em>♥ ${c.likes}</em></div>`).join('')}</div>
     </div>
     <button class="btn y huge" data-back data-nav data-default>Weiter</button></div>`, 'doneLayer');
-  $('[data-back]', l).onclick = () => { closeLayer(l); home(); if (res.ups.length) setTimeout(() => levelUp(res.ups[res.ups.length - 1]), 300); };
+  const lvl = () => { if (res.ups.length) setTimeout(() => levelUp(res.ups[res.ups.length - 1]), 300); };
+  $('[data-back]', l).onclick = () => { closeLayer(l); home(); if (newMat) setTimeout(() => matGift(newMat, lvl), 350); else lvl(); };
+}
+/** Geschenk nach einem Master-Set: neue Spielmatte mit Vorschau */
+function matGift(sid, after) {
+  const sr = SERIES.find((s) => s.id === sid);
+  SFX.level(); haptic(30);
+  const l = layer(`<div class="matGift" style="--sc:${sr.c}">
+    <div class="mg-ribbon">GESCHENK</div>
+    <h2>Neue Spielmatte freigeschaltet!</h2>
+    <p>Für das Master-Set „${esc(sr.masterSet ? sr.masterSet.n : sr.n)}“</p>
+    <div class="mg-prev"><img alt="" src="${matUrl(sid)}"><i class="mg-shine"></i></div>
+    <b class="mg-name">${sr.ic} Spielmatte „${esc(sr.n)}“</b>
+    <div class="row"><button class="btn" id="mlater" data-nav>Später</button><button class="btn y" id="muse" data-nav data-default>Jetzt verwenden</button></div>
+  </div>`, 'giftLayer');
+  l.dataset.back = 'no';
+  confetti(); setTimeout(confetti, 500);
+  const end = () => { closeLayer(l); after && after(); };
+  $('#muse', l).onclick = () => { P.mat = sid; G.save(); applyMat(sid); toast('Spielmatte gewählt', '🧶'); end(); };
+  $('#mlater', l).onclick = end;
+}
+/** Auswahl der Spielmatte (Einstellungen / Pause) */
+function matsScreen(back) {
+  const got = new Set(P.matsGot || []);
+  const tiles = [{ id: null, n: 'Schneidematte', ic: '🟩' }, ...MAT_IDS.map((id) => { const sr = SERIES.find((s) => s.id === id); return { id, n: sr ? sr.n : id, ic: sr ? sr.ic : '', m: sr && sr.masterSet ? sr.masterSet.n : '' }; })];
+  const l = layer(`<div class="sheet"><div class="sh"><button class="ibtn" data-back data-nav aria-label="Zurück">←</button><h2>🧶 Spielmatten</h2><span class="pr">${got.size}/${MAT_IDS.length}</span></div>
+    <p class="hint">Für jedes fertig gebaute Master-Set gibt es die passende Spielmatte. Sie liegt beim Bauen unter deinem Modell.</p>
+    <div class="matgrid">${tiles.map((t) => { const open = !t.id || got.has(t.id), sel = (P.mat || null) === t.id;
+      return `<button class="mt ${open ? '' : 'lock'} ${sel ? 'sel' : ''}" data-mat="${t.id || ''}" data-nav>
+        <span class="mi">${t.id ? `<img alt="" loading="lazy" src="${matUrl(t.id, true)}">` : '<i class="mdef"></i>'}${open ? '' : '<em class="ml">🔒</em>'}${sel ? '<em class="mok">✓</em>' : ''}</span>
+        <b>${t.ic} ${esc(t.n)}</b><small>${open ? (sel ? 'Ausgewählt' : 'Antippen zum Wählen') : `Master-Set „${esc(t.m)}“ bauen`}</small></button>`; }).join('')}</div></div>`, 'sheetL');
+  $('[data-back]', l).onclick = () => { closeLayer(l); back && back(); };
+  l.querySelectorAll('[data-mat]').forEach((bt) => bt.onclick = () => {
+    const id = bt.dataset.mat || null;
+    if (id && !got.has(id)) { SFX.wrong(); toast(bt.querySelector('small').textContent, '🔒'); return; }
+    P.mat = id; G.save(); applyMat(id); SFX.tick();
+    l.querySelectorAll('.mt').forEach((x) => { const on = (x.dataset.mat || null) === id; x.classList.toggle('sel', on); const mi = x.querySelector('.mi'); const ok = mi.querySelector('.mok'); if (on && !ok) mi.insertAdjacentHTML('beforeend', '<em class="mok">✓</em>'); if (!on && ok) ok.remove(); if (!x.classList.contains('lock')) x.querySelector('small').textContent = on ? 'Ausgewählt' : 'Antippen zum Wählen'; });
+  });
 }
 function levelUp(lv) {
   SFX.level();
@@ -738,12 +786,14 @@ function settings() {
     <button class="btn" id="snd" data-nav>${AUDIO.sfx ? '🔊 Klänge an' : '🔇 Klänge aus'}</button>
     <button class="btn" id="mus" data-nav>${AUDIO.music ? '🎵 Musik an' : '🎵 Musik aus'}</button>
     <button class="btn" id="full" data-nav>⛶ Vollbild</button>
+    <button class="btn" id="mats" data-nav>🧶 Spielmatten</button>
     <button class="btn red" id="reset" data-nav>Spielstand löschen</button></div>
     <p class="hint">Steuerung: Teil auf seinen leuchtenden Platz ziehen · Antippen zeigt den Platz · Wischen öffnet Karton und Tüten · Controller: A einsetzen, Y alle gleichen Teile, LB/RB Teil wählen, rechter Stick dreht, LT/RT zoomt.</p>
     <button class="btn y" data-back data-nav data-default>Fertig</button></div>`, 'modal');
   $('[data-back]', l).onclick = () => closeLayer(l);
   $('#snd', l).onclick = (e) => { AUDIO.sfx = P.set.sfx = !AUDIO.sfx; G.save(); e.target.textContent = AUDIO.sfx ? '🔊 Klänge an' : '🔇 Klänge aus'; };
   $('#mus', l).onclick = (e) => { P.set.music = !AUDIO.music; setMusic(P.set.music); G.save(); e.target.textContent = AUDIO.music ? '🎵 Musik an' : '🎵 Musik aus'; };
+  $('#mats', l).onclick = () => { closeLayer(l); matsScreen(); };
   $('#full', l).onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) { /* */ } };
   $('#reset', l).onclick = (e) => {
     if (e.target.dataset.sure) { localStorage.removeItem('klickwerk-v1'); location.reload(); }
@@ -787,4 +837,4 @@ if (new URLSearchParams(location.search).has('view')) {
 } else {
   home(); window.__ready = true;
 }
-window.__K = { G, P, SETS, model, home, openBox, startBuild, get builder() { return builder; }, get rip() { return activeRip; }, get bowls() { return bowls; }, showModel, S };
+window.__K = { G, P, SETS, model, home, openBox, startBuild, matGift, matsScreen, applyMat, get builder() { return builder; }, get rip() { return activeRip; }, get bowls() { return bowls; }, showModel, S };

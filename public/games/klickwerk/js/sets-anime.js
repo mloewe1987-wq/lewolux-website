@@ -140,7 +140,7 @@ const anime = [
     ramenBowl(v, X + 1, Z - 1, 9); ramenBowl(v, X + 5, Z - 1, 9, 'black');
     // Koch (Stirnband) auf einem Tritt hinter der Theke – erschrocken, weil die Katze den Fisch klaut
     v.box(X + 4, Z + 4, 2, 1, 2, 3, 'dgray');
-    afig(v, X + 4, Z + 4, 5, { c: 'white', c2: 'dgray', c3: 'black', c4: 'dbrown', hs: 8, ex: 2, mo: 3, outfit: 'apron' });
+    afig(v, X + 4, Z + 4, 5, { c: 'white', c2: 'dgray', c3: 'black', c4: 'dbrown', hs: 8, ex: 2, mo: 3, outfit: 'apron' }); v.standHere(X + 4, Z + 4, 5);
     cat(v, X + 8, Z - 1, 9, 'orange', { fish: true, tip: 'white' });
     // Gäste: Mädchen mit Zöpfen von hinten, Junge am Ende der Theke
     afig(v, X + 2, Z - 3, 2, { c: 'white', c2: 'dblue', c3: 'yellow', c4: 'dpink', hs: 1, ex: 1, mo: 2, outfit: 'sailor', bottom: 1, r: 0 });
@@ -318,7 +318,7 @@ const anime = [
     // Schreinmädchen fegt den Weg (Besen), Besucher läutet die Glocke
     afig(v, 12, 0, 1, { c: 'white', c2: 'red', c3: 'black', c4: 'dred', hs: 4, ex: 1, mo: 0, outfit: 'miko', bottom: 2 });
     v.part('round', 14, 0, 1, 'tan', { w: 1, d: 1, h: 1, free: true }); v.part('bar', 14, 0, 2, 'brown', { h: 8, free: true });
-    afig(v, 13, 11, 8, { c: 'azure', c2: 'dblue', c3: 'yellow', c4: 'blue', hs: 0, ex: 1, mo: 1 });
+    afig(v, 13, 11, 8, { c: 'azure', c2: 'dblue', c3: 'yellow', c4: 'blue', hs: 0, ex: 1, mo: 1 }); v.standHere(13, 11, 8); // steht vor dem Schrein und läutet
     return fin(v, (x, y, z, c) => y === 0 || y === 7 || c === 'black' && y >= 23);
   } },
   /* ---------- 5) Schul-Dachterrasse in der Mittagspause ---------- */
@@ -558,7 +558,7 @@ const master = { id: 'anime-meister', n: 'Mecha gegen Kaiju – Neon-Stadt', o: 
     v.box(0, 1, 9, 5, 17, 1, 'dbrown'); v.gable(0, 1, 9, 5, 18, 'dred', 'x', 'dbrown', 'red');
     ramenBowl(v, 2, 1, 8); v.box(3, 6, 2, 1, 1, 3, 'dgray');
   }
-  afig(v, 3, 6, 4, { c: 'white', c2: 'dgray', c3: 'black', c4: 'dbrown', hs: 8, ex: 2, mo: 3, outfit: 'apron' });
+  afig(v, 3, 6, 4, { c: 'white', c2: 'dgray', c3: 'black', c4: 'dbrown', hs: 8, ex: 2, mo: 3, outfit: 'apron' }); v.standHere(3, 6, 4); // Koch auf einem Tritt
   cat(v, 5, 1, 8, 'orange', { fish: true, tip: 'white' });
   for (const [x, c] of [[27, 'tred'], [34, 'torange']]) { v.box(x, 0, 1, 1, 1, 12, 'dbrown'); chochin(v, x, 0, 13, c); }
   // Magical Girl fliegt auf einem Glasstab über den Platz

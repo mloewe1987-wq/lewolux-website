@@ -16,7 +16,12 @@ export class Vox {
     this.parts = []; // Sonderteile
     this.reserved = new Set();
     this.subOf = new Map(); this.curSub = null;
+    this.seats = []; // Sitzflächen (für die Statik-Prüfung: dort darf keine Figur stehen, nur sitzen)
   }
+  /** Sitzfläche merken: x,z Ecke, w×d Noppen, y = Oberkante (Platten) */
+  seatArea(x, z, w, d, y) { this.seats.push({ x, z, w, d, y }); return this; }
+  /** Figur steht hier absichtlich (Tritt, Stufe vor einer Wand) – kein Sitzmöbel */
+  standHere(x, z, y) { (this.stands || (this.stands = [])).push({ x, z, y }); return this; }
   /** Unterbau (wie im Bauheft: wird neben dem Modell gebaut und dann aufgesetzt) */
   sub(name, fn) { const o = this.curSub; this.curSub = name; const r = fn(); this.curSub = o; return r; }
   k(x, y, z) { return KEY(x, y, z); }
@@ -489,7 +494,46 @@ export function dependencies(parts) {
 }
 
 /** Teile in Schritte und Tüten aufteilen – immer von unten nach oben, jedes Teil erst nach seinen Stützen */
+/** Unterbauten, deren Teile räumlich getrennt liegen (z. B. vier Bäume, die alle v.sub('Baum') heißen, oder zwei
+ *  Drehgestelle), in eigene Unterbauten aufteilen – sonst würde ein riesiger, verstreuter „Unterbau“ neben dem Modell
+ *  gebaut. Getrennt = Grundflächen (um 1 Noppe vergrößert) berühren sich nicht. Neue Namen: „Baum#2“ usw. */
+function splitSubs(parts) {
+  const by = new Map();
+  parts.forEach((p) => { if (p.sub) { let l = by.get(p.sub); if (!l) by.set(p.sub, (l = [])); l.push(p); } });
+  const used = new Set(by.keys());
+  for (const [name, list] of by) {
+    if (list.length < 2) continue;
+    const box = list.map((p) => { const fw = p.r % 2 ? p.d : p.w, fd = p.r % 2 ? p.w : p.d; return [p.x - 1, p.x + fw + 1, p.z - 1, p.z + fd + 1]; });
+    // kleine Unterbauten (z. B. Fahrgestell mit zwei Achsen) bleiben ganz – nur weit verstreute werden geteilt
+    const ext = (a, b) => Math.max(...box.map((x) => x[b])) - Math.min(...box.map((x) => x[a])) - 2;
+    if (ext(0, 1) <= 14 && ext(2, 3) <= 14) continue;
+    const par = list.map((_, i) => i), f = (i) => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; };
+    // Raster: Teile über ihre Zellen verbinden (schnell auch bei großen Unterbauten)
+    const grid = new Map();
+    box.forEach((b, i) => { for (let x = Math.floor(b[0]); x < Math.ceil(b[1]); x++) for (let z = Math.floor(b[2]); z < Math.ceil(b[3]); z++) { const k = x * 8192 + z, j = grid.get(k); if (j == null) grid.set(k, i); else { const a = f(i), c = f(j); if (a !== c) par[a] = c; } } });
+    const comps = new Map(); list.forEach((p, i) => { const r = f(i); let c = comps.get(r); if (!c) comps.set(r, (c = [])); c.push(p); });
+    if (comps.size < 2) continue;
+    // größte Gruppe behält den Namen, die anderen werden nummeriert (Reihenfolge stabil nach Lage)
+    const cs = [...comps.values()].sort((a, b) => (b.length - a.length) || (a[0].x - b[0].x) || (a[0].z - b[0].z));
+    let k = 2;
+    for (const c of cs.slice(1)) { let nm; do nm = name + '#' + k++; while (used.has(nm)); used.add(nm); c.forEach((p) => { p.sub = nm; }); }
+  }
+}
+/** Figuren (Beine → Oberkörper → Kopf → Haare, genau übereinander) finden: Index der Beine → Indizes aller 4 Teile */
+function figGroups(parts) {
+  const NEXT = { fl: 'ft', ft: 'fh', fh: 'fr', al: 'at', at: 'ah', ah: 'ar' };
+  const at = new Map(); parts.forEach((p, i) => { if (p.t in NEXT || p.t === 'fr' || p.t === 'ar') at.set(p.t + '|' + p.x + '|' + p.z + '|' + p.y + '|' + (p.r || 0), i); });
+  const out = new Map();
+  parts.forEach((p, i) => {
+    if (p.t !== 'fl' && p.t !== 'al') return;
+    const ch = [i]; let c = p;
+    while (NEXT[c.t]) { const j = at.get(NEXT[c.t] + '|' + c.x + '|' + c.z + '|' + (c.y + c.h) + '|' + (c.r || 0)); if (j == null || (parts[j].sub || null) !== (p.sub || null)) break; ch.push(j); c = parts[j]; }
+    if (ch.length > 1) out.set(i, ch);
+  });
+  return out;
+}
 export function planSteps(parts) {
+  splitSubs(parts);
   const n = parts.length, idx = new Map(parts.map((p, i) => [p, i]));
   const pre = dependencies(parts), S = parts.map(pshape);
   const basic = (p) => (p.t === 'brick' || p.t === 'plate' || p.t === 'tile' ? 0 : 1);
@@ -537,14 +581,70 @@ export function planSteps(parts) {
     res = order();
   }
   if (!res.ok) { const have = new Set(res.seq.map((e) => e.i)); for (let i = 0; i < n; i++) if (!have.has(i)) res.seq.push({ i, s: parts[i].sub || null }); }
+  // Figuren am Stück: sobald die Beine dran sind, folgen Oberkörper, Kopf und Haare direkt danach
+  // (nur wenn alles darunter schon gebaut ist – nach vorn ziehen verletzt nie eine spätere Abhängigkeit)
+  // Figuren, die sich gegenseitig stützen (dicht nebeneinander sitzend), bilden eine Gruppe. Die ganze Gruppe kommt an
+  // die Stelle direkt nach ihrer letzten Stütze (frühestens dort, wo die Beine sowieso drankämen) – nur wenn kein
+  // fremdes Teil, das auf der Figur liegt, vorher gebaut werden müsste.
+  const figStep = new Map(); // erstes Teil → alle Teile der Figur(en), die zusammen einen Schritt bilden
+  {
+    const figs = [...figGroups(parts).values()];
+    const gOf = new Map(); figs.forEach((g, gi) => g.forEach((i) => gOf.set(i, gi)));
+    const gp = figs.map((_, i) => i), gf = (i) => { while (gp[i] !== i) i = gp[i] = gp[gp[i]]; return i; };
+    figs.forEach((g, gi) => g.forEach((i) => pre[i].forEach((j) => { const gj = gOf.get(j); if (gj != null && (parts[j].sub || null) === (parts[i].sub || null)) { const a = gf(gi), b = gf(gj); if (a !== b) gp[a] = b; } })));
+    const cl = new Map(); figs.forEach((g, gi) => { const r = gf(gi); if (!cl.has(r)) cl.set(r, []); cl.get(r).push(...g); });
+    const post = parts.map(() => []); for (let i = 0; i < n; i++) for (const j of pre[i]) post[j].push(i);
+    let seqA = res.seq;
+    for (const mem of cl.values()) {
+      if (mem.length > 12) continue;
+      const M = new Set(mem), pos = new Map(seqA.map((e, k) => [e.i, k]));
+      // eingeklemmte Teile (liegen auf der Figur und tragen zugleich ein höheres Figurteil, z. B. ein Blatt zwischen Bauch und Kopf) kommen mit in den Schritt
+      for (let ch = true, guard = 0; ch && guard < 6; guard++) { ch = false; for (const i of [...M]) for (const j of pre[i]) if (!M.has(j) && M.size < 12 && [...pre[j]].some((q) => M.has(q)) && (parts[j].sub || null) === (parts[i].sub || null)) { M.add(j); mem.push(j); ch = true; } }
+      const s0 = seqA[pos.get(mem[0])].s;
+      if (mem.some((i) => seqA[pos.get(i)].s !== s0)) continue;
+      let T = -1, P = Infinity, first = Infinity;
+      for (const i of mem) { first = Math.min(first, pos.get(i)); for (const j of pre[i]) if (!M.has(j)) T = Math.max(T, pos.get(j)); for (const k of post[i]) if (!M.has(k)) P = Math.min(P, pos.get(k)); }
+      let at = Math.max(T, first - 1); // nach diesem Index einfügen
+      // nicht mitten in einen fremden Unterbau-Block
+      while (at + 1 < seqA.length && seqA[at + 1].s && seqA[at + 1].s !== s0 && seqA[at].s === seqA[at + 1].s) at++;
+      if (at >= P) continue;
+      const ordered = mem.slice().sort((a, b) => pos.get(a) - pos.get(b));
+      const keep = [], ins = ordered.map((i) => ({ i, s: s0 }));
+      for (let k = 0; k < seqA.length; k++) { if (!M.has(seqA[k].i)) keep.push(seqA[k]); if (k === at) keep.push(...ins); }
+      if (at < 0) keep.unshift(...ins);
+      seqA = keep;
+      figStep.set(ordered[0], ordered);
+    }
+    // nicht als Ganzes verschiebbar: wenigstens Oberkörper/Kopf/Haare direkt hinter die Beine ziehen, soweit ihre Stützen schon da sind
+    const done = new Set(); for (const g of figStep.values()) g.forEach((i) => done.add(i));
+    const pulled = new Set(), placed = new Set(), out = [];
+    for (const e of seqA) {
+      if (pulled.has(e.i)) continue;
+      out.push(e); placed.add(e.i);
+      const g = figs[gOf.get(e.i)];
+      if (!g || g[0] !== e.i || done.has(e.i)) continue;
+      const got = [e.i];
+      for (const j of g.slice(1)) {
+        if (placed.has(j) || (parts[j].sub || null) !== e.s || ![...pre[j]].every((q) => placed.has(q))) break;
+        out.push({ i: j, s: e.s }); placed.add(j); pulled.add(j); got.push(j);
+      }
+      if (got.length > 1) figStep.set(e.i, got);
+    }
+    res.seq = out;
+  }
   const seq = res.seq.map(({ i, s }) => ({ p: parts[i], s }));
   const total = seq.length;
   const per = total < 60 ? 3 : total < 200 ? 4 : total < 500 ? 5 : 6;
   const steps = [];
   let cur = [], curY = null, curS, curIdx = new Set();
   const flush = () => { if (cur.length) { cur.sub = curS || null; steps.push(cur); } cur = []; curIdx = new Set(); };
+  const inFig = new Set(); for (const g of figStep.values()) g.slice(1).forEach((j) => inFig.add(j));
   for (const { p, s } of seq) {
-    const i = idx.get(p), dep = [...pre[i]].some((j) => curIdx.has(j));
+    const i = idx.get(p);
+    if (inFig.has(i)) continue; // kommt mit den Beinen
+    const fg = figStep.get(i);
+    if (fg) { flush(); curS = s; curY = p.y; for (const j of fg) { cur.push(parts[j]); curIdx.add(j); } flush(); continue; }
+    const dep = [...pre[i]].some((j) => curIdx.has(j));
     // Teile eines Schritts liegen nah beieinander (Kamera kann den Platz zeigen)
     const far = total >= 2500 && cur.length && Math.abs(p.x - cur[0].x) + Math.abs(p.z - cur[0].z) > 12;
     if (cur.length && (s !== curS || dep || far || cur.length >= per || (p.y !== curY && cur.length >= 2) || p.y - curY > 3)) flush();

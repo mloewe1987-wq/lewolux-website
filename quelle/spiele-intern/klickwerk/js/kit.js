@@ -78,7 +78,62 @@ export function fig(v, x, z, y, shirt = 'red', legs = 'dblue', hair = 'dbrown', 
 }
 /** Sitz (Sitzfläche + Lehne) für eine sitzende Figur, Blick nach -z: Fläche 2×1 bei x,z auf Höhe y (h Platten), Lehne dahinter.
  *  Rückgabe: Sitzhöhe (y für fig(..., { seat: true })) */
-export function seat(v, x, z, y, c = 'dgray', h = 2, back = 5) { v.box(x, z, 2, 1, y, h, c); if (back) v.box(x, z + 1, 2, 1, y, h + back, c); return y + h; }
+export function seat(v, x, z, y, c = 'dgray', h = 2, back = 5) { v.box(x, z, 2, 1, y, h, c); if (back) v.box(x, z + 1, 2, 1, y, h + back, c); v.seatArea(x, z, 2, 1, y + h); return y + h; }
+/** Sitzmöbel im Figuren-Maßstab (wie in echten Klemmbaustein-Sets): pro Person 2 Noppen Sitzbreite, Sitzhöhe 1 Stein,
+ *  Lehne bis Schulterhöhe der sitzenden Figur, niedrige Armlehnen. Die Figur sitzt direkt vor der Lehne.
+ *  kind: 'chair' Stuhl · 'armchair' Sessel · 'wing' Ohrensessel · 'sofa' (n Plätze) · 'bench' Parkbank mit Lehne ·
+ *        'stool' Hocker/Klavierbank ohne Lehne (n Plätze) · 'throne' Thron auf Podest · 'gaming' Gaming-Stuhl
+ *  r wie bei Figuren: 2 = Blick nach −z (Standard), 0 = +z, 1 = −x, 3 = +x. x,z = Ecke des ganzen Möbels.
+ *  o: c Bezug/Holz, c2 Polster/Akzent, leg Beine/Sockel, n Plätze.
+ *  Rückgabe { y: Sitzhöhe, r, spots: [[x,z] …] } – Figur mit fig(v, sx, sz, y, …, { seat: true, r }) */
+export function seating(v, x, z, y, o = {}) {
+  const kind = o.kind || 'armchair', r = o.r ?? 2, n = o.n || 1, c = o.c || 'red', c2 = o.c2 || c, leg = o.leg || 'dbrown';
+  const arms = kind === 'armchair' || kind === 'wing' || kind === 'sofa' || kind === 'throne' || kind === 'gaming' ? 1 : 0;
+  const back = kind !== 'stool';
+  const W = n * 2 + arms * 2, D = back ? 3 : 2;
+  const at = (lx, lz) => (r === 2 ? [x + lx, z + lz] : r === 0 ? [x + W - 1 - lx, z + D - 1 - lz] : r === 1 ? [x + lz, z + W - 1 - lx] : [x + D - 1 - lz, z + lx]);
+  const B = (lx, lz, lw, ld, yy, h, col) => { for (let i = 0; i < lw; i++) for (let j = 0; j < ld; j++) { const [wx, wz] = at(lx + i, lz + j); v.box(wx, wz, 1, 1, yy, h, col); } };
+  let sy; // Sitzhöhe (Oberkante Polster)
+  const x0 = arms, x1 = W - arms; // Sitzbereich lokal
+  if (kind === 'chair' || kind === 'stool' || kind === 'bench') {
+    // Beine (2 Platten) an den Ecken, Sitzplatte darüber
+    const lz1 = D - 1;
+    for (const lx of [0, W - 1]) for (const lz of [0, lz1]) B(lx, lz, 1, 1, y, 2, leg);
+    if (kind === 'bench' && W > 4) for (let lx = 2; lx < W - 2; lx += 4) { B(lx, 0, 1, 1, y, 2, leg); B(lx, lz1, 1, 1, y, 2, leg); }
+    B(0, 0, W, D, y + 2, 1, c); sy = y + 3;
+    if (kind === 'chair') { B(0, 2, W, 1, sy, 4, c); B(0, 2, W, 1, sy + 4, 1, c2); }
+    if (kind === 'bench') { for (let lx = 0; lx < W; lx++) B(lx, 2, 1, 1, sy, lx === 0 || lx === W - 1 ? 4 : 1, leg); B(0, 2, W, 1, sy + 1, 1, c); B(0, 2, W, 1, sy + 2, 1, leg === c ? c2 : c); B(1, 2, W - 2, 1, sy + 3, 1, c); B(0, 2, W, 1, sy + 4, 1, c); }
+  } else if (kind === 'gaming') {
+    // Fußkreuz, Säule, Sitzschale, Armlehnen, hohe Rückenlehne mit Streifen und Kopfstütze
+    B(1, 0, 2, 2, y, 1, 'black'); B(0, 1, 1, 1, y, 1, 'black'); B(3, 1, 1, 1, y, 1, 'black'); B(1, 2, 2, 1, y, 1, 'black');
+    B(1, 1, 2, 1, y + 1, 1, 'dgray');
+    B(0, 0, W, D, y + 2, 1, 'black'); B(x0, 0, x1 - x0, 2, y + 3, 1, c); sy = y + 4;
+    for (const lx of [0, W - 1]) { B(lx, 0, 1, 2, y + 3, 2, 'black'); B(lx, 0, 1, 2, y + 5, 1, c); }
+    B(0, 2, W, 1, y + 3, 8, c); B(1, 2, 2, 1, y + 5, 5, c2); B(1, 2, 2, 1, y + 11, 1, 'black');
+  } else {
+    // Polstermöbel: Sockel, Sitzpolster, Armlehnen 2 Platten über dem Sitz, Rückenlehne bis Schulterhöhe
+    const dais = kind === 'throne' ? 1 : 0, yb = y + dais;
+    if (dais) { B(-0, -0, W, D, y, 1, o.dais || 'dred'); }
+    B(0, 0, W, D, yb, 1, leg); B(x0, 0, x1 - x0, 2, yb + 1, 2, c2); sy = yb + 3;
+    for (const lx of [0, W - 1]) B(lx, 0, 1, 2, yb + 1, 4, c);
+    const bh = kind === 'throne' ? 12 : kind === 'wing' ? 7 : 6;
+    B(0, 2, W, 1, yb + 1, bh, c);
+    if (kind === 'wing') for (const lx of [0, W - 1]) { B(lx, 1, 1, 1, yb + 5, 3, c); B(lx, 2, 1, 1, yb + 1 + bh, 1, c); }
+    if (kind === 'throne') { const g = o.trim || 'gold'; for (const lx of [0, W - 1]) { B(lx, 0, 1, 1, yb + 5, 1, g); B(lx, 2, 1, 1, yb + 1 + bh, 2, g); } B(x0, 2, x1 - x0, 1, yb + 1 + bh, 1, g); B(x0, 2, x1 - x0, 1, yb + 5, 5, c2); }
+    else if (kind !== 'wing') B(x0, 2, x1 - x0, 1, yb + bh, 1, c2);
+    // Kissen in der Lehne (Sofa: pro Platz)
+    if (kind === 'sofa' && o.pillows) o.pillows.forEach((pc, i) => { if (i < n) B(x0 + i * 2, 2, 2, 1, yb + 4, 2, pc); });
+  }
+  const spots = [];
+  for (let i = 0; i < n; i++) {
+    const lx = x0 + i * 2, a = at(lx, 1), b = at(lx + 1, 1);
+    spots.push([Math.min(a[0], b[0]), Math.min(a[1], b[1])]);
+  }
+  // ganze Sitzfläche merken
+  const sa = at(x0, 0), sb = at(x1 - 1, back ? 1 : D - 1);
+  v.seatArea(Math.min(sa[0], sb[0]), Math.min(sa[1], sb[1]), Math.abs(sa[0] - sb[0]) + 1, Math.abs(sa[1] - sb[1]) + 1, sy);
+  return { y: sy, r, spots, w: (r % 2 ? D : W), d: (r % 2 ? W : D) };
+}
 /** gemeinsamer Teil für klassische ('f') und Anime-Figuren ('a') */
 export function figure(v, fam, x, z, y, f) {
   // sitzend (bottom 3): Beine-Teil nur 1 Platte hoch, y = Sitzfläche; alles darüber rückt 2 Platten tiefer

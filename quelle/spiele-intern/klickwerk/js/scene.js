@@ -125,6 +125,7 @@ export function frame(bb, o = {}) {
   // Matte & Schatten passend
   const mw = Math.max(bb.x1 - bb.x0, 8) + 6, md = Math.max(bb.z1 - bb.z0, 8) + 6;
   S.matM.scale.set(mw, 1, md); S.matM.position.set((bb.x0 + bb.x1) / 2, -0.04, (bb.z0 + bb.z1) / 2);
+  if (S.onMatSize) S.onMatSize(mw, md); // Spielmatte: Zuschnitt/Rand an die neue Größe anpassen
   const sc = S.sun.shadow.camera, r = size * 0.9 + 6;
   sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 1; sc.far = size * 6 + 80; sc.updateProjectionMatrix();
   S.sun.position.set(S.orbit.tTarget.x + size * 0.9 + 10, size * 2 + 20, S.orbit.tTarget.z + size * 0.6 + 8);

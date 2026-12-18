@@ -45,9 +45,9 @@ SERIES.forEach((s, si) => {
 const cache = new Map();
 /* Teile-Zwischenspeicher im Browser: die Statik-Zerlegung großer Sets dauert etwas,
    darum wird das Ergebnis pro Gerät gemerkt. PARTS_V erhöhen, wenn sich voxel.js oder kit.js ändern. */
-export const PARTS_V = 's4';
+export const PARTS_V = 's5';
 /** Version der Bauschritt-Planung: alte Spielstände (Schrittnummer) werden beim Weiterbauen umgerechnet */
-export const PLAN_V = 4;
+export const PLAN_V = 5;
 const PKEY = 'klickwerk-parts-';
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
 let cleaned = false;

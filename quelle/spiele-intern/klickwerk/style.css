@@ -457,3 +457,31 @@ body.pad .ghint .mtxt { display: none; }
 @media (min-width: 900px) { .bcount { font-size: 14px; padding: 2px 9px; } }
 .giftL .btn:not(.y) { color: #5a3d22; }
 .gcard.mlocked .gimg::after { content: '?'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: 900; color: rgba(255, 95, 162, .85); text-shadow: 0 2px 0 #fff; }
+
+/* ---------- Spielmatten ---------- */
+.matgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 4px 0 18px; }
+.mt { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 8px; border: 3px solid transparent; border-radius: 16px; background: #fff; box-shadow: 0 3px 0 rgba(60, 35, 15, .12); text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.mt .mi { position: relative; display: block; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #2f6b55; }
+.mt .mi img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mt .mdef { position: absolute; inset: 0; background: #2f6b55; background-image: linear-gradient(rgba(255,255,255,.28) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.28) 2px, transparent 2px), linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px); background-size: 40px 40px, 40px 40px, 10px 10px, 10px 10px; }
+.mt b { font-size: 14px; line-height: 1.15; }
+.mt small { font-size: 12px; opacity: .7; line-height: 1.2; }
+.mt.lock .mi img { filter: blur(5px) saturate(.5) brightness(.8); transform: scale(1.1); }
+.mt .ml { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: 34px; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+.mt .mok { position: absolute; right: 6px; top: 6px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #2b8a3e; color: #fff; font-style: normal; font-weight: 900; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.mt.sel { border-color: #f8c81c; }
+.mt:focus-visible, .mt.pfocus { outline: 4px solid #1e5bbd; outline-offset: 2px; }
+.matGift { position: relative; text-align: center; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(92vw, 480px); }
+.matGift h2 { margin: 6px 0 0; font-size: 26px; text-shadow: 0 3px 0 rgba(0,0,0,.25); animation: mgPop .5s .1s both; }
+.matGift p { margin: 0; opacity: .92; }
+.mg-ribbon { background: var(--sc, #d0281e); padding: 6px 22px; border-radius: 999px; font-weight: 900; letter-spacing: .12em; box-shadow: 0 3px 0 rgba(0,0,0,.25); animation: mgPop .45s both; }
+.mg-prev { position: relative; width: min(72vw, 320px); aspect-ratio: 1; border-radius: 20px; overflow: hidden; border: 6px solid #fff; box-shadow: 0 14px 40px rgba(0,0,0,.45); animation: mgIn .9s .2s cubic-bezier(.2, 1.4, .4, 1) both; }
+.mg-prev img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mg-shine { position: absolute; inset: -40%; background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,.55) 50%, transparent 60%); animation: mgShine 2.4s 1s infinite; }
+.mg-name { font-size: 18px; animation: mgPop .5s .8s both; }
+.matGift .row { animation: mgPop .5s 1s both; }
+@keyframes mgIn { 0% { transform: perspective(700px) rotateX(70deg) scale(.3); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes mgPop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes mgShine { 0% { transform: translateX(-60%); } 60%, 100% { transform: translateX(60%); } }
+@media (prefers-reduced-motion: reduce) { .mg-prev, .mg-shine, .matGift h2, .mg-ribbon, .mg-name, .matGift .row { animation: none; } }
+.matGift .btn:not(.y) { color: var(--ink); }

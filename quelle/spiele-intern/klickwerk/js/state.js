@@ -8,7 +8,7 @@ function fresh() {
   return { v: 1, name: 'Baumeister', av: 0, lvl: 1, xp: 0, coins: 120, career: 0, owned: {}, done: {}, build: null, display: null,
     stats: { parts: 0, sets: 0, time: 0 }, daily: {}, spinAt: 0, login: { day: 0, last: '' }, puzzle: { n: 0, pieces: 0, done: 0 },
     pass: { season: seasonId(), stars: 0, got: [] }, week: { id: weekId(), n: 0, got: false }, seriesGot: {}, ach: {},
-    set: { sfx: true, music: true, easy: false }, creations: [], seen: {}, masterGot: {} };
+    set: { sfx: true, music: true, easy: false }, creations: [], seen: {}, masterGot: {}, mat: null, matsGot: [] };
 }
 function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return Object.assign(fresh(), s); } catch (e) { /* */ }

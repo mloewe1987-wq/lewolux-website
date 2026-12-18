@@ -1,5 +1,5 @@
 // Klickwerk – Sets Teil A: Küste, New York, Bauernhof, Burg, Fahrzeuge, Eisenbahn, Zimmer
-import { V, wheel, seat, base, discX, discZ, tree, fir, fig, house, crenel, crenelRing, car, bogie, rails, flowers, bushes, fence, water, rock, lineYZ } from './kit.js';
+import { V, wheel, seat, seating, base, discX, discZ, tree, fir, fig, house, crenel, crenelRing, car, bogie, rails, flowers, bushes, fence, water, rock, lineYZ } from './kit.js';
 
 
 /* ================= Hilfen (Premium-Bau) ================= */
@@ -82,6 +82,7 @@ function figure(v, x, z, y, shirt, legs, hair, r = 2, o = {}) { return fig(v, x,
 function bench(v, x, z, y, L = 3, c = 'brown', leg = 'black') {
   v.box(x, z, 1, 2, y, 2, leg); v.box(x + L - 1, z, 1, 2, y, 2, leg);
   v.box(x, z, L, 2, y + 2, 1, c); v.box(x, z + 1, L, 1, y + 3, 3, c); v.smooth(x, z + 1, L, 1, y + 5);
+  v.seatArea(x, z, L, 1, y + 3);
   return v;
 }
 /** Sonnenschirm: Mast aus Rundsteinen (mit Noppen), Schirm oben drauf */
@@ -498,6 +499,7 @@ const kueste = [
       v.box(x0, z0 + 1, W, 4, 18, 1, 'white');
       for (let i = 0; i < W; i++) { v.part('slope', x0 + i, z0 + 1, 19, i % 2 ? 'blue' : 'white', { w: 1, d: 2, r: 0 }); v.box(x0 + i, z0 + 3, 1, 2, 19, 3, i % 2 ? 'blue' : 'white'); }
       v.box(x0, z0 + 3, W, 2, 22, 1, 'blue'); v.smooth(x0, z0 + 3, W, 2, 22);
+      v.seatArea(x0 + 1, z0, W - 2, 3, 6);
       for (const x of [x0 + 1, x0 + W - 3]) { v.box(x, z0 - 2, 2, 2, 1, 2, 'white'); v.box(x, z0 - 2, 2, 2, 3, 1, 'blue'); v.smooth(x, z0 - 2, 2, 2, 3); }
     });
     v.sub('Sandburg', () => {
@@ -513,7 +515,7 @@ const kueste = [
     parasol(v, 18, 6, 1, 4, 'yellow', 'white', 6);
     terrain(v, 0, 15, 20, 3, 1, (i, j) => 1 + Math.round(vn(i / 3, j, 3) * 3) + j, (i, j) => (HS(i, j) > 0.7 ? 'lyellow' : 'tan'), ['tan', 'dtan']);
     for (let i = 0; i < 20; i++) if (HS(i, 7) > 0.45) v.part('plant', i, 17, topY(v, i, 17), i % 2 ? 'sgreen' : 'lime', { w: 1, d: 1, h: 2, free: true });
-    figure(v, 2, 7, 1, 'yellow', 'blue', 'yellow'); figure(v, 9, 10, 6, 'red', 'dblue', 'dbrown');
+    figure(v, 2, 7, 1, 'yellow', 'blue', 'yellow'); figure(v, 9, 11, 6, 'red', 'dblue', 'dbrown', 2, { seat: true });
     v.part('rtile', 12, 6, 1, 'pink', { w: 1, d: 1, h: 1, free: true }); v.part('rtile', 3, 6, 1, 'white', { w: 1, d: 1, h: 1, free: true });
     return fin(v);
   } },
@@ -631,7 +633,7 @@ const newyork = [
     tree2(v, 19, 1, 1, { trunk: 3, r: 2.2, leaf: ['green', 'dgreen', 'yellow'] });
     bench(v, 9, 14, 1, 4, 'dgreen', 'black'); lampPost(v, 15, 11, 1, 'black', 13); lampPost(v, 3, 3, 1, 'black', 13);
     trashCan(v, 14, 14, 1);
-    figure(v, 9, 1, 1, 'white', 'black', 'black', 2, { outfit: 3, hat: 3, acc: 'red' }); figure(v, 12, 2, 1, 'green', 'tan', 'dbrown', 0); figure(v, 10, 14, 4, 'red', 'dblue', 'orange');
+    figure(v, 9, 1, 1, 'white', 'black', 'black', 2, { outfit: 3, hat: 3, acc: 'red' }); figure(v, 12, 2, 1, 'green', 'tan', 'dbrown', 0); figure(v, 10, 14, 4, 'red', 'dblue', 'orange', 2, { seat: true });
     blooms(v, [[0, 1], [1, 2], [5, 16], [6, 17], [20, 16], [21, 17], [0, 17]], null, ['red', 'yellow', 'white', 'pink']);
     tufts(v, [[4, 1], [21, 9], [13, 17], [18, 6]]);
     return fin(v);
@@ -661,7 +663,7 @@ const newyork = [
     for (let k = 0; k < 5; k++) v.part('round', 1, 12, 2 + k * 3, 'dgreen', { w: 1, d: 1, h: 3, free: true });
     v.box(0, 12, 3, 1, 17, 1, 'dgreen'); v.box(1, 11, 1, 3, 18, 1, 'white');
     trashCan(v, 10, 6, 2);
-    figure(v, 8, 8, 2, 'orange', 'dblue', 'dbrown', 2); figure(v, 5, 7, 5, 'blue', 'tan', 'black');
+    figure(v, 8, 8, 2, 'orange', 'dblue', 'dbrown', 2); figure(v, 5, 7, 5, 'blue', 'tan', 'black', 2, { seat: true });
     return fin(v);
   } },
   { id: 'brownstone', n: 'Brownstone-Haus', o: 'Brooklyn Heights, New York', f: 'Die typischen Stadthäuser aus braunem Sandstein haben eine hohe Außentreppe – die „Stoop“.', b() {
@@ -1071,7 +1073,7 @@ const hof = [
     for (let i = 0; i < 26; i++) { if (i >= 10 && i <= 12) continue; v.box(i, 1, 1, 2, 1, 2, STONE(i, 0, 1, 3)); }
     for (let j = 1; j < 6; j++) for (const xx of [10, 11, 12]) v.set(xx, 0, j, 'tan');
     tree2(v, 23, 9, 1, { trunk: 4, r: 2.3, fruit: 'red' }); tree2(v, 1, 17, 1, { trunk: 3, r: 2 });
-    bench(v, 15, 3, 1, 3, 'white', 'white'); figure(v, 15, 3, 4, 'blue', 'dblue', 'white', 2, { outfit: 3, acc: 'white', bottom: 1 });
+    bench(v, 15, 3, 1, 3, 'white', 'white'); figure(v, 15, 3, 4, 'blue', 'dblue', 'white', 2, { outfit: 3, acc: 'white', seat: true });
     blooms(v, [[4, 4], [5, 4], [6, 4], [14, 4], [19, 4], [20, 4], [4, 5], [21, 5]], 1, ['red', 'pink', 'yellow', 'white', 'purple']);
     v.part('sheep', 24, 17, 1, 'white', { w: 1, d: 2, h: 3, free: true });
     tufts(v, [[0, 8], [25, 3], [24, 13], [8, 18]], 1);
@@ -1318,8 +1320,8 @@ const burg = [
     for (const [lx, lz] of [[9, 19], [13, 19], [9, 21], [13, 21]]) v.box(lx, lz, 1, 1, 1, 4, 'dbrown');
     v.box(9, 19, 5, 3, 5, 1, 'brown');
     v.part('round', 10, 20, 6, 'tan', { w: 1, d: 1, h: 1, free: true }); v.part('round', 11, 19, 6, 'red', { w: 1, d: 1, h: 1, free: true }); v.part('round', 12, 20, 6, 'gold', { w: 1, d: 1, h: 2, free: true }); v.part('round', 11, 21, 6, 'lime', { w: 1, d: 1, h: 1, free: true });
-    v.box(9, 17, 5, 1, 1, 2, 'dbrown'); v.box(9, 23, 5, 1, 1, 2, 'dbrown');
-    figure(v, 10, 17, 3, 'dgreen', 'brown', 'orange', 0); figure(v, 12, 23, 3, 'purple', 'black', 'yellow', 2);
+    v.box(9, 17, 5, 1, 1, 2, 'dbrown'); v.box(9, 23, 5, 1, 1, 2, 'dbrown'); v.seatArea(9, 17, 5, 1, 3); v.seatArea(9, 23, 5, 1, 3);
+    figure(v, 10, 17, 3, 'dgreen', 'brown', 'orange', 0, { seat: true }); figure(v, 12, 23, 3, 'purple', 'black', 'yellow', 2, { seat: true });
     hay(v, 17, 20, 1, 2, 2); hay(v, 19, 21, 1, 2, 2);
     return fin(v);
   } },
@@ -1567,7 +1569,7 @@ const autos = [
     bench(v, 16, 9, 2, 3, 'silver', 'dgray');
     for (let k = 0; k < 4; k++) v.part('round', 14, 18, 2 + k * 3, 'silver', { w: 1, d: 1, h: 3, free: true });
     v.box(14, 18, 1, 1, 14, 3, 'yellow'); v.box(14, 18, 1, 1, 17, 1, 'dgreen');
-    figure(v, 17, 9, 5, 'red', 'dblue', 'orange'); figure(v, 15, 14, 2, 'green', 'tan', 'black', 1); figure(v, 17, 22, 2, 'purple', 'black', 'brown', 3);
+    figure(v, 17, 9, 5, 'red', 'dblue', 'orange', 2, { seat: true }); figure(v, 15, 14, 2, 'green', 'tan', 'black', 1); figure(v, 17, 22, 2, 'purple', 'black', 'brown', 3);
     trashCan(v, 19, 14, 2); lampPost(v, 19, 27, 2, 'dgray', 14);
     return fin(v);
   } },
@@ -2003,14 +2005,13 @@ const zimmer = [
     for (const sy of [8, 14, 20]) for (let i = 1; i < 9; i++) if (!v.get(x0 + i, sy - 1, z0)) v.box(x0 + i, z0, 1, 2, sy - 1, 1, 'brown');
     // Ohrensessel, Leselampe, Beistelltisch mit Tasse, Stapel Bücher, Katze
     const ax = 9, az = 3;
-    v.box(ax, az, 4, 4, 1, 1, 'dbrown'); v.box(ax, az, 4, 4, 2, 3, 'dred'); v.box(ax, az + 3, 4, 1, 5, 9, 'dred'); v.box(ax, az, 1, 4, 5, 3, 'dred'); v.box(ax + 3, az, 1, 4, 5, 3, 'dred');
-    v.box(ax + 1, az, 2, 3, 5, 1, 'red');
+    const ch = seating(v, ax, az, 2, { kind: 'wing', c: 'dred', c2: 'red' }); // Ohrensessel im Figuren-Maßstab (steht auf dem Teppich)
     v.part('roomlamp', 14, 8, 1, 'gold', { w: 1, d: 1, h: 16, c2: 'lyellow', free: true });
     v.part('round', 5, 4, 1, 'dbrown', { w: 1, d: 1, h: 3, free: true }); v.part('round', 5, 4, 4, 'dbrown', { w: 1, d: 1, h: 3, free: true }); v.part('round', 4, 3, 7, 'brown', { w: 3, d: 3, h: 1, free: true });
     v.part('round', 5, 4, 8, 'white', { w: 1, d: 1, h: 2, free: true });
     v.box(2, 2, 2, 1, 1, 1, 'blue'); v.box(2, 2, 2, 1, 2, 1, 'red'); v.box(2, 2, 2, 1, 3, 1, 'yellow');
     v.box(7, 7, 1, 2, 1, 2, 'orange'); v.box(7, 7, 1, 1, 3, 2, 'orange'); v.box(7, 9, 1, 1, 2, 1, 'orange');
-    rug(v, 3, 1, 11, 9, 'dpink', 'dred'); figure(v, ax + 1, az + 1, 5, 'teal', 'dblue', 'brown');
+    rug(v, 3, 1, 11, 9, 'dpink', 'dred'); figure(v, ch.spots[0][0], ch.spots[0][1], ch.y, 'teal', 'dblue', 'brown', 2, { seat: true });
     pot(v, 14, 1, 1); picture(v, 11, 16, 13, 4, 5, 'gold', (i, k) => (k < 2 ? 'green' : 'sky'));
     return fin(v);
   } },
@@ -2043,18 +2044,16 @@ const zimmer = [
     roomWindow(v, 13, 9, 15, 5, 9, 'teal');
     picture(v, 2, 12, 15, 8, 6, 'black', (i, k) => (k < 2 ? 'green' : k < 3 ? 'blue' : (i + k) % 4 === 0 ? 'white' : 'sky'));
     // Sofa: Sockel, Sitzpolster, Rückenlehne, Armlehnen, Kissen
-    const sx = 2, sz = 10, L = 10;
-    v.box(sx, sz, L, 4, 1, 1, 'dbrown'); v.box(sx, sz, L, 4, 2, 3, 'teal');
-    v.box(sx + 1, sz, L - 2, 3, 5, 1, 'teal'); v.box(sx, sz + 3, L, 1, 5, 7, 'teal'); v.box(sx, sz, 1, 3, 5, 3, 'teal'); v.box(sx + L - 1, sz, 1, 3, 5, 3, 'teal');
-    for (const [i, c] of [[2, 'coral'], [5, 'yellow'], [7, 'coral']]) v.box(sx + i, sz + 2, 2, 1, 6, 3, c);
-    v.box(sx + 1, sz + 1, 3, 1, 6, 1, 'white');
+    // vier Plätze à 2 Noppen, Kissen in der Lehne, Wolldecke auf dem letzten Platz
+    const so = seating(v, 2, 11, 1, { kind: 'sofa', n: 4, c: 'teal', c2: 'teal', leg: 'dbrown', pillows: ['coral', 'yellow', 'coral', 'yellow'] });
+    v.box(so.spots[3][0], so.spots[3][1], 2, 1, so.y, 1, 'white');
     // Couchtisch mit Zeitschrift, Tasse, Kerze; Teppich, Stehlampe, TV-Board, Pflanzen
     rug(v, 2, 3, 12, 7, 'lgray', 'dgray');
     v.box(3, 4, 1, 1, 1, 3, 'dbrown'); v.box(11, 4, 1, 1, 1, 3, 'dbrown'); v.box(3, 8, 1, 1, 1, 3, 'dbrown'); v.box(11, 8, 1, 1, 1, 3, 'dbrown');
     v.box(3, 4, 9, 5, 4, 1, 'nougat'); v.box(5, 5, 2, 3, 5, 1, 'red'); v.smooth(5, 5, 2, 3, 5); v.part('round', 9, 6, 5, 'white', { w: 1, d: 1, h: 2, free: true }); v.part('round', 8, 5, 5, 'lyellow', { w: 1, d: 1, h: 2, free: true }); v.part('cone', 8, 5, 7, 'torange', { w: 1, d: 1, h: 1, free: true });
     v.part('roomlamp', 13, 12, 1, 'gold', { w: 1, d: 1, h: 18, c2: 'white', free: true });
     v.box(16, 2, 3, 8, 1, 4, 'white'); v.box(17, 3, 1, 6, 5, 1, 'black'); v.box(17, 3, 1, 6, 6, 6, 'black'); v.box(17, 4, 1, 4, 7, 4, 'dblue');
-    pot(v, 18, 12, 1); pot(v, 1, 1, 1); figure(v, sx + 4, sz + 1, 6, 'yellow', 'dblue', 'brown');
+    pot(v, 18, 12, 1); pot(v, 1, 1, 1); figure(v, so.spots[1][0], so.spots[1][1], so.y, 'yellow', 'dblue', 'brown', 2, { seat: true });
     v.box(15, 13, 2, 2, 1, 1, 'nougat'); v.box(15, 14, 1, 1, 2, 3, 'orange'); v.box(15, 13, 1, 1, 2, 2, 'orange');
     return fin(v);
   } },
@@ -2080,7 +2079,7 @@ const zimmer = [
     v.set(x + 6, y0 + 2, z + 2, 'black');
     v.box(x, z, W, D, y0 + H, 1, 'black'); v.box(x + 1, z + 1, W - 2, 1, y0 + H + 1, 1, 'dgray'); v.set(x + 2, y0 + H + 1, z + 1, 'tyellow');
     // Sessel, Fischfutter, Pflanze, Katze schaut zu
-    v.box(13, 1, 4, 4, 1, 3, 'mustard' === 'x' ? 'yellow' : 'orange'); v.box(13, 4, 4, 1, 4, 6, 'orange'); v.box(13, 1, 1, 3, 4, 2, 'orange'); v.box(16, 1, 1, 3, 4, 2, 'orange');
+    seating(v, 13, 1, 1, { kind: 'armchair', c: 'orange', c2: 'yellow' });
     v.part('round', 14, 9, 1, 'red', { w: 1, d: 1, h: 2, free: true }); pot(v, 16, 11, 1);
     v.box(6, 5, 1, 2, 1, 2, 'black'); v.box(6, 5, 1, 1, 3, 2, 'black'); figure(v, 9, 5, 1, 'blue', 'dblue', 'yellow', 2);
     picture(v, 17, 12, 4, 1, 1, 'gold', 'gold'); for (let j = 3; j < 8; j++) for (let k = 14; k < 19; k++) v.set(17, k, j, j === 3 || j === 7 || k === 14 || k === 18 ? 'gold' : 'teal');
@@ -2100,11 +2099,12 @@ const zimmer = [
     const v = V(); room(v, 18, 14, 28, { wall: 'dred', wall2: 'dred', pattern: (i, k, w) => (k > 9 && i % 3 === 1 && k % 4 === 0 ? 'gold' : w), floor: ['dbrown', 'brown', 'dbrown'] });
     // Klavier: Korpus schwarz, Tastatur (weiß mit schwarzen Tasten), Notenpult, Pedale
     const x = 2, z = 9, W = 12;
-    v.box(x, z, W, 4, 1, 25, 'black'); v.box(x, z - 1, 1, 1, 1, 10, 'black'); v.box(x + W - 1, z - 1, 1, 1, 1, 10, 'black');
-    v.box(x, z - 2, W, 2, 10, 1, 'black');
-    for (let i = 1; i < W - 1; i++) v.set(x + i, 11, z - 2, 'white'); v.smooth(x + 1, z - 2, W - 2, 1, 11);
-    for (let i = 1; i < W - 1; i++) if (i % 7 !== 3 && i % 7 !== 0) v.set(x + i, 11, z - 1, 'black'); else v.set(x + i, 11, z - 1, 'white');
-    v.box(x + 3, z - 1, 6, 1, 12, 3, 'black'); v.box(x + 4, z - 1, 2, 1, 15, 2, 'white'); v.box(x + 6, z - 1, 2, 1, 15, 2, 'white');
+    v.box(x, z, W, 4, 1, 25, 'black'); v.box(x, z - 1, 1, 1, 1, 7, 'black'); v.box(x + W - 1, z - 1, 1, 1, 1, 7, 'black');
+    // Tastatur auf Hand-Höhe der sitzenden Pianistin
+    v.box(x, z - 2, W, 2, 7, 1, 'black');
+    for (let i = 1; i < W - 1; i++) v.set(x + i, 8, z - 2, 'white'); v.smooth(x + 1, z - 2, W - 2, 1, 8);
+    for (let i = 1; i < W - 1; i++) if (i % 7 !== 3 && i % 7 !== 0) v.set(x + i, 8, z - 1, 'black'); else v.set(x + i, 8, z - 1, 'white');
+    v.box(x + 3, z - 1, 6, 1, 9, 3, 'black'); v.box(x + 4, z - 1, 2, 1, 12, 2, 'white'); v.box(x + 6, z - 1, 2, 1, 12, 2, 'white');
     for (const i of [5, 6, 7]) v.set(x + i, 1, z - 1, 'gold');
     v.box(x, z, W, 4, 26, 1, 'black');
     v.part('round', x + 1, z + 1, 27, 'black', { w: 1, d: 1, h: 3, free: true }); v.part('roomlamp', x + 1, z + 1, 30, 'gold', { w: 1, d: 1, h: 5, c2: 'white', free: true });
@@ -2112,9 +2112,8 @@ const zimmer = [
     v.part('round', x + 6, z + 2, 27, 'white', { w: 1, d: 1, h: 3, free: true }); v.part('flower', x + 6, z + 2, 30, 'red', { w: 1, d: 1, h: 1, free: true });
     // Klavierbank, Teppich, Notenständer, Bilder, Pflanze, Pianistin
     rug(v, 1, 1, 14, 6, 'gold', 'dred');
-    v.box(5, 3, 1, 1, 2, 5, 'black'); v.box(10, 3, 1, 1, 2, 5, 'black'); v.box(5, 4, 1, 1, 2, 5, 'black'); v.box(10, 4, 1, 1, 2, 5, 'black');
-    v.box(5, 3, 6, 2, 7, 1, 'black'); v.box(5, 3, 6, 2, 8, 1, 'dred');
-    figure(v, 7, 3, 9, 'purple', 'black', 'black', 0);
+    const kb = seating(v, 6, 5, 2, { kind: 'stool', n: 2, r: 0, c: 'dred', leg: 'black' });
+    figure(v, kb.spots[1][0], kb.spots[1][1], kb.y, 'purple', 'black', 'black', 0, { seat: true });
     for (let k = 0; k < 4; k++) v.part('round', 15, 4, 1 + k * 3, 'black', { w: 1, d: 1, h: 3, free: true }); v.box(14, 4, 3, 1, 13, 1, 'black'); v.box(14, 4, 3, 1, 14, 3, 'white');
     picture(v, 3, 30 - 12, 13, 1, 1, 'gold', 'gold');
     for (let j = 2; j < 8; j++) for (let k = 14; k < 22; k++) v.set(17, k, j, j === 2 || j === 7 || k === 14 || k === 21 ? 'gold' : k > 17 ? 'sky' : 'green');
@@ -2122,10 +2121,10 @@ const zimmer = [
     // Standuhr, Zuhörer-Sessel, Katze, Notenstapel
     v.box(15, 7, 2, 2, 1, 22, 'dbrown'); v.box(15, 7, 1, 2, 15, 4, 'gold'); v.set(15, 16, 7, 'white'); v.set(15, 16, 8, 'white'); v.box(15, 7, 1, 2, 5, 6, 'brown');
     v.box(15, 7, 2, 2, 23, 1, 'dbrown'); v.part('cone', 15.5, 7.5, 24, 'gold', { w: 1, d: 1, h: 1, free: true });
-    v.box(1, 1, 3, 3, 2, 3, 'dgreen'); v.box(1, 3, 3, 1, 5, 5, 'dgreen'); v.box(1, 1, 1, 2, 5, 2, 'dgreen'); v.box(3, 1, 1, 2, 5, 2, 'dgreen');
-    figure(v, 1, 1, 5, 'tan', 'dblue', 'white', 2);
+    const zs = seating(v, 1, 1, 2, { kind: 'armchair', c: 'dgreen', c2: 'green' });
+    figure(v, zs.spots[0][0], zs.spots[0][1], zs.y, 'tan', 'dblue', 'white', 2, { seat: true });
     v.box(12, 2, 2, 1, 2, 2, 'orange'); v.box(12, 2, 1, 1, 4, 2, 'orange');
-    v.box(x + 9, z - 2, 2, 1, 11, 1, 'white'); v.set(x + 9, 12, z - 2, 'white');
+    v.box(x + 9, z - 2, 2, 1, 8, 1, 'white'); v.set(x + 9, 9, z - 2, 'white');
     return fin(v);
   } },
   { id: 'kamin', n: 'Kaminzimmer', o: 'Winterabend', f: 'Ein gemauerter Kamin speichert die Wärme stundenlang, selbst wenn das Feuer längst aus ist.', b() {
@@ -2148,8 +2147,8 @@ const zimmer = [
     v.box(x + 2, z - 1, 6, 1, 1, 1, 'black');
     // Sessel, Teppich, Katze, Holzkorb, Stehlampe
     rug(v, 2, 2, 13, 7, 'dred', 'gold');
-    v.box(12, 3, 4, 4, 1, 4, 'dgreen'); v.box(12, 6, 4, 1, 5, 7, 'dgreen'); v.box(12, 3, 1, 3, 5, 2, 'dgreen'); v.box(15, 3, 1, 3, 5, 2, 'dgreen');
-    figure(v, 13, 4, 5, 'red', 'dblue', 'white');
+    const ks = seating(v, 12, 4, 1, { kind: 'armchair', c: 'dgreen', c2: 'green' });
+    figure(v, ks.spots[0][0], ks.spots[0][1], ks.y, 'red', 'dblue', 'white', 2, { seat: true });
     v.box(6, 5, 2, 1, 2, 2, 'orange'); v.box(6, 5, 1, 1, 4, 2, 'orange');
     v.walls(1, 10, 2, 3, 1, 3, 'brown'); for (const j of [10, 11, 12]) v.box(1, j, 2, 1, 4, 1, 'dbrown');
     v.part('roomlamp', 16, 9, 1, 'black', { w: 1, d: 1, h: 17, c2: 'tan', free: true });
@@ -2171,13 +2170,12 @@ const zimmer = [
     v.part('round', x + 10, z, 10, 'white', { w: 1, d: 1, h: 1, free: true });
     v.box(15, 9, 2, 3, 1, 9, 'black'); v.box(15, 9, 1, 2, 2, 7, 'tclear'); v.set(15, 4, 10, 'tred'); v.set(15, 6, 10, 'tblue');
     // Gaming-Stuhl, Sitzsack, Konsole, Headset, Snacks
-    v.part('round', 7, 3, 1, 'black', { w: 3, d: 3, h: 1, free: true }); v.part('round', 8, 4, 2, 'dgray', { w: 1, d: 1, h: 3, free: true });
-    v.box(7, 3, 3, 3, 5, 1, 'black'); v.box(7, 3, 3, 3, 6, 1, 'red'); v.box(7, 5, 3, 1, 7, 11, 'red'); v.box(8, 5, 1, 1, 8, 8, 'black'); v.box(7, 5, 3, 1, 18, 1, 'black');
     v.box(12, 2, 4, 4, 1, 3, 'purple'); v.box(12, 4, 4, 2, 4, 2, 'purple'); v.box(13, 2, 2, 2, 4, 1, 'dpink');
     v.box(1, 2, 3, 2, 1, 1, 'white'); v.box(1, 2, 1, 2, 2, 1, 'tblue');
     v.part('round', 11, 10, 10, 'red', { w: 1, d: 1, h: 2, free: true });
     rug(v, 3, 1, 11, 6, 'teal', 'black');
-    figure(v, 7, 4, 7, 'black', 'dblue', 'orange', 2, { seat: true, mouth: 2 });
+    const gs = seating(v, 7, 3, 2, { kind: 'gaming', c: 'red', c2: 'black' });
+    figure(v, gs.spots[0][0], gs.spots[0][1], gs.y, 'black', 'dblue', 'orange', 2, { seat: true, mouth: 2 });
     // Neon-Herz an der Wand, Regal mit Spielen und Figuren, Mini-Kühlschrank, Pflanze
     for (const [i, k] of [[10, 18], [11, 19], [12, 18], [13, 19], [14, 18], [10, 17], [14, 17], [11, 16], [13, 16], [12, 15], [12, 17], [11, 17], [13, 17], [11, 18], [13, 18], [12, 16]]) v.set(i, k, 13, 'tred');
     v.box(15, 1, 2, 4, 1, 1, 'white'); v.box(16, 1, 1, 4, 2, 15, 'white'); for (const k of [6, 11, 16]) v.box(15, 1, 2, 4, k, 1, 'white');

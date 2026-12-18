@@ -563,13 +563,17 @@ export function mat(color, opt = {}) {
   const C = COLORS[color] || COLORS.white;
   let m;
   if (opt.ghost) {
-    m = new THREE.MeshStandardMaterial({ color: C.hex, transparent: true, opacity: 0.35, roughness: 0.4, depthWrite: false, emissive: new THREE.Color(C.hex), emissiveIntensity: 0.35 });
+    // Glas-Geister kräftig einfärben (wie in der Teile-Leiste), sonst sieht man sie auf der hellen Matte kaum
+    const gc = C.trans ? (color === 'tclear' ? '#6aaee8' : C.hex) : C.hex;
+    m = new THREE.MeshStandardMaterial({ color: gc, transparent: true, opacity: 0.35, roughness: 0.4, depthWrite: false, emissive: new THREE.Color(gc), emissiveIntensity: C.trans ? 0.5 : 0.35 });
   } else if (C.trans && opt.solid) {
     // Schale/Teile-Leiste: Glas deutlich sichtbar (kräftiger Farbton, Glanz, eigenes Leuchten), aber noch als Glas erkennbar
     const tint = color === 'tclear' ? '#6aaee8' : C.hex;
     m = new THREE.MeshPhysicalMaterial({ color: tint, transparent: true, opacity: 0.9, roughness: 0.05, metalness: 0.1, clearcoat: 1, depthWrite: true, emissive: new THREE.Color(tint), emissiveIntensity: Math.max(0.3, C.glow || 0) });
   } else if (C.trans) {
-    m = new THREE.MeshPhysicalMaterial({ color: C.hex, transparent: true, opacity: C.trans, roughness: 0.06, metalness: 0, transmission: 0, depthWrite: false, emissive: new THREE.Color(C.hex), emissiveIntensity: C.glow || 0.05 });
+    // gesetztes Glas: Klarglas leicht bläulich getönt und etwas dichter, damit es auf der hellen Matte erkennbar bleibt
+    const tint = color === 'tclear' ? '#cfe5fa' : C.hex, op = color === 'tclear' ? 0.5 : C.trans;
+    m = new THREE.MeshPhysicalMaterial({ color: tint, transparent: true, opacity: op, roughness: 0.06, metalness: 0, transmission: 0, depthWrite: false, emissive: new THREE.Color(tint), emissiveIntensity: C.glow || 0.08 });
   } else {
     m = new THREE.MeshStandardMaterial({ color: C.hex, roughness: C.rough ?? 0.3, metalness: C.metal ?? 0, envMapIntensity: 0.9 });
   }
@@ -578,13 +582,23 @@ export function mat(color, opt = {}) {
 }
 
 const EDGE_MAT = new THREE.LineBasicMaterial({ color: 0x24405e, transparent: true, opacity: 0.9 });
+// Geister aus Glas: deutliche Kanten · gesetztes Glas: feine Kante (nur Klarglas, Farbglas ist kräftig genug)
+const GHOST_EDGE = new THREE.LineBasicMaterial({ color: 0x1d5d9c, transparent: true, opacity: 0.85, depthWrite: false });
+const GLASS_EDGE = new THREE.LineBasicMaterial({ color: 0x5f86ab, transparent: true, opacity: 0.45, depthWrite: false });
+const EDGES = new Map();
+function edgesOf(geo) { let e = EDGES.get(geo.uuid); if (!e) { e = new THREE.EdgesGeometry(geo, 35); EDGES.set(geo.uuid, e); } return e; }
 /* ---------- Teil als Mesh ---------- */
 /** Mesh-Gruppe eines Teils in Weltlage. p = {t,w,d,h,c,x,y,z,r} (x/z = Ecke der Grundfläche in Noppen, y in Platten) */
 export function partMesh(p, opt = {}) {
   const g = new THREE.Group();
   for (const piece of partGeo(p)) {
     const m = new THREE.Mesh(piece.geo, mat(opt.ghost ? p.c : matOf(piece, p), opt));
-    if (opt.solid && COLORS[matOf(piece, p)] && COLORS[matOf(piece, p)].trans) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(piece.geo, 35), EDGE_MAT); m.add(e); }
+    const mc = opt.ghost ? p.c : matOf(piece, p);
+    if (COLORS[mc] && COLORS[mc].trans) {
+      if (opt.solid) m.add(new THREE.LineSegments(edgesOf(piece.geo), EDGE_MAT));
+      else if (opt.ghost) { const e = new THREE.LineSegments(edgesOf(piece.geo), GHOST_EDGE); e.renderOrder = 4; m.add(e); }
+      else if (mc === 'tclear') { const e = new THREE.LineSegments(edgesOf(piece.geo), GLASS_EDGE); e.renderOrder = 2; m.add(e); }
+    }
     m.castShadow = !opt.ghost; m.receiveShadow = !opt.ghost;
     g.add(m);
   }
@@ -653,6 +667,7 @@ export function bakeModel(parts, cover) {
     const geo = mergeGeometries(list, false); list.forEach((x) => x.dispose());
     const m = new THREE.Mesh(geo, mat(mk)); m.castShadow = true; m.receiveShadow = true;
     if (COLORS[mk] && COLORS[mk].trans) m.renderOrder = 2;
+    if (mk === 'tclear') { const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 35), GLASS_EDGE); e.renderOrder = 2; e.userData.edges = 1; m.add(e); }
     grp.add(m);
   }
   return grp;

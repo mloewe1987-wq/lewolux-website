@@ -56,7 +56,7 @@ export class Builder {
 
   rebakeBag(bi, uptoStep) {
     const old = this.bagChunks[bi];
-    if (old) { this.group.remove(old); old.traverse((x) => { if (x.isMesh) x.geometry.dispose(); }); this.bagChunks[bi] = null; }
+    if (old) { this.group.remove(old); old.traverse((x) => { if (x.isMesh || x.userData.edges) x.geometry.dispose(); }); this.bagChunks[bi] = null; }
     this.dropLive(bi);
     const s0 = this.bagStart[bi], s1 = Math.min(uptoStep, s0 + this.m.bags[bi].length);
     if (s1 <= s0) return;
@@ -85,7 +85,7 @@ export class Builder {
   }
   dropLive(bi) {
     const l = this.live && this.live[bi]; if (!l) return;
-    for (const g of l) { this.group.remove(g); g.traverse((x) => { if (x.isMesh) x.geometry.dispose(); }); }
+    for (const g of l) { this.group.remove(g); g.traverse((x) => { if (x.isMesh || x.userData.edges) x.geometry.dispose(); }); }
     this.live[bi] = null;
   }
   /** Schritt anzeigen: Geisterbilder + Ablage */
@@ -111,7 +111,7 @@ export class Builder {
   }
   rebakeSub(name, upto) {
     const sb = this.subs.get(name);
-    if (sb.bake) { sb.g.remove(sb.bake); sb.bake.traverse((x) => { if (x.isMesh) x.geometry.dispose(); }); sb.bake = null; }
+    if (sb.bake) { sb.g.remove(sb.bake); sb.bake.traverse((x) => { if (x.isMesh || x.userData.edges) x.geometry.dispose(); }); sb.bake = null; }
     const parts = []; for (let i = sb.first; i < Math.min(upto, sb.last + 1); i++) if (this.steps[i].sub === name) parts.push(...this.steps[i]);
     if (parts.length) { sb.bake = bakeModel(parts); sb.g.add(sb.bake); }
   }
@@ -358,13 +358,18 @@ export class Builder {
       this.step++;
       for (const g of this.real.values()) g.parent && g.parent.remove(g); this.real.clear();
       if (sb && !subDone) this.rebakeSub(st.sub, this.step);
-      if (subDone) { for (let b2 = this.bagOf[sb.first]; b2 <= bi; b2++) this.rebakeBag(b2, this.step); } // nur Tüten mit Unterbau-Schritten neu backen
+      if (subDone) {
+        for (let b2 = this.bagOf[sb.first]; b2 <= bi; b2++) this.rebakeBag(b2, this.step); // nur Tüten mit Unterbau-Schritten neu backen
+        // aufgesetzten Unterbau erst jetzt wegnehmen – im selben Moment, in dem er im Modell gebacken ist (kein Frame ohne Dach)
+        if (sb.g) { if (sb.bake) { sb.g.remove(sb.bake); sb.bake.traverse((x) => { if (x.isMesh || x.userData.edges) x.geometry.dispose(); }); sb.bake = null; } this.group.remove(sb.g); sb.g = null; }
+      }
       else if (lastInBag) this.rebakeBag(bi, this.step);
       else if (!sb) this.appendStep(bi, this.step - 1);
       this.o.stepDone && this.o.stepDone(this.step);
       this.waiting = false;
-      if (this.step >= this.steps.length) { this.clearStep(); this.o.tray.innerHTML = ''; this.o.done && this.o.done(); }
-      else if (lastInBag) { this.clearStep(); this.o.tray.innerHTML = ''; this.o.bagDone && this.o.bagDone(bi + 1); }
+      // Tütenwechsel / Ende: Innenausbau-Schnitt beenden (sonst bleibt das Modell oben abgeschnitten)
+      if (this.step >= this.steps.length) { this.endInside(); this.clearStep(); this.o.tray.innerHTML = ''; this.o.done && this.o.done(); }
+      else if (lastInBag) { this.endInside(); this.clearStep(); this.o.tray.innerHTML = ''; this.o.bagDone && this.o.bagDone(bi + 1); }
       else this.showStep();
     };
     if (subDone) {
@@ -374,17 +379,39 @@ export class Builder {
         for (const g of this.real.values()) g.parent && g.parent.remove(g); this.real.clear();
         this.o.subDone && this.o.subDone(st.sub);
         const p0 = sb.g.position.clone(), lift = Math.max(4, this.m.bb.y1 * 0.4);
-        S.orbit.tTarget.set((this.m.bb.x0 + this.m.bb.x1) / 2, Math.max(2, this.m.bb.y1 * 0.6), (this.m.bb.z0 + this.m.bb.z1) / 2);
-        this.anim(1.1, (t) => { const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; sb.g.position.lerpVectors(p0, new THREE.Vector3(), e); sb.g.position.y += Math.sin(t * Math.PI) * lift; }, () => {
+        this.endInside();
+        const follow = this.aimLanding(sb, lift);
+        this.anim(1.1, (t) => { const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; sb.g.position.lerpVectors(p0, new THREE.Vector3(), e); sb.g.position.y += Math.sin(t * Math.PI) * lift; follow && follow(e); }, () => {
           sb.g.position.set(0, 0, 0); SFX.snap(6); haptic(25);
-          if (sb.bake) { sb.g.remove(sb.bake); sb.bake.traverse((x) => { if (x.isMesh) x.geometry.dispose(); }); sb.bake = null; }
-          this.group.remove(sb.g); sb.g = null;
-          setTimeout(next, 150);
+          setTimeout(next, 150); // Unterbau bleibt sichtbar, bis next() ihn ins Modell gebacken hat
         });
       }, 260);
       return;
     }
     setTimeout(next, 260);
+  }
+  /** Kamera beim Aufsetzen eines Unterbaus: Modell (vom Boden an) und der landende Unterbau samt Hub-Bogen im Bild */
+  aimLanding(sb, lift) {
+    const bb = this.m.bb, o = S.orbit;
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, top = 0;
+    for (const p of sb.parts) { const [fw, fd] = footprint(p); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x + fw); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z + fd); top = Math.max(top, (p.y + p.h) * PH); }
+    const big = bb.x1 - bb.x0 > 30 || bb.z1 - bb.z0 > 30;
+    const vf = S.camera.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * S.camera.aspect);
+    const fit = (size) => Math.max(size * 0.62 / Math.tan(hf / 2), size * 0.85 / Math.tan(vf / 2)) * (S.fitK || 1);
+    if (big) {
+      // großes Modell (Master-Set): Kamera begleitet den Unterbau vom Bauplatz bis zum Landeplatz
+      const lx = (x0 + x1) / 2, lz = (z0 + z1) / 2, ly = Math.max(1.2, top * 0.5), sp = sb.g.position.clone();
+      const size = Math.max(x1 - x0, z1 - z0, top + lift) + 10;
+      o.tDist = Math.min(o.maxD || 1e9, Math.max(o.tDist, fit(size)));
+      const from = new THREE.Vector3(lx + sp.x, ly + lift * 0.3, lz + sp.z), to = new THREE.Vector3(lx, ly, lz);
+      o.tTarget.copy(from);
+      return (e) => o.tTarget.lerpVectors(from, to, e);
+    }
+    // normales Modell: ganzes Modell vom Boden an samt Hub-Bogen
+    const hTop = Math.max(bb.y1, top + lift * 0.5);
+    o.tTarget.set((bb.x0 + bb.x1) / 2, Math.max(1.2, hTop * 0.42), (bb.z0 + bb.z1) / 2);
+    o.tDist = Math.min(o.maxD || 1e9, Math.max(o.tDist, fit(Math.max(bb.x1 - bb.x0, bb.z1 - bb.z0, hTop * 1.1, 6))));
+    return null;
   }
   /** Tipp: Kamera zum Schritt drehen und Geister aufblitzen lassen */
   hint() {

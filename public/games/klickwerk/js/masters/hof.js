@@ -25,8 +25,8 @@ function fin(v, pred) {
 }
 /** Figur. r: 2 = Blick nach vorn (-z), 0 = nach hinten (+z), 3 = nach +x, 1 = nach -x */
 function fg(v, x, z, y, shirt, legs, hair, o = {}) { return fig(v, x, z, y, shirt, legs, hair || 'none', { r: 2, ...o }); }
-function seatB(v, x, z, y, c, h = 2, back = 5) { v.box(x, z, 2, 1, y, h, c); if (back) v.box(x, z - 1, 2, 1, y, h + back, c); return y + h; }
-function seatX(v, x, z, y, c, dir = 1, h = 2, back = 5) { v.box(x, z, 1, 2, y, h, c); if (back) v.box(x - dir, z, 1, 2, y, h + back, c); return y + h; }
+function seatB(v, x, z, y, c, h = 2, back = 5) { v.box(x, z, 2, 1, y, h, c); if (back) v.box(x, z - 1, 2, 1, y, h + back, c); v.seatArea(x, z, 2, 1, y + h); return y + h; }
+function seatX(v, x, z, y, c, dir = 1, h = 2, back = 5) { v.box(x, z, 1, 2, y, h, c); if (back) v.box(x - dir, z, 1, 2, y, h + back, c); v.seatArea(x, z, 1, 2, y + h); return y + h; }
 function table(v, x, z, y, w, d, c = 'brown', leg = 'dbrown', lh = 3) { for (const [a, b] of [[0, 0], [w - 1, 0], [0, d - 1], [w - 1, d - 1]]) v.box(x + a, z + b, 1, 1, y, lh, leg); v.box(x, z, w, d, y + lh, 1, c); return y + lh + 1; }
 function topY(v, x, z) { for (let y = 140; y >= 0; y--) if (v.cells.has(v.k(x, y, z))) return y + 1; return 0; }
 function axle(v, x, z, y, w, hub = 'lgray', c = 'dgray', s = 0) {

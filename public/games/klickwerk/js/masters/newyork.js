@@ -20,9 +20,9 @@ function fin(v, pred) {
 /** Figur. r: 2 = Blick nach vorn (-z), 0 = nach hinten (+z), 3 = nach +x, 1 = nach -x */
 function fg(v, x, z, y, shirt, legs, hair, o = {}) { return fig(v, x, z, y, shirt, legs, hair || 'none', { r: 2, ...o }); }
 /** Sitz mit Blick nach +z (Lehne bei z-1) */
-function seatB(v, x, z, y, c, h = 2, back = 5) { v.box(x, z, 2, 1, y, h, c); if (back) v.box(x, z - 1, 2, 1, y, h + back, c); return y + h; }
+function seatB(v, x, z, y, c, h = 2, back = 5) { v.box(x, z, 2, 1, y, h, c); if (back) v.box(x, z - 1, 2, 1, y, h + back, c); v.seatArea(x, z, 2, 1, y + h); return y + h; }
 /** Sitz mit Blick nach +x (dir 1, Lehne bei x-1) oder -x (dir -1, Lehne bei x+1); 1×2 */
-function seatX(v, x, z, y, c, dir = 1, h = 2, back = 5) { v.box(x, z, 1, 2, y, h, c); if (back) v.box(x - dir, z, 1, 2, y, h + back, c); return y + h; }
+function seatX(v, x, z, y, c, dir = 1, h = 2, back = 5) { v.box(x, z, 1, 2, y, h, c); if (back) v.box(x - dir, z, 1, 2, y, h + back, c); v.seatArea(x, z, 1, 2, y + h); return y + h; }
 function table(v, x, z, y, w, d, c = 'brown', leg = 'dbrown', lh = 3) { for (const [a, b] of [[0, 0], [w - 1, 0], [0, d - 1], [w - 1, d - 1]]) v.box(x + a, z + b, 1, 1, y, lh, leg); v.box(x, z, w, d, y + lh, 1, c); return y + lh + 1; }
 /** Bild an einer Wand bei x (Wand entlang z): Zellen der Wand selbst einfärben */
 function picX(v, x, z, y, w, h, frame, fill) { for (let j = 0; j < w; j++) for (let k = 0; k < h; k++) v.set(x, y + k, z + j, j === 0 || k === 0 || j === w - 1 || k === h - 1 ? frame : typeof fill === 'function' ? fill(j, k) : fill); }

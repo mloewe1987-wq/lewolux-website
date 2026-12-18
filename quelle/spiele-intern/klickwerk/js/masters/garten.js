@@ -37,6 +37,7 @@ function palm(v, x, z, y, n, s = 1, o = {}) {
 function bench(v, x, z, y = 1, c = 'brown') {
   for (const i of [0, 3]) { v.box(x + i, z, 1, 1, y, 2, 'black'); v.box(x + i, z + 1, 1, 1, y, 5, 'black'); }
   v.box(x, z, 4, 1, y + 2, 1, c); v.box(x + 1, z + 1, 2, 1, y, 2, 'black'); v.box(x + 1, z + 1, 2, 1, y + 2, 1, c); v.box(x, z + 1, 4, 1, y + 3, 1, c); v.box(x, z + 1, 4, 1, y + 4, 1, 'black'); v.box(x, z + 1, 4, 1, y + 5, 1, c);
+  v.seatArea(x, z, 4, 1, y + 3);
   return y + 3;
 }
 /** Glaswand aus Fenster-Elementen: weiße Pfosten alle 3 Noppen, dazwischen Fenster (w 2), Sockel unten.
