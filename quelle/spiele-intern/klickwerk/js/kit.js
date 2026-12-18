@@ -124,15 +124,16 @@ export function crenelRing(v, cx, cz, r, y, c) {
 /** Auto entlang z (Front = kleines z). x = linke Kante, w Breite (4..6), L Länge – Bauweise wie Stadt-Autos */
 export function car(v, x, z, y, L, w, body, o = {}) {
   const cab0 = o.cab0 ?? Math.floor(L * 0.35), cab1 = o.cab1 ?? Math.floor(L * 0.72), roof = o.roof || body, ch = o.cabH ?? 3;
-  // Fahrgestell + Stoßstangen
-  v.box(x, z + 1, w, L - 2, y + 2, 1, o.chassis || 'dgray');
-  v.box(x, z, w, 1, y + 2, 1, o.bumper || 'lgray'); v.box(x, z + L - 1, w, 1, y + 2, 1, o.bumper || 'lgray');
+  // Fahrgestell: eine durchgehende Platte über die ganze Länge – liegt seitlich an beiden Achsen an (hängt nicht in der Luft)
+  v.box(x, z, w, L, y + 2, 1, o.chassis || 'dgray');
   // Karosserie mit Radkästen
   const wz = [z + 1, z + L - 3];
   for (let j = 0; j < L; j++) for (let i = 0; i < w; i++) {
     const arch = (i === 0 || i === w - 1) && wz.some((q) => j >= q && j < q + 2);
     v.box(x + i, z + j, 1, 1, y + (arch ? 4 : 3), arch ? 2 : 3, body);
   }
+  // Stoßstangen (auf dem Fahrgestell)
+  v.box(x, z, w, 1, y + 3, 1, o.bumper || 'lgray'); v.box(x, z + L - 1, w, 1, y + 3, 1, o.bumper || 'lgray');
   // Scheinwerfer, Rücklichter, Kühlergrill
   v.box(x, z, 1, 1, y + 4, 1, 'tyellow'); v.box(x + w - 1, z, 1, 1, y + 4, 1, 'tyellow');
   v.box(x, z + L - 1, 1, 1, y + 4, 1, 'tred'); v.box(x + w - 1, z + L - 1, 1, 1, y + 4, 1, 'tred');
@@ -147,7 +148,8 @@ export function car(v, x, z, y, L, w, body, o = {}) {
   v.box(x + 1, c0, w - 2, z + cab1 - c0, y + 6, 2, o.seat || 'black');
   v.box(x, c0 - 1 < z + cab0 + 1 ? z + cab0 + 1 : c0, w, z + cab1 - c0 + 1, y + 6 + ch, 1, roof); v.smooth(x, c0, w, z + cab1 - c0 + 1, y + 6 + ch);
   // Räder (rollen in z)
-  for (const zz of wz) { wheel(v, x - 1, zz, y, o.hub || 'lgray', { s: o.ws ?? 1 }); wheel(v, x + w, zz, y, o.hub || 'lgray', { s: o.ws ?? 1 }); }
+  // Räder greifen 0,1 Noppen ins Fahrgestell (wie vehicle()): so trägt die Achse das Fahrgestell seitlich
+  for (const zz of wz) { wheel(v, x - 0.9, zz, y, o.hub || 'lgray', { s: o.ws ?? 1 }); wheel(v, x + w - 0.1, zz, y, o.hub || 'lgray', { s: o.ws ?? 1 }); }
   return y + 7 + ch;
 }
 /** Lok-/Waggon-Fahrgestell mit Rädern entlang z */

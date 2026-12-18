@@ -138,6 +138,8 @@ export class Vox {
     let parts = this.decompose();
     for (let it = 0; it < (globalThis.KW_NOFIX ? 0 : 40); it++) {
       const bad = unsupportedCells(parts);
+      // nur Raster-Zellen lassen sich reparieren – frei gesetzte Sonderteile (V.part('plate'…)) meldet die Statik-Prüfung
+      for (const k of bad) if (!this.cells.has(k)) bad.delete(k);
       if (!bad.size) break;
       if (!this.fixStatics(bad, parts)) break;
       parts = this.decompose();
@@ -176,9 +178,11 @@ export class Vox {
     const has = (k) => this.cells.has(k);
     const free = this.parts.map(pshape);
     const freeAt = (x, y, z) => free.some((sh) => y >= sh.y0 - 0.01 && y < sh.y1 - 0.01 && inShape(sh, x + 0.5, z + 0.5));
+    // steckt auf Zelle x,y,z etwas (Rasterzelle oder Sonderteil direkt darüber)?
+    const covered = (x, y, z) => has(this.k(x, y + 1, z)) || free.some((sh) => Math.abs(sh.y0 - (y + 1)) < 0.01 && inShape(sh, x + 0.5, z + 0.5, 'bot'));
     const seen = new Set(); let changed = false;
     for (const k0 of bad) {
-      if (seen.has(k0)) continue;
+      if (seen.has(k0) || !has(k0)) continue;
       const comp = [], st = [k0]; seen.add(k0);
       while (st.length) { const k = st.pop(); comp.push(k); const [x, y, z] = UNKEY(k); for (const [a, b, c] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) { const nk = this.k(x + a, y + b, z + c); if (bad.has(nk) && !seen.has(nk)) { seen.add(nk); st.push(nk); } } }
       const cs = comp.map(UNKEY);
@@ -190,6 +194,8 @@ export class Vox {
           const nk = this.k(x + dx, y, z + dz);
           if (!has(nk) || bad.has(nk) || !has(this.k(x + dx, y - 1, z + dz))) continue;
           const k = this.k(x, y, z), nc = this.cells.get(nk), ns = this.subOf.get(nk);
+          // glatte Fliese nur übernehmen, wenn auf der Zelle nichts steckt – sonst beide als Platte (mit Noppen) zerlegen
+          if (this.tile.has(nk) && covered(x, y, z)) this.tile.delete(nk);
           if (this.cells.get(k) === nc && (this.subOf.get(k) || null) === (ns || null) && this.tile.has(k) === this.tile.has(nk)) continue;
           this.cells.set(k, nc); this.recd.add(k); if (ns) this.subOf.set(k, ns); else this.subOf.delete(k); if (this.tile.has(nk)) this.tile.add(k); else this.tile.delete(k);
           rec++; break;
@@ -215,6 +221,7 @@ export class Vox {
         longest = Math.max(longest, pick.n);
         if (pick.n > (this.maxPillar ?? 3)) continue;
         const col = this.cells.get(this.k(pick.px, pick.py, pick.pz));
+        if (!col) continue;
         for (let y = pick.py - 1; y >= pick.py - pick.n; y--) { this.cells.set(this.k(pick.px, y, pick.pz), col); this.subOf.delete(this.k(pick.px, y, pick.pz)); }
         this.fixLog.pil++; added++;
       }

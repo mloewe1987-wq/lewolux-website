@@ -79,7 +79,8 @@ export function initScene(canvas) {
   bindOrbit(canvas);
   let last = performance.now();
   renderer.setAnimationLoop((now) => {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    // rAF-Zeit kann kurz vor performance.now() liegen → nie negativ (sonst laufen Kamera-Winkel/Abstand weg)
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = Math.max(last, now);
     for (const f of S.tickers) f(dt, now);
     updateCamera(dt);
     renderer.render(scene, camera);

@@ -86,7 +86,7 @@ function studs(w, d, topY, list, r = STUD_R) {
   }
 }
 function rbox(w, h, d, r = 0.05) {
-  const g = new RoundedBoxGeometry(w, h, d, 2, Math.min(r, h / 2 - 0.005));
+  const g = new RoundedBoxGeometry(w, h, d, 1, Math.min(r, h / 2 - 0.005));
   return g.index ? g.toNonIndexed() : g;
 }
 function ni(g) { return g.index ? g.toNonIndexed() : g; }
@@ -600,12 +600,47 @@ export function place(obj, p) {
 }
 
 /* ---------- Ganze Modelle zusammenbacken (schnell für Vitrine/Start) ---------- */
-export function bakeModel(parts) {
+/* Verdeckte Noppen weglassen (Leistung): eine Noppe, auf der schon ein Teil sitzt, sieht man nie.
+   Bei großen Master-Sets spart das ein gutes Drittel aller Dreiecke – wichtig fürs Handy. */
+const COVERS = new Set(['brick', 'plate', 'tile', 'slope', 'cheese', 'crate', 'round', 'cone', 'rtile', 'window', 'door', 'fl', 'al', 'lantern', 'hull', 'dome']);
+const CK = (x, y, z) => ((x + 512) * 1024 + (y + 512)) * 1024 + (z + 512);
+/** Zellen, die von der Unterseite eines (undurchsichtigen) Teils bedeckt sind; set wird ergänzt */
+export function coverCells(parts, set = new Set()) {
+  for (const q of parts) {
+    if (!COVERS.has(q.t) || (COLORS[q.c] && COLORS[q.c].trans) || q.y !== Math.round(q.y)) continue;
+    const [fw, fd] = footprint(q);
+    for (let x = Math.floor(q.x); x < Math.ceil(q.x + fw); x++) for (let z = Math.floor(q.z); z < Math.ceil(q.z + fd); z++) {
+      if (x + 0.5 < q.x || x + 0.5 > q.x + fw || z + 0.5 < q.z || z + 0.5 > q.z + fd) continue;
+      set.add(CK(x, q.y, z));
+    }
+  }
+  return set;
+}
+let STUD = null;
+function bodyGeo(p) {
+  const key = 'body:' + partKey(p);
+  if (GEO.has(key)) return GEO.get(key);
+  const H = p.h * PH, gap = 0.02, b = rbox(p.w - gap, H - gap, p.d - gap, 0.05); b.translate(0, H / 2, 0); b.computeBoundingBox();
+  GEO.set(key, b); return b;
+}
+export function bakeModel(parts, cover) {
   const byMat = new Map();
   const tmp = new THREE.Object3D();
+  cover = cover || coverCells(parts);
+  if (!STUD) { STUD = ni(new THREE.CylinderGeometry(STUD_R, STUD_R, STUD_H, 18, 1)); }
+  const push = (mk, g) => { if (!byMat.has(mk)) byMat.set(mk, []); byMat.get(mk).push(g); };
   for (const p of parts) {
     const [fw, fd] = footprint(p);
     tmp.position.set(p.x + fw / 2, p.y * PH, p.z + fd / 2); tmp.rotation.set(0, -(p.r || 0) * Math.PI / 2, 0); tmp.updateMatrix();
+    if ((p.t === 'brick' || p.t === 'plate') && p.x === Math.round(p.x) && p.z === Math.round(p.z)) {
+      const g = bodyGeo(p).clone(); g.applyMatrix4(tmp.matrix); push(p.c, g);
+      const ty = p.y + p.h, sy = ty * PH - 0.01 + STUD_H / 2;
+      for (let x = p.x; x < p.x + fw; x++) for (let z = p.z; z < p.z + fd; z++) {
+        if (cover.has(CK(x, ty, z))) continue;
+        const sg = STUD.clone(); sg.translate(x + 0.5, sy, z + 0.5); push(p.c, sg);
+      }
+      continue;
+    }
     for (const piece of partGeo(p)) {
       const mk = matOf(piece, p);
       const g = piece.geo.clone(); g.applyMatrix4(tmp.matrix);

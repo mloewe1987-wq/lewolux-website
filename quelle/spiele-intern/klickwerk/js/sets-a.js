@@ -1078,36 +1078,89 @@ const hof = [
     return fin(v);
   } },
   { id: 'schwein', n: 'Schweinchen Rosa', o: 'Bauernhof Sonnenwiese', f: 'Schweine sind sehr schlau – klüger als Hunde. Sie suhlen sich im Schlamm, weil sie nicht schwitzen können.', b() {
-    const v = V(); patch(v, 0, 0, 18, 18, 0, 'green', 'brown', 'lime', 19);
-    // Schlammpfütze
-    for (let i = 0; i < 18; i++) for (let j = 0; j < 18; j++) if (Math.hypot((i - 6) / 1.4, j - 7) < 4.2 + vn(i / 2, j / 2) * 0.8) { v.set(i, 0, j, HS(i, j) > 0.8 ? 'dbrown' : 'brown'); v.smooth(i, j, 1, 1, 0); }
-    // Rosa (großes Schwein)
-    const x = 3, z = 4;
-    v.sub('Rosa', () => {
-      for (const [dx, dz] of [[1, 1], [4, 1], [1, 6], [4, 6]]) { v.box(x + dx, z + dz, 1, 1, 1, 1, 'dpink'); v.box(x + dx, z + dz, 1, 1, 2, 3, 'pink'); }
-      v.ell(x + 3, 2.9, z + 4.5, 3, 1.9, 4.2, 'pink', (i, y) => (y < 5 ? null : 'pink'));
-      v.box(x + 1, z - 1, 4, 3, 6, 6, 'pink'); v.box(x + 2, z - 2, 2, 1, 7, 3, 'dpink'); v.set(x + 2, 8, z - 2, 'black'); v.set(x + 3, 8, z - 2, 'black');
-      v.set(x + 1, 11, z - 1, 'black'); v.set(x + 4, 11, z - 1, 'black');
-      v.box(x, z, 2, 1, 12, 1, 'pink'); v.box(x + 4, z, 2, 1, 12, 1, 'pink');
-      const tt = topY(v, x + 3, z + 8); v.box(x + 3, z + 8, 1, 1, tt, 1, 'dpink');
-    });
-    // Ferkel
-    for (const [px, pz] of [[11, 3], [13, 6]]) { for (const [dx, dz] of [[0, 0], [1, 0], [0, 2], [1, 2]]) v.box(px + dx, pz + dz, 1, 1, 1, 2, 'pink'); v.box(px, pz, 2, 3, 3, 3, 'pink'); v.box(px, pz - 1, 2, 1, 4, 2, 'dpink'); }
-    // Stall mit Pultdach, Trog, Zaun, Bauer
-    v.walls(11, 11, 6, 6, 1, 9, 'brown', (i, j, k) => (j === 0 && i >= 2 && i <= 3 && k < 6 ? null : (i + k) % 4 === 0 ? 'dbrown' : 'brown'));
-    v.box(10, 10, 8, 8, 10, 1, 'dred'); v.box(11, 13, 6, 4, 11, 1, 'dred');
-    v.box(6, 14, 4, 2, 1, 1, 'dbrown'); v.walls(6, 14, 4, 2, 2, 1, 'brown'); v.box(7, 14, 2, 1, 2, 1, 'orange');
-    for (let i = 0; i < 18; i += 2) v.part('fence', i, 0, 1, 'brown', { w: 2, d: 1, h: 3 });
-    for (let j = 2; j < 18; j += 2) v.part('fence', 0, j, 1, 'brown', { w: 2, d: 1, h: 3, r: 1 });
-    figure(v, 2, 15, 1, 'dgreen', 'dblue', 'dbrown'); v.part('barrel', 4, 16, 1, 'dbrown', { w: 1, d: 1, h: 3, free: true });
-    tufts(v, [[15, 1], [16, 8], [2, 13], [9, 16]], 1, ['green', 'lime']); blooms(v, [[16, 3], [10, 1]], 1, ['yellow', 'white']);
-    // drittes Ferkel, Strohballen, Futtersäcke, Wassereimer, Schild am Stall
-    for (const [dx, dz] of [[0, 0], [1, 0], [0, 2], [1, 2]]) v.box(14 + dx, 2 + dz, 1, 1, 1, 2, 'pink');
-    v.box(14, 2, 2, 3, 3, 3, 'pink'); v.box(14, 1, 2, 1, 4, 2, 'dpink'); v.set(14, 6, 2, 'black');
-    hay(v, 15, 9, 1, 2, 2); hay(v, 16, 9, 5, 1, 2);
-    for (const [sx, sz] of [[12, 9], [12, 10]]) { v.box(sx, sz, 1, 1, 1, 4, 'tan'); v.box(sx, sz, 1, 1, 5, 1, 'white'); }
-    v.part('round', 3, 16, 1, 'silver', { w: 1, d: 1, h: 3, free: true }); v.part('round', 3, 16, 4, 'tblue', { w: 1, d: 1, h: 1, free: true });
-    v.box(13, 11, 3, 1, 7, 2, 'white'); v.set(14, 8, 11, 'pink');
+    const v = V(); patch(v, 0, 0, 28, 20, 0, 'green', 'dgreen', 'lime', 19);
+    // Schlammsuhle vorne links: dunkelbraun und glatt, Rand heller, eine Wasserpfütze
+    const mud = (i, j) => j > 0 && j < 11 && i < 12 && Math.hypot((i - 6) / 1.3, j - 6) < 4.2 + vn(i / 2, j / 2, 4) * 0.8;
+    for (let i = 0; i < 12; i++) for (let j = 1; j < 13; j++) if (mud(i, j)) v.set(i, 0, j, 'dbrown');
+    for (let i = 0; i < 13; i++) for (let j = 1; j < 12; j++) if (!mud(i, j) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => mud(i + a, j + b))) v.set(i, 0, j, 'brown');
+    for (const [i, j] of [[8, 4], [9, 4], [8, 5]]) v.set(i, 0, j, 'tblue');
+    // Futterplatz: Sand
+    for (let i = 12; i < 27; i++) for (let j = 1; j < 5; j++) if (HS(i, j, 3) > 0.25) v.set(i, 0, j, 'tan');
+    /** Schwein (Kopf nach vorne = kleines z; rot=1: Kopf nach -x). s: 'sau' oder 'ferkel'; legs=false: liegt (suhlt sich/schläft) */
+    const pig = (x, z, y, s, o = {}) => {
+      const big = s === 'sau', W = big ? 9 : 5, L = big ? 11 : 7, H = big ? 8 : 5, leg = o.legs === false ? 0 : big ? 3 : 2;
+      const ins = big ? [1, 0, 0, 0, 0, 0, 1, 2] : [0, 0, 0, 0, 1];
+      const rot = o.rot || 0, body = o.c || 'pink', nose = 'dpink';
+      const mine = [];
+      const S = (lx, ly, lz, c) => { const [wx, wz] = rot ? [x + lz, z + lx] : [x + lx, z + lz]; mine.push([wx, y + ly, wz]); return v.set(wx, y + ly, wz, c); };
+      const P = (t, lx, ly, lz, c, oo) => (rot ? v.part(t, x + lz, z + lx, y + ly, c, { ...oo, r: 3 }) : v.part(t, x + lx, z + lz, y + ly, c, oo));
+      const hd = big ? 4 : 2, bz = hd - 1; // Kopf z 0..hd-1, Rumpf ab bz
+      // Beine mit dunklen Klauen
+      if (leg) { const lx = big ? [1, W - 3] : [0, W - 1], lz = [bz + 1, bz + L - 3], lw = big ? 2 : 1;
+        for (const a of lx) for (const c of lz) for (let i = 0; i < lw; i++) for (let j = 0; j < lw; j++) { S(a + i, 0, c + j, 'black'); for (let k = 1; k < leg; k++) S(a + i, k, c + j, o.muddy && a === lx[0] && c === lz[0] ? 'dbrown' : body); } 
+        // Ferkel: versteckte Bauchstütze in der Mitte (von außen kaum zu sehen), damit die Bauchplatten sicher aufliegen
+        if (!big) for (let k = 0; k < leg; k++) S(2, k, bz + Math.floor(L / 2), body); }
+      // praller Rumpf: abgestufte, gerundete Lagen (Superellipse) statt Kasten
+      for (let k = 0; k < H; k++) { const a = W / 2 - ins[k], b = L / 2 - ins[k];
+        for (let i = 0; i < W; i++) for (let j = 0; j < L; j++) { const dx = Math.abs(i + 0.5 - W / 2) / a, dz = Math.abs(j + 0.5 - L / 2) / b; // unterste Lage genau über den Beinen (so trägt sie jedes Bein)
+          const inside = leg && k === 0 ? j >= 1 && j <= L - (big ? 2 : 3) && i >= (big ? 1 : 0) && i <= (big ? W - 2 : W - 1) : dx ** 2.6 + dz ** 2.6 <= 1;
+          if (inside) S(i, leg + k, bz + j, o.spots && HS(i + x, j + z, k) > 0.86 && k > 1 ? 'dbrown' : body); } }
+      // Kopf (etwas tiefer als der Rücken), Rüssel mit zwei Nasenlöchern, Augen, Ohren
+      const hx = big ? 1 : 0, hw = big ? 7 : 5, hh = big ? 8 : 5, hy = leg + (big || leg ? 1 : 0);
+      for (let i = 0; i < hw; i++) for (let j = 0; j < hd; j++) for (let k = 0; k < hh; k++) { if (k === hh - 1 && (i === 0 || i === hw - 1) && j === hd - 1) continue; S(hx + i, hy + k, j, body); }
+      // Rüssel steht vor dem Kopf: Sau 5 breit (Nasenlöcher mit Abstand), Ferkel 3 breit
+      const sw = big ? 5 : 3, sx = hx + 1, sy = hy + (big ? 1 : 0), nl = big ? [1, 3] : [0, 2];
+      for (let i = 0; i < sw; i++) { S(sx + i, sy, -1, body); S(sx + i, sy + 1, -1, nl.includes(i) ? 'black' : nose); S(sx + i, sy + 2, -1, nose); if (big) S(sx + i, sy + 3, -1, nose); }
+      // Augen: weiß + schwarz (Pupille innen)
+      const ey = big ? hy + 6 : hy + 3; S(hx + 1, ey, 0, 'black'); S(hx + hw - 2, ey, 0, 'black'); S(hx, ey, 0, 'white'); S(hx + hw - 1, ey, 0, 'white');
+      P('slope', hx, hy + hh, 0, o.ear || body, { w: 1, d: 2, h: 3 }); P('slope', hx + hw - 1, hy + hh, 0, o.ear || body, { w: 1, d: 2, h: 3 });
+      // Ringelschwänzchen
+      const ty = leg + H - 3, tx = Math.floor(W / 2);
+      S(tx, ty, bz + L, body); P('round', tx, ty + 1, bz + L, nose, { w: 1, d: 1, h: 1, free: true });
+      // glatter, runder Rücken: freiliegende Oberseiten als Fliesen (Ohren-/Schwanz-Auflagen macht fin() wieder zu Platten)
+      const tail = rot ? [x + bz + L, z + tx] : [x + tx, z + bz + L];
+      for (const [wx, wy, wz] of mine) if (wy > y + leg && !v.get(wx, wy + 1, wz) && !(wx === tail[0] && wz === tail[1]) && v.get(wx, wy, wz) !== 'black') v.smooth(wx, wz, 1, 1, wy);
+    };
+    // Muttersau Rosa am Trog
+    v.sub('Sau Rosa', () => pig(12, 4, 1, 'sau', { muddy: true }));
+    // Futtertrog aus Holz mit Futter (vor der Sau)
+    v.box(12, 1, 15, 3, 1, 1, 'dbrown'); v.walls(12, 1, 15, 3, 2, 2, 'brown'); v.box(13, 2, 13, 1, 2, 1, 'orange'); v.box(13, 2, 13, 1, 3, 1, 'yellow'); v.smooth(13, 2, 13, 1, 3);
+    v.smooth(12, 1, 15, 1, 3); v.smooth(12, 3, 15, 1, 3); v.smooth(12, 2, 1, 1, 3); v.smooth(26, 2, 1, 1, 3);
+    // Ferkel, das am Trog mitfrisst (kleiner)
+    v.sub('Ferkel Paul', () => pig(22, 6, 1, 'ferkel', {}));
+    // Ferkel suhlt sich im Schlamm (liegt, Rücken voller Schlammspritzer)
+    v.sub('Ferkel Lotte', () => pig(4, 4, 1, 'ferkel', { legs: false, spots: true }));
+    for (const [i, j] of [[2, 3], [10, 6], [2, 8], [10, 9]]) { v.set(i, 1, j, 'dbrown'); }
+    // Holzstall mit Stroh hinten links (vorne offen)
+    const sx0 = 0, sz0 = 12;
+    v.box(sx0, sz0, 12, 8, 0, 1, 'dbrown');
+    for (let i = 1; i < 11; i++) for (let j = 1; j < 7; j++) v.set(sx0 + i, 1, sz0 + j, HS(i, j, 7) > 0.5 ? 'yellow' : 'lyellow');
+    v.walls(sx0, sz0, 12, 8, 1, 12, 'brown', (i, j, k) => (j === 0 && i > 0 && i < 11 ? null : k % 3 === 2 ? 'dbrown' : (i + j) % 5 === 0 ? 'dbrown' : 'brown'));
+    v.box(sx0, sz0, 1, 1, 1, 12, 'dbrown'); v.box(sx0 + 11, sz0, 1, 1, 1, 12, 'dbrown');
+    v.box(sx0, sz0, 12, 1, 13, 1, 'dbrown');
+    v.box(sx0, sz0 + 7, 12, 1, 13, 3, 'brown'); v.walls(sx0, sz0 + 1, 12, 6, 13, 3, 'brown');
+    v.gable(sx0, sz0, 12, 8, 16, 'dred', 'x', 'brown', 'red');
+    hay(v, sx0 + 1, sz0 + 6, 2, 3, 1); hay(v, sx0 + 8, sz0 + 6, 2, 3, 1); hay(v, sx0 + 8, sz0 + 6, 5, 2, 1);
+    v.sub('Ferkel Max', () => pig(sx0 + 2, sz0 + 1, 2, 'ferkel', { legs: false, rot: 1 }));
+    v.part('roomlamp', sx0 + 5, sz0 + 6, 2, 'yellow', { w: 1, d: 1, h: 3, free: true });
+    // Schild über dem Eingang
+    v.box(sx0 + 4, sz0, 4, 1, 14, 2, 'white'); v.set(sx0 + 5, 15, sz0, 'pink'); v.set(sx0 + 6, 15, sz0, 'pink');
+    // Bauer mit Eimer, Futtersäcke, Mistgabel, Wassertrog
+    figure(v, 23, 16, 1, 'dgreen', 'dblue', 'dbrown');
+    v.part('round', 25, 16, 1, 'silver', { w: 1, d: 1, h: 3, free: true }); v.part('round', 25, 16, 4, 'orange', { w: 1, d: 1, h: 1, free: true });
+    for (const [sx, sz] of [[26, 17], [26, 18], [25, 18]]) { v.box(sx, sz, 1, 1, 1, 4, 'tan'); v.box(sx, sz, 1, 1, 5, 1, 'white'); }
+    v.part('bar', 26, 14, 1, 'brown', { w: 1, d: 1, h: 9, free: true });
+    v.part('barrel', 20, 17, 1, 'dbrown', { w: 1, d: 1, h: 3, free: true }); v.box(21, 15, 2, 2, 1, 2, 'lgray'); v.walls(21, 15, 2, 2, 3, 1, 'lgray'); v.set(21, 3, 15, 'tblue'); v.set(22, 3, 16, 'tblue');
+    // Zaun rundum mit Tor vorne
+    fence(v, 0, 0, 10, 1, 'brown'); fence(v, 14, 0, 14, 1, 'brown');
+    v.box(10, 0, 1, 1, 1, 6, 'dbrown'); v.box(13, 0, 1, 1, 1, 6, 'dbrown'); v.part('fence', 11, 0, 1, 'white', { w: 2, d: 1, h: 3 });
+    fence(v, 27, 1, 18, 1, 'brown', 'z'); fence(v, 0, 1, 10, 1, 'brown', 'z'); fence(v, 12, 19, 16, 1, 'brown');
+    // Wiese: Gräser, Blumen, Huhn-Besuch? nein – Schmetterling-Blumen und Steine
+    tufts(v, [[24, 13], [26, 10], [12, 13], [20, 14], [11, 11], [12, 6]], 1, ['green', 'lime', 'dgreen']);
+    blooms(v, [[26, 2], [26, 3], [24, 12], [12, 9], [12, 16]], 1, ['yellow', 'white', 'red', 'purple']);
+    pebbles(v, [[26, 15], [11, 1]], 1);
+    // glatte Flächen: Schlamm und Sand sind Fliesen (fin() macht sie zu Platten, wo etwas daraufsteht)
+    for (let i = 0; i < 28; i++) for (let j = 0; j < 20; j++) { const c = v.get(i, 0, j); if ((c === 'dbrown' || c === 'tblue' || c === 'tan') && !v.get(i, 1, j)) v.smooth(i, j, 1, 1, 0); if (v.get(i, 1, j) === 'dbrown' && j < 12 && !v.get(i, 2, j)) v.smooth(i, j, 1, 1, 1); }
     return fin(v);
   } },
 ];

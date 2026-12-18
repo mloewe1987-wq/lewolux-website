@@ -353,7 +353,7 @@ function startBuild(id, resume, bags) {
   updShift(true);
   $('#pause', hud).onclick = pauseMenu;
   $('#hint', hud).onclick = () => { builder.hint(); SFX.tick(); };
-  $('#cam', hud).onclick = () => { frame(builder.m.bb); builder.focusStep(); S.orbit.tTheta = 0.75; S.orbit.tPhi = 1.0; SFX.tick(); };
+  $('#cam', hud).onclick = () => { builder.camFit(false); builder.focusStep(); S.orbit.tTheta = 0.75; S.orbit.tPhi = 1.0; SFX.tick(); };
   updHud();
 }
 /* Maus: Teil direkt aus dem passenden Schälchen ziehen (wer zuerst zur Schale greift, landet nicht im Leeren).
@@ -446,7 +446,7 @@ async function bagOverlay(bi) {
   updShift();
   S.dragLock = false; const gh = $('.ghint', l); if (gh) gh.style.visibility = 'hidden'; closeLayer(l);
   if (tableBags[bi] === bag) tableBags[bi] = null;
-  if (builder === b) { frame(b.fbb); const o = S.orbit; o.tTheta = Math.round(o.theta / (Math.PI * 2)) * Math.PI * 2 + (S.camera.aspect < 1 ? 0.14 : 0.2); o.tPhi = 0.92; b.showStep(); }
+  if (builder === b) { b.camFit(false); const o = S.orbit; o.tTheta = Math.round(o.theta / (Math.PI * 2)) * Math.PI * 2 + (S.camera.aspect < 1 ? 0.14 : 0.2); o.tPhi = 0.92; b.showStep(); }
 }
 function pauseMenu() {
   if (!builder) return;

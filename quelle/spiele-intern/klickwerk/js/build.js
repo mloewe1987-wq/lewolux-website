@@ -1,12 +1,14 @@
 // Klickwerk – Bau-Modus: Schritt für Schritt, Teile ziehen oder antippen, Einrasten mit Klick
 import * as THREE from '../vendor/three.module.min.js';
 import { S, frame, toScreen, screenToPlane, nudgeOrbit, setCut, clearCut } from './scene.js';
-import { partMesh, bakeModel, mat, trayKey, partLabel, footprint, PH, COLORS } from './bricks.js';
+import { partMesh, bakeModel, coverCells, mat, trayKey, partLabel, footprint, PH, COLORS } from './bricks.js';
 import { model } from './sets.js';
 import { partIcon } from './icons.js';
 import { SFX, haptic } from './audio.js';
 
 const ease = (t) => 1 - Math.pow(1 - t, 3);
+// Teile, die den Blick kaum verdecken (dünn, durchsichtig, Figuren)
+const OCC_SKIP = new Set(['window', 'fence', 'lattice', 'ladder', 'flag', 'bar', 'lamp', 'plant', 'flower', 'hbar', 'sail', 'rotor', 'fl', 'ft', 'fh', 'fr', 'al', 'at', 'ah', 'ar', 'umbrella', 'roomlamp']);
 const back = (t) => { const c = 1.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 
 export class Builder {
@@ -17,7 +19,7 @@ export class Builder {
     this.m.bags.forEach((b, bi) => b.forEach(() => this.bagOf.push(bi)));
     this.bagStart = []; let acc = 0; this.m.bags.forEach((b) => { this.bagStart.push(acc); acc += b.length; });
     this.group = new THREE.Group(); S.root.add(this.group);
-    this.bagChunks = []; this.anims = new Set(); this.ghosts = new Map(); this.real = new Map();
+    this.bagChunks = []; this.live = []; this.anims = new Set(); this.ghosts = new Map(); this.real = new Map();
     this.step = o.startStep || 0; this.waiting = false;
     // Unterbauten: wo werden sie gebaut (neben dem Modell), wann sind sie fertig
     this.subs = new Map();
@@ -33,10 +35,20 @@ export class Builder {
     this.fbb = { ...bb, x1: bb.x1 + extra, x0: bb.x0 - 9 };
     this.tick = (dt, now) => this.update(dt, now);
     S.tickers.add(this.tick);
-    frame(this.fbb, { snap: true });
+    this.camFit(true);
     // fertige Schritte backen
     for (let bi = 0; bi < this.m.bags.length; bi++) this.rebakeBag(bi, this.step);
     this.selKey = null; this.pulse = 0;
+  }
+  /** Kamera auf das Modell einstellen. Große Modelle (Master-Sets): nicht den ganzen Tisch zeigen, sondern näher an den
+   *  Bauplatz (Kamera folgt dem Schritt). Rauszoomen bleibt möglich. */
+  camFit(snap) {
+    frame(this.fbb, { snap });
+    const CAP = S.camera.aspect < 1 ? 22 : 30, sz = S.frameSize; // Hochformat (Handy): noch etwas näher
+    if (sz > CAP) {
+      const o = S.orbit; o.tDist *= CAP / sz; if (snap) o.dist = o.tDist;
+      o.minD = Math.max(5, Math.min(o.minD, o.tDist * 0.35));
+    }
   }
   get bag() { return this.bagOf[Math.min(this.step, this.steps.length - 1)]; }
   get partsDone() { let n = 0; for (let i = 0; i < this.step; i++) n += this.steps[i].length; return n + (this.cur ? this.cur.filter((p) => p._done).length : 0); }
@@ -45,10 +57,36 @@ export class Builder {
   rebakeBag(bi, uptoStep) {
     const old = this.bagChunks[bi];
     if (old) { this.group.remove(old); old.traverse((x) => { if (x.isMesh) x.geometry.dispose(); }); this.bagChunks[bi] = null; }
+    this.dropLive(bi);
     const s0 = this.bagStart[bi], s1 = Math.min(uptoStep, s0 + this.m.bags[bi].length);
     if (s1 <= s0) return;
     const parts = []; for (let s = s0; s < s1; s++) { const st = this.steps[s]; if (st.sub && this.subs.get(st.sub).last >= uptoStep) continue; parts.push(...st); }
-    const g = bakeModel(parts); this.group.add(g); this.bagChunks[bi] = g;
+    const g = bakeModel(parts, this.coverTo(uptoStep)); this.group.add(g); this.bagChunks[bi] = g;
+  }
+  /** Leistung: fertigen Schritt nur als kleines Zusatzstück backen statt die ganze Tüte neu (bei 3.000+ Teilen sonst
+   *  spürbares Ruckeln pro Schritt). Alle 16 Schritte und am Tütenende werden die Stücke zur Tüte zusammengefasst. */
+  appendStep(bi, si) {
+    const st = this.steps[si];
+    if (!st || (st.sub && this.subs.get(st.sub).last >= si + 1)) return;
+    const g = bakeModel(st, this.coverTo(si + 1)); this.group.add(g);
+    const l = this.live[bi] || (this.live[bi] = []); l.push(g);
+    if (l.length >= 16) this.rebakeBag(bi, si + 1);
+  }
+  /** von schon gebauten Teilen bedeckte Noppen-Zellen (wächst mit; Unterbauten erst nach dem Aufsetzen) */
+  coverTo(upto) {
+    let c = this.cov;
+    if (!c || c.upto > upto) c = this.cov = { set: new Set(), upto: 0 };
+    for (; c.upto < upto; c.upto++) {
+      const st = this.steps[c.upto];
+      if (st.sub) { const sb = this.subs.get(st.sub); if (sb.last >= upto) break; if (c.upto === sb.first) coverCells(sb.parts, c.set); continue; }
+      coverCells(st, c.set);
+    }
+    return c.set;
+  }
+  dropLive(bi) {
+    const l = this.live && this.live[bi]; if (!l) return;
+    for (const g of l) { this.group.remove(g); g.traverse((x) => { if (x.isMesh) x.geometry.dispose(); }); }
+    this.live[bi] = null;
   }
   /** Schritt anzeigen: Geisterbilder + Ablage */
   showStep() {
@@ -88,7 +126,10 @@ export class Builder {
     const n = this.cur.length; cx /= n; cy /= n; cz /= n;
     if (this.subName) { this.endInside(); S.orbit.tTarget.set(cx * 0.7 + (bb.x0 + bb.x1) / 2 * 0.3, Math.max(1.2, cy + 0.6), cz); return; }
     const mx = (bb.x0 + bb.x1) / 2, mz = (bb.z0 + bb.z1) / 2;
-    const ins = this.insideInfo();
+    // große Modelle: Kamera folgt dem Bauplatz stärker, damit er auch auf dem Handy im Bild ist
+    const kf = bb.x1 - bb.x0 > 30 || bb.z1 - bb.z0 > 30 ? 0.9 : 0.45;
+    const nt = new THREE.Vector3(mx + (cx - mx) * kf, Math.max(1.2, cy * 0.85 + 0.6), mz + (cz - mz) * kf);
+    const ins = this.insideInfo(nt);
     if (ins) {
       // Innenausbau: Kamera richtet sich weich auf den Zielplatz aus und geht näher heran, alles darüber wird ausgeblendet
       if (!this.inside) { this.inside = { dist: S.orbit.tDist, phi: S.orbit.tPhi }; }
@@ -99,35 +140,49 @@ export class Builder {
       return;
     }
     this.endInside();
-    // große Modelle: Kamera folgt dem Bauplatz stärker, damit er auch auf dem Handy im Bild ist
-    const kf = bb.x1 - bb.x0 > 30 || bb.z1 - bb.z0 > 30 ? 0.9 : 0.45;
-    S.orbit.tTarget.set(mx + (cx - mx) * kf, Math.max(1.2, cy * 0.85 + 0.6), mz + (cz - mz) * kf);
+    S.orbit.tTarget.copy(nt);
   }
   /** nach dem Innenausbau zurück zur normalen Ansicht */
   endInside() { if (!this.inside) return; setCut(null); S.orbit.tDist = this.inside.dist; S.orbit.tPhi = this.inside.phi; this.inside = null; }
-  /** Liegt der aktuelle Schritt „innen“? = schon gebaute Teile umschließen ihn (mind. 3 Seiten) oder ragen über ihn hinaus.
+  /** Belegungsraster der schon gebauten (sichtbaren, undurchsichtigen) Teile – für den Sichttest. Wächst Schritt für Schritt mit. */
+  occUpdate() {
+    const o = this.occ || (this.occ = { g: new Set(), upto: 0, top: 0 });
+    const add = (p) => {
+      if (OCC_SKIP.has(p.t) || (COLORS[p.c] && COLORS[p.c].trans)) return;
+      const [fw, fd] = footprint(p), y0 = Math.floor(p.y), y1 = Math.max(y0 + 1, Math.ceil(p.y + p.h));
+      for (let x = p.x; x < p.x + fw; x++) for (let z = p.z; z < p.z + fd; z++) for (let y = y0; y < y1; y++) o.g.add(((x + 512) * 1024 + (y + 512)) * 1024 + (z + 512));
+      o.top = Math.max(o.top, y1);
+    };
+    for (; o.upto < this.step; o.upto++) {
+      const st = this.steps[o.upto];
+      if (st.sub) { const sb = this.subs.get(st.sub); if (sb.last >= this.step) break; if (o.upto === sb.first) sb.parts.forEach(add); continue; }
+      st.forEach(add);
+    }
+    return o;
+  }
+  /** Liegt der aktuelle Schritt „innen“ = ist der Zielplatz von der normalen Kamera aus durch schon gebaute Teile verdeckt?
+   *  (Sichtstrahl vom Zielplatz zur Kamera durch das Belegungsraster.) Bodenplatten im Freien lösen so nichts mehr aus.
    *  Rückgabe: Schnitthöhe (knapp über dem Schritt) und Kamera-Abstand */
-  insideInfo() {
+  insideInfo(nt) {
     if (!this.cur || !this.cur.length || this.step < 1) return null;
-    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, top = 0, low = 1e9;
-    for (const p of this.cur) { const [fw, fd] = footprint(p); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x + fw); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z + fd); top = Math.max(top, p.y + p.h); low = Math.min(low, p.y); }
-    if (!this.builtIdx || this.builtIdx.step !== this.step) {
-      const list = []; for (let i = 0; i < this.step; i++) for (const p of this.steps[i]) if (!p.sub) list.push(p);
-      this.builtIdx = { step: this.step, list };
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, top = 0;
+    for (const p of this.cur) { const [fw, fd] = footprint(p); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x + fw); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z + fd); top = Math.max(top, p.y + p.h); }
+    const occ = this.occUpdate(), o = S.orbit, base = this.inside || { dist: o.tDist, phi: o.tPhi };
+    const sp = Math.sin(base.phi), cam = new THREE.Vector3(nt.x + base.dist * sp * Math.sin(o.tTheta), nt.y + base.dist * Math.cos(base.phi), nt.z + base.dist * sp * Math.cos(o.tTheta));
+    const yMax = occ.top * PH + 0.5, d = new THREE.Vector3(), P = new THREE.Vector3();
+    let hidden = 0;
+    for (const p of this.cur) {
+      const [fw, fd] = footprint(p);
+      P.set(p.x + fw / 2, (p.y + p.h) * PH + 0.05, p.z + fd / 2);
+      d.subVectors(cam, P); const len = Math.min(d.length(), 80); d.normalize();
+      for (let t = 0.55; t < len; t += 0.25) {
+        const x = P.x + d.x * t, y = P.y + d.y * t, z = P.z + d.z * t;
+        if (y > yMax) break;
+        if (occ.g.has(((Math.floor(x) + 512) * 1024 + (Math.floor(y / PH) + 512)) * 1024 + (Math.floor(z) + 512))) { hidden++; break; }
+      }
     }
-    const R = 7, side = [0, 0, 0, 0]; let over = false;
-    for (const q of this.builtIdx.list) {
-      if (q.y + q.h < top || q.y > top + 30) continue; // muss höher als der Schritt reichen
-      const [fw, fd] = footprint(q), qx0 = q.x, qx1 = q.x + fw, qz0 = q.z, qz1 = q.z + fd;
-      if (qx1 <= x0 - R || qx0 >= x1 + R || qz1 <= z0 - R || qz0 >= z1 + R) continue;
-      const ox = qx1 > x0 && qx0 < x1, oz = qz1 > z0 && qz0 < z1;
-      if (ox && oz && q.y >= top) { over = true; continue; }
-      if (oz && qx1 <= x0) side[0] = 1; if (oz && qx0 >= x1) side[1] = 1; if (ox && qz1 <= z0) side[2] = 1; if (ox && qz0 >= z1) side[3] = 1;
-    }
-    const n = side[0] + side[1] + side[2] + side[3];
-    // nur Einbauten (Möbel, Figuren, Sonderteile) zählen als Innenausbau – normale Wandsteine nicht
-    const fitting = this.cur.every((p) => !(p.t === 'brick' || p.t === 'plate' || p.t === 'tile') || p.w * p.d <= 2);
-    if (!over && (n < 3 || !fitting)) return null;
+    // Einstieg: mind. die Hälfte des Schritts verdeckt; schon im Innenausbau: bleiben, solange noch etwas verdeckt ist (kein Hin-und-her-Springen)
+    if (this.inside ? !hidden : hidden * 2 < this.cur.length) return null;
     return { cutY: (top + 2.5) * PH, dist: 14 + (x1 - x0 + z1 - z0) * 0.6 };
   }
   groups() {
@@ -303,7 +358,7 @@ export class Builder {
       this.step++;
       for (const g of this.real.values()) g.parent && g.parent.remove(g); this.real.clear();
       if (sb && !subDone) this.rebakeSub(st.sub, this.step);
-      if (subDone) for (let b2 = 0; b2 <= bi; b2++) this.rebakeBag(b2, this.step); else this.rebakeBag(bi, this.step);
+      if (subDone) for (let b2 = this.bagOf[sb.first]; b2 <= bi; b2++) this.rebakeBag(b2, this.step); // nur Tüten mit Unterbau-Schritten neu backen else if (lastInBag) this.rebakeBag(bi, this.step); else this.appendStep(bi, this.step - 1);
       this.o.stepDone && this.o.stepDone(this.step);
       this.waiting = false;
       if (this.step >= this.steps.length) { this.clearStep(); this.o.tray.innerHTML = ''; this.o.done && this.o.done(); }
@@ -363,7 +418,7 @@ export class Builder {
   destroy() {
     S.tickers.delete(this.tick); S.dragLock = false; clearCut();
     S.root.remove(this.group);
-    this.group.traverse((x) => { if (x.isMesh && this.bagChunks.some((c) => c && c.children.includes(x))) x.geometry.dispose(); });
+    this.group.traverse((x) => { if (x.isMesh && (this.bagChunks.some((c) => c && c.children.includes(x)) || this.live.some((l) => l && l.some((g) => g.children.includes(x))))) x.geometry.dispose(); });
     if (this.o.marker) this.o.marker.hidden = true;
   }
 }
