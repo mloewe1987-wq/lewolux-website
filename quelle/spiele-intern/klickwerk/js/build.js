@@ -358,7 +358,9 @@ export class Builder {
       this.step++;
       for (const g of this.real.values()) g.parent && g.parent.remove(g); this.real.clear();
       if (sb && !subDone) this.rebakeSub(st.sub, this.step);
-      if (subDone) for (let b2 = this.bagOf[sb.first]; b2 <= bi; b2++) this.rebakeBag(b2, this.step); // nur Tüten mit Unterbau-Schritten neu backen else if (lastInBag) this.rebakeBag(bi, this.step); else this.appendStep(bi, this.step - 1);
+      if (subDone) { for (let b2 = this.bagOf[sb.first]; b2 <= bi; b2++) this.rebakeBag(b2, this.step); } // nur Tüten mit Unterbau-Schritten neu backen
+      else if (lastInBag) this.rebakeBag(bi, this.step);
+      else if (!sb) this.appendStep(bi, this.step - 1);
       this.o.stepDone && this.o.stepDone(this.step);
       this.waiting = false;
       if (this.step >= this.steps.length) { this.clearStep(); this.o.tray.innerHTML = ''; this.o.done && this.o.done(); }
