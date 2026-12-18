@@ -1,9 +1,10 @@
 // Klickwerk – alle Serien und Sets
 import { SERIES_A } from './sets-a.js';
 import { SERIES_B } from './sets-b.js';
+import { SERIES_ANIME } from './sets-anime.js';
 import { planSteps, bounds } from './voxel.js';
 
-const BASE = [...SERIES_A, ...SERIES_B];
+const BASE = [...SERIES_A, ...SERIES_B, ...SERIES_ANIME];
 const find = (id) => { for (const sr of BASE) for (const st of sr.sets) if (st.id === id) return st; return null; };
 const DARK = ['black', 'dgray', 'dbrown', 'dblue', 'dred', 'dgreen', 'brown'];
 const TR = (c) => c.startsWith('t') && c.length > 1 && ['tclear', 'tblue', 'tyellow', 'tred', 'tgreen', 'torange'].includes(c);
@@ -29,14 +30,18 @@ const EDITIONS = [
 export const SERIES = [...BASE, { id: 'editionen', n: 'Sonder-Editionen', c: '#d9a72e', ic: '🏆', sets: EDITIONS, special: true }];
 export const SETS = [];
 export const SET = {};
-SERIES.forEach((s, si) => s.sets.forEach((st, i) => { st.s = s.id; st.si = si; st.idx = i; SETS.push(st); SET[st.id] = st; }));
+SERIES.forEach((s, si) => {
+  s.sets.forEach((st, i) => { st.s = s.id; st.si = si; st.idx = i; SETS.push(st); SET[st.id] = st; });
+  // Master-Set: gehört zur Serie, zählt aber nicht zum Serien-Fortschritt; gibt es nur als Geschenk
+  if (s.masterSet) { const st = s.masterSet; st.s = s.id; st.si = si; st.idx = s.sets.length; st.master = true; SETS.push(st); SET[st.id] = st; }
+});
 
 const cache = new Map();
 /* Teile-Zwischenspeicher im Browser: die Statik-Zerlegung großer Sets dauert etwas,
    darum wird das Ergebnis pro Gerät gemerkt. PARTS_V erhöhen, wenn sich voxel.js oder kit.js ändern. */
-export const PARTS_V = 's2';
+export const PARTS_V = 's3';
 /** Version der Bauschritt-Planung: alte Spielstände (Schrittnummer) werden beim Weiterbauen umgerechnet */
-export const PLAN_V = 2;
+export const PLAN_V = 3;
 const PKEY = 'klickwerk-parts-';
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
 let cleaned = false;

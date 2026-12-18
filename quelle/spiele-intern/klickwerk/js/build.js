@@ -1,6 +1,6 @@
 // Klickwerk – Bau-Modus: Schritt für Schritt, Teile ziehen oder antippen, Einrasten mit Klick
 import * as THREE from '../vendor/three.module.min.js';
-import { S, frame, toScreen, screenToPlane, nudgeOrbit } from './scene.js';
+import { S, frame, toScreen, screenToPlane, nudgeOrbit, setCut, clearCut } from './scene.js';
 import { partMesh, bakeModel, mat, trayKey, partLabel, footprint, PH, COLORS } from './bricks.js';
 import { model } from './sets.js';
 import { partIcon } from './icons.js';
@@ -86,9 +86,49 @@ export class Builder {
     const bb = this.m.bb; let cx = 0, cy = 0, cz = 0;
     for (const p of this.cur) { const c = this.centerOf(p); cx += c.x; cy += c.y; cz += c.z; }
     const n = this.cur.length; cx /= n; cy /= n; cz /= n;
-    if (this.subName) { S.orbit.tTarget.set(cx * 0.7 + (bb.x0 + bb.x1) / 2 * 0.3, Math.max(1.2, cy + 0.6), cz); return; }
+    if (this.subName) { this.endInside(); S.orbit.tTarget.set(cx * 0.7 + (bb.x0 + bb.x1) / 2 * 0.3, Math.max(1.2, cy + 0.6), cz); return; }
     const mx = (bb.x0 + bb.x1) / 2, mz = (bb.z0 + bb.z1) / 2;
-    S.orbit.tTarget.set(mx + (cx - mx) * 0.45, Math.max(1.2, cy * 0.85 + 0.6), mz + (cz - mz) * 0.45);
+    const ins = this.insideInfo();
+    if (ins) {
+      // Innenausbau: Kamera richtet sich weich auf den Zielplatz aus und geht näher heran, alles darüber wird ausgeblendet
+      if (!this.inside) { this.inside = { dist: S.orbit.tDist, phi: S.orbit.tPhi }; }
+      setCut(ins.cutY);
+      S.orbit.tTarget.set(cx, Math.max(0.8, cy), cz);
+      S.orbit.tDist = Math.max(S.orbit.minD, Math.min(this.inside.dist, ins.dist));
+      S.orbit.tPhi = Math.min(this.inside.phi, 0.82);
+      return;
+    }
+    this.endInside();
+    // große Modelle: Kamera folgt dem Bauplatz stärker, damit er auch auf dem Handy im Bild ist
+    const kf = bb.x1 - bb.x0 > 30 || bb.z1 - bb.z0 > 30 ? 0.9 : 0.45;
+    S.orbit.tTarget.set(mx + (cx - mx) * kf, Math.max(1.2, cy * 0.85 + 0.6), mz + (cz - mz) * kf);
+  }
+  /** nach dem Innenausbau zurück zur normalen Ansicht */
+  endInside() { if (!this.inside) return; setCut(null); S.orbit.tDist = this.inside.dist; S.orbit.tPhi = this.inside.phi; this.inside = null; }
+  /** Liegt der aktuelle Schritt „innen“? = schon gebaute Teile umschließen ihn (mind. 3 Seiten) oder ragen über ihn hinaus.
+   *  Rückgabe: Schnitthöhe (knapp über dem Schritt) und Kamera-Abstand */
+  insideInfo() {
+    if (!this.cur || !this.cur.length || this.step < 1) return null;
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, top = 0, low = 1e9;
+    for (const p of this.cur) { const [fw, fd] = footprint(p); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x + fw); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z + fd); top = Math.max(top, p.y + p.h); low = Math.min(low, p.y); }
+    if (!this.builtIdx || this.builtIdx.step !== this.step) {
+      const list = []; for (let i = 0; i < this.step; i++) for (const p of this.steps[i]) if (!p.sub) list.push(p);
+      this.builtIdx = { step: this.step, list };
+    }
+    const R = 7, side = [0, 0, 0, 0]; let over = false;
+    for (const q of this.builtIdx.list) {
+      if (q.y + q.h < top || q.y > top + 30) continue; // muss höher als der Schritt reichen
+      const [fw, fd] = footprint(q), qx0 = q.x, qx1 = q.x + fw, qz0 = q.z, qz1 = q.z + fd;
+      if (qx1 <= x0 - R || qx0 >= x1 + R || qz1 <= z0 - R || qz0 >= z1 + R) continue;
+      const ox = qx1 > x0 && qx0 < x1, oz = qz1 > z0 && qz0 < z1;
+      if (ox && oz && q.y >= top) { over = true; continue; }
+      if (oz && qx1 <= x0) side[0] = 1; if (oz && qx0 >= x1) side[1] = 1; if (ox && qz1 <= z0) side[2] = 1; if (ox && qz0 >= z1) side[3] = 1;
+    }
+    const n = side[0] + side[1] + side[2] + side[3];
+    // nur Einbauten (Möbel, Figuren, Sonderteile) zählen als Innenausbau – normale Wandsteine nicht
+    const fitting = this.cur.every((p) => !(p.t === 'brick' || p.t === 'plate' || p.t === 'tile') || p.w * p.d <= 2);
+    if (!over && (n < 3 || !fitting)) return null;
+    return { cutY: (top + 2.5) * PH, dist: 14 + (x1 - x0 + z1 - z0) * 0.6 };
   }
   groups() {
     const map = new Map();
@@ -158,7 +198,7 @@ export class Builder {
     const c = this.candidates(k); if (!c.length) return;
     S.dragLock = true;
     const it = this.o.tray.querySelector('.titem.sel'), r = it ? it.getBoundingClientRect() : null;
-    this.drag = { k, mesh: partMesh({ ...c[0], x: 0, z: 0 }), y: c[0].y * PH, near: null, home: r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null };
+    this.drag = { k, mesh: partMesh({ ...c[0], x: 0, z: 0 }, { solid: true }), y: c[0].y * PH, near: null, home: r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null };
     this.drag.mesh.scale.setScalar(1.08);
     this.group.add(this.drag.mesh);
     this.moveDrag(e);
@@ -321,7 +361,7 @@ export class Builder {
   placeSel() { if (!this.waiting && this.selKey) this.placeNext(this.selKey); }
   placeSelAll() { if (!this.waiting && this.selKey) this.placeAll(this.selKey); }
   destroy() {
-    S.tickers.delete(this.tick); S.dragLock = false;
+    S.tickers.delete(this.tick); S.dragLock = false; clearCut();
     S.root.remove(this.group);
     this.group.traverse((x) => { if (x.isMesh && this.bagChunks.some((c) => c && c.children.includes(x))) x.geometry.dispose(); });
     if (this.o.marker) this.o.marker.hidden = true;

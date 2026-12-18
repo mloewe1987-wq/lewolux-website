@@ -71,6 +71,7 @@ export function initScene(canvas) {
   const root = new THREE.Group(); scene.add(root);
 
   Object.assign(S, { renderer, scene, camera, sun, root, table, matM, plinth,
+    cut: { on: false, y: 1e4, tY: 1e4, plane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e4) },
     orbit: { theta: 0.75, phi: 1.02, dist: 40, tTheta: 0.75, tPhi: 1.02, tDist: 40, target: new THREE.Vector3(), tTarget: new THREE.Vector3(), auto: 0, minD: 6, maxD: 160 },
     tickers: new Set(), w: 1, h: 1, frameSize: 20, vs: { cur: 0, tgt: 0, applied: 0 } });
   resize();
@@ -100,6 +101,15 @@ function applyShift() {
   S.camera.updateProjectionMatrix();
 }
 
+/** Schnitt-Ansicht für den Innenausbau: alles oberhalb von y (Welt) wird ausgeblendet. y = null schaltet aus. */
+export function setCut(y) {
+  const c = S.cut;
+  if (y == null) { c.on = false; return; }
+  if (!S.renderer.clippingPlanes.length) S.renderer.clippingPlanes = [c.plane];
+  c.on = true; c.tY = y;
+}
+/** Schnitt-Ansicht ganz entfernen (Bau-Modus verlassen) */
+export function clearCut() { const c = S.cut; c.on = false; c.y = c.tY = 1e4; c.plane.constant = 1e4; S.renderer.clippingPlanes = []; }
 /** Rahmen auf ein Modell einstellen */
 export function frame(bb, o = {}) {
   const size = Math.max(bb.x1 - bb.x0, bb.z1 - bb.z0, bb.y1 * 1.1, 6);
@@ -126,6 +136,17 @@ function updateCamera(dt) {
   o.theta = lerp(o.theta, o.tTheta, k); o.phi = lerp(o.phi, o.tPhi, k); o.dist = lerp(o.dist, o.tDist, k);
   o.target.lerp(o.tTarget, k);
   const v = S.vs; if (v.cur !== v.tgt) { v.cur = Math.abs(v.tgt - v.cur) < 0.6 ? v.tgt : lerp(v.cur, v.tgt, k); applyShift(); }
+  // Schnitt-Ansicht (Innenausbau): Ebene gleitet weich mit, Kamera bleibt immer oberhalb des Schnitts – dort ist nichts sichtbar, also kein Clipping in Wänden
+  const c = S.cut;
+  if (c.on || c.y < 9e3) {
+    const goal = c.on ? c.tY : 1e4;
+    c.y = c.on ? (c.y > 9e3 ? goal + 6 : lerp(c.y, goal, k)) : (c.y > 400 ? 1e4 : c.y + (40 * dt + (c.y - (o.target.y)) * k));
+    c.plane.constant = c.y;
+    if (c.on) {
+      const need = c.y + 1.4 - o.target.y;
+      if (need > 0) { const maxPhi = Math.acos(Math.min(0.97, need / Math.max(1, o.dist))); if (o.tPhi > maxPhi) o.tPhi = maxPhi; if (o.phi > maxPhi) o.phi = maxPhi; }
+    }
+  }
   const sp = Math.sin(o.phi);
   S.camera.position.set(o.target.x + o.dist * sp * Math.sin(o.theta), o.target.y + o.dist * Math.cos(o.phi), o.target.z + o.dist * sp * Math.cos(o.theta));
   S.camera.lookAt(o.target);

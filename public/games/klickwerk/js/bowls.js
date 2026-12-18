@@ -65,7 +65,7 @@ function labelTex(color, n) {
 
 /** Ein einzelnes Teil passend klein für Schale/Purzeln */
 export function smallPart(p, s) {
-  const m = partMesh({ ...p, x: 0, z: 0, y: 0, r: 0 });
+  const m = partMesh({ ...p, x: 0, z: 0, y: 0, r: 0 }, { solid: true });
   const k = s ?? Math.min(0.44, 1.3 / Math.max(p.w, p.d, 1));
   m.scale.setScalar(k);
   m.position.set(0, 0, 0); m.rotation.set(0, 0, 0);

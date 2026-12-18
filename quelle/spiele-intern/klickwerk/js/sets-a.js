@@ -1,5 +1,5 @@
 // Klickwerk – Sets Teil A: Küste, New York, Bauernhof, Burg, Fahrzeuge, Eisenbahn, Zimmer
-import { V, base, discX, discZ, tree, fir, fig, house, crenel, crenelRing, car, bogie, rails, flowers, bushes, fence, water, rock, lineYZ } from './kit.js';
+import { V, wheel, seat, base, discX, discZ, tree, fir, fig, house, crenel, crenelRing, car, bogie, rails, flowers, bushes, fence, water, rock, lineYZ } from './kit.js';
 
 
 /* ================= Hilfen (Premium-Bau) ================= */
@@ -77,7 +77,7 @@ function boulder(v, cx, cz, rx, rz, ry, y, cols = ['lgray', 'dgray', 'white'], s
 function tufts(v, list, y = null, cols = ['green', 'lime', 'dgreen']) { list.forEach(([x, z], i) => v.part('plant', x, z, y ?? topY(v, x, z), cols[i % cols.length], { w: 1, d: 1, h: 2, free: true })); return v; }
 function blooms(v, list, y = null, cols = ['red', 'yellow', 'pink', 'white', 'purple', 'orange']) { list.forEach(([x, z], i) => v.part('flower', x, z, y ?? topY(v, x, z), cols[i % cols.length], { w: 1, d: 1, h: 1, free: true })); return v; }
 function pebbles(v, list, y = 1, cols = ['lgray', 'dgray', 'white']) { list.forEach(([x, z], i) => v.part('round', x, z, y, cols[i % cols.length], { w: 1, d: 1, h: 1, free: true })); return v; }
-function figure(v, x, z, y, shirt, legs, hair, r = 2) { v.part('fig', x, z, y, shirt, { w: 2, d: 1, h: 9, r, c2: legs, c3: hair || 'none', free: true }); return v; }
+function figure(v, x, z, y, shirt, legs, hair, r = 2, o = {}) { return fig(v, x, z, y, shirt, legs, hair || 'none', { ...o, r }); }
 /** Bank: Füße, Sitz, Lehne (entlang x, Lehne hinten) */
 function bench(v, x, z, y, L = 3, c = 'brown', leg = 'black') {
   v.box(x, z, 1, 2, y, 2, leg); v.box(x + L - 1, z, 1, 2, y, 2, leg);
@@ -121,9 +121,9 @@ function walk(v, x, z, w, d, curb = null) {
   return v;
 }
 /** Achse mit zwei Rädern quer (Räder außen, Achsträger dazwischen); x = linke Kante innen, w = Breite zwischen den Rädern */
-function axle(v, x, z, y, w, hub = 'lgray', c = 'dgray') {
-  // Räder greifen 0,1 Noppen auf die Achse (sonst erkennt die Statik den seitlichen Halt nicht)
-  v.part('wheel', x - 0.9, z, y, hub, { w: 1, d: 2, h: 4, free: true }); v.part('wheel', x + w - 0.1, z, y, hub, { w: 1, d: 2, h: 4, free: true });
+function axle(v, x, z, y, w, hub = 'lgray', c = 'dgray', s = 0, spoke = false) {
+  // Räder greifen 0,1 Noppen auf die Achse (sonst erkennt die Statik den seitlichen Halt nicht); Rad = Achse + Felge + Reifen
+  wheel(v, x - 0.9, z, y, hub, { s, spoke }); wheel(v, x + w - 0.1, z, y, hub, { s, spoke });
   // Achsträger als echte Platten (seitlich an den Rädern), darauf kann das Fahrgestell aufsetzen
   for (const yy of [y + 1, y + 2]) { let i = 0; while (i < w) { const L = [8, 6, 4, 3, 2, 1].find((n) => n <= w - i); v.part('plate', x + i, z, yy, c, { w: L, d: 2, h: 1, free: true }); i += L; } }
   return y + 3;
@@ -236,7 +236,7 @@ function hay(v, x, z, y, w = 2, d = 2) { v.box(x, z, w, d, y, 3, 'yellow'); v.bo
 /** Limousine entlang z (Front = kleines z): Achsen, Fahrgestell, Karosserie, Scheiben, Dach, Lichter */
 function sedan(v, x, z, y, W, L, body, o = {}) {
   const ax = o.axles || [z + 2, z + L - 4];
-  v.sub(o.subName || 'Fahrgestell', () => ax.forEach((za) => axle(v, x, za, y, W, o.hub || 'silver', 'dgray')));
+  v.sub(o.subName || 'Fahrgestell', () => ax.forEach((za) => axle(v, x, za, y, W, o.hub || 'silver', 'dgray', o.ws ?? 1)));
   v.box(x, z, W, L, y + 3, 1, o.chassis || 'black');
   v.box(x, z, W, 1, y + 4, 1, o.bumper || 'silver'); v.box(x, z + L - 1, W, 1, y + 4, 1, o.bumper || 'silver');
   for (let j = 1; j < L - 1; j++) v.box(x, z + j, W, 1, y + 4, 3, body);
@@ -476,7 +476,7 @@ const kueste = [
     v.part('round', cx + 1, z0 + 11, 7, 'tan', { w: 2, d: 2, h: 1, free: true });
     v.part('barrel', cx + 2, z0 + 20, 7, 'dbrown', { w: 1, d: 1, h: 3, free: true });
     v.part('flag', cx - 1, z0 + 20, 7, 'red', { w: 1, d: 1, h: 10, free: true });
-    figure(v, cx - 1, z0 + 4, 7, 'yellow', 'yellow', 'black'); figure(v, cx + 1, z0 + 9, 7, 'orange', 'dblue', 'none', 1);
+    figure(v, cx - 1, z0 + 4, 7, 'yellow', 'yellow', 'yellow', 2, { outfit: 6, hat: 4 }); figure(v, cx + 1, z0 + 9, 7, 'orange', 'dblue', 'none', 1);
     // Möwen auf Ruderhaus, Mast-Ausleger und Boje
     gull(v, cx - 2, z0 + 16, 20); gull(v, cx + 5, mz, 23);
     v.part('round', 2, 2, 1, 'yellow', { w: 2, d: 2, h: 3, free: true }); v.part('round', 2, 2, 4, 'black', { w: 2, d: 2, h: 3, free: true }); gull(v, 3, 2, 7);
@@ -540,7 +540,7 @@ const kueste = [
     v.box(19, 17, 3, 2, 5, 1, 'dgreen'); v.box(19, 17, 2, 2, 6, 1, 'green');
     lampPost(v, 8, 19, 5); lampPost(v, 24, 19, 5);
     bench(v, 1, 18, 5, 3, 'brown', 'black');
-    figure(v, 15, 19, 5, 'yellow', 'yellow', 'black'); figure(v, 27, 18, 5, 'white', 'dblue', 'orange');
+    figure(v, 15, 19, 5, 'yellow', 'yellow', 'yellow', 2, { outfit: 6, hat: 4 }); figure(v, 27, 18, 5, 'white', 'dblue', 'orange');
     const k1 = boat2(v, 3, 2, 1, 12, { w: 5, hull: 'dgreen', stripe: 'white', deck: 'dtan' });
     v.walls(4, 9, 3, 3, k1.deckY, 7, 'white', (i, j, k) => (k > 2 && k < 6 && j === 0 && i === 1 ? 'tclear' : 'white')); v.box(4, 9, 3, 3, k1.deckY + 7, 1, 'red');
     v.box(5, 7, 1, 1, k1.deckY, 24, 'black'); for (let s = 0; s < 4; s++) { v.box(3 - s, 7, 2, 1, k1.deckY + 9 + s * 3, 3, 'black'); v.box(5 + s, 7, 2, 1, k1.deckY + 9 + s * 3, 3, 'black'); }
@@ -570,7 +570,7 @@ const newyork = [
     for (let j = 2; j < 18; j += 4) for (const x of [0, 1]) v.set(x, 0, j, 'white');
     // Taxi (Fahrgestell = Achsen, Räder außen)
     const x = 3, z = 3, W = 6, L = 14, y = 1;
-    v.sub('Fahrgestell', () => { axle(v, x, z + 2, y, W, 'silver', 'dgray'); axle(v, x, z + L - 4, y, W, 'silver', 'dgray'); });
+    v.sub('Fahrgestell', () => { axle(v, x, z + 2, y, W, 'silver', 'dgray', 1); axle(v, x, z + L - 4, y, W, 'silver', 'dgray', 1); });
     v.box(x, z, W, L, y + 3, 1, 'black');
     v.box(x, z, W, 1, y + 4, 1, 'silver'); v.box(x, z + L - 1, W, 1, y + 4, 1, 'silver');
     for (let j = 1; j < L - 1; j++) for (let i = 0; i < W; i++) {
@@ -604,7 +604,7 @@ const newyork = [
     // Wagen: Achse mit zwei großen Rädern, vorne Stützfuß und Deichsel
     const x = 7, z = 6, W = 7, D = 4;
     v.sub('Fahrgestell', () => {
-      axle(v, x, z + 1, 1, W, 'silver', 'black');
+      axle(v, x, z + 1, 1, W, 'silver', 'black', 1);
       v.box(x + 3, z - 2, 1, 1, 1, 3, 'black');
     });
     v.box(x, z - 2, W, D + 2, 4, 1, 'dgray');
@@ -631,7 +631,7 @@ const newyork = [
     tree2(v, 19, 1, 1, { trunk: 3, r: 2.2, leaf: ['green', 'dgreen', 'yellow'] });
     bench(v, 9, 14, 1, 4, 'dgreen', 'black'); lampPost(v, 15, 11, 1, 'black', 13); lampPost(v, 3, 3, 1, 'black', 13);
     trashCan(v, 14, 14, 1);
-    figure(v, 9, 1, 1, 'white', 'black', 'black'); figure(v, 12, 2, 1, 'green', 'tan', 'dbrown', 0); figure(v, 10, 14, 4, 'red', 'dblue', 'orange');
+    figure(v, 9, 1, 1, 'white', 'black', 'black', 2, { outfit: 3, hat: 3, acc: 'red' }); figure(v, 12, 2, 1, 'green', 'tan', 'dbrown', 0); figure(v, 10, 14, 4, 'red', 'dblue', 'orange');
     blooms(v, [[0, 1], [1, 2], [5, 16], [6, 17], [20, 16], [21, 17], [0, 17]], null, ['red', 'yellow', 'white', 'pink']);
     tufts(v, [[4, 1], [21, 9], [13, 17], [18, 6]]);
     return fin(v);
@@ -851,12 +851,12 @@ const hof = [
     // Heuballen, Schubkarre, Zaun, Hühner, Bauer, Katze
     hay(v, 1, 4, 1); hay(v, 1, 6, 1); hay(v, 3, 5, 1); hay(v, 1, 5, 5, 2, 2);
     hay(v, 19, 2, 1, 3, 2);
-    v.box(16, 2, 2, 3, 2, 1, 'green'); v.walls(16, 2, 2, 3, 3, 2, 'green'); v.box(16, 2, 2, 3, 2, 1, 'green'); v.part('wheel', 16.5, 0, 1, 'black', { w: 1, d: 2, h: 4, free: true });
+    v.box(16, 2, 2, 3, 2, 1, 'green'); v.walls(16, 2, 2, 3, 3, 2, 'green'); v.box(16, 2, 2, 3, 2, 1, 'green'); wheel(v, 16.5, 0, 1, 'black', { spoke: true });
     v.box(16, 5, 1, 1, 1, 1, 'dgray'); v.box(17, 5, 1, 1, 1, 1, 'dgray');
     for (let i = 0; i < 24; i += 2) if (i < 8 || i > 13) v.part('fence', i, 0, 1, 'white', { w: 2, d: 1, h: 3 });
     for (let j = 2; j < 22; j += 2) v.part('fence', 23, j, 1, 'white', { w: 2, d: 1, h: 3, r: 1 });
     chicken(v, 20, 8, 1); chicken(v, 21, 11, 1, 'brown'); chicken(v, 19, 13, 1); chicken(v, 3, 12, 1, 'brown');
-    figure(v, 12, 2, 1, 'blue', 'dblue', 'brown'); figure(v, 4, 1, 1, 'red', 'tan', 'yellow', 1);
+    figure(v, 12, 2, 1, 'red', 'blue', 'brown', 2, { outfit: 5, acc: 'blue', hat: 1 }); figure(v, 4, 1, 1, 'red', 'tan', 'yellow', 1);
     tree2(v, 1, 17, 1, { trunk: 3, r: 2.4, fruit: 'red' });
     blooms(v, [[4, 9], [19, 19], [21, 19], [4, 20], [6, 20]], 1, ['yellow', 'white', 'red']); tufts(v, [[14, 20], [9, 21], [20, 16], [0, 12]], 1);
     return fin(v);
@@ -869,7 +869,7 @@ const hof = [
     for (const wx of [x - 2, x + W]) discX(v, wx, 2, 2.5, 13, 2.5, 'black', (r) => (r < 0.35 ? 'yellow' : r < 0.5 ? 'dgray' : 'black'));
     v.box(x, 12, W, 2, 5, 2, 'dgray');
     // Vorderachse mit kleinen Rädern
-    v.sub('Vorderachse', () => axle(v, x + 1, 3, 1, W - 2, 'yellow', 'dgray'));
+    v.sub('Vorderachse', () => axle(v, x + 1, 3, 1, W - 2, 'yellow', 'dgray', 2));
     // Rahmen, Motorhaube, Kühlergrill, Scheinwerfer, Auspuff
     v.box(x + 1, 2, W - 2, 12, 4, 1, 'dgray'); v.box(x + 1, 11, W - 2, 3, 5, 2, 'dgray');
     v.box(x + 1, 2, W - 2, 8, 5, 6, 'green'); v.box(x + 2, 1, W - 4, 1, 5, 5, 'black'); v.box(x + 2, 1, W - 4, 1, 6, 1, 'dgray'); v.box(x + 2, 1, W - 4, 1, 8, 1, 'dgray');
@@ -881,13 +881,14 @@ const hof = [
     v.box(x - 2, 10, 2, 7, 14, 1, 'green'); v.box(x + W, 10, 2, 7, 14, 1, 'green');
     v.box(x, 10, W, 7, 7, 7, 'green');
     v.walls(x, 10, W, 7, 14, 9, 'green', (i, j, k) => ((i === 0 || i === W - 1) && (j === 0 || j === 6) ? 'green' : k >= 1 && k <= 7 ? 'tclear' : 'green'));
-    v.box(x + 3, 13, 2, 2, 14, 3, 'black'); v.box(x + 3, 15, 2, 1, 17, 3, 'black'); v.box(x + 3, 12, 1, 1, 17, 2, 'dgray');
+    v.box(x + 3, 15, 2, 1, 14, 6, 'black'); v.box(x + 3, 12, 1, 1, 14, 5, 'dgray');
     v.box(x - 1, 9, W + 2, 9, 23, 1, 'green'); v.box(x, 10, W, 7, 24, 1, 'white'); v.smooth(x, 10, W, 7, 24);
     v.part('round', x + 3, 15, 25, 'orange', { w: 1, d: 1, h: 1, free: true }); v.part('dome', x + 3, 15, 26, 'torange', { w: 1, d: 1, h: 1, free: true });
-    figure(v, x + 3, 14, 17, 'blue', 'dblue', 'brown');
+    v.box(x + 3, 14, 2, 1, 14, 2, 'black'); v.part('round', x + 2.5, 12, 19, 'black', { w: 2, d: 2, h: 1, free: true }); // Sitz und Lenkrad
+    figure(v, x + 3, 14, 16, 'blue', 'dblue', 'brown', 2, { outfit: 5, acc: 'blue', hat: 1, seat: true });
     // Anhängerkupplung und Heuwagen
     v.sub('Anhänger', () => {
-      axle(v, x + 1, 22, 1, W - 2, 'yellow', 'dgray'); v.box(x + 1, 22, W - 2, 2, 4, 1, 'dgray');
+      axle(v, x + 1, 22, 1, W - 2, 'yellow', 'dgray', 0); v.box(x + 1, 22, W - 2, 2, 4, 1, 'dgray');
       v.box(x, 19, W, 6, 5, 1, 'red'); v.box(x + 3, 17, 2, 2, 5, 1, 'red'); v.box(x + 3, 17, 2, 1, 1, 4, 'dgray');
       v.walls(x, 19, W, 6, 6, 3, 'red', (i, j, k) => (k === 2 ? 'dred' : 'red'));
       hay(v, x + 1, 20, 6, 3, 2); hay(v, x + 4, 20, 6, 3, 2); hay(v, x + 1, 22, 6, 3, 2); hay(v, x + 4, 22, 6, 3, 2); hay(v, x + 2, 21, 10, 3, 2);
@@ -1031,7 +1032,7 @@ const hof = [
     hay(v, 18, 15, 2, 3, 2); hay(v, 14, 15, 2, 3, 2); hay(v, 15, 15, 6, 2, 2);
     // Futterwagen mit Mais
     v.sub('Futterwagen', () => {
-      axle(v, 3, 17, 1, 7, 'yellow', 'dgray'); v.box(3, 17, 7, 2, 4, 1, 'dgray');
+      axle(v, 3, 17, 1, 7, 'yellow', 'dgray', 1); v.box(3, 17, 7, 2, 4, 1, 'dgray');
       v.box(3, 15, 7, 6, 5, 1, 'green'); v.box(6, 14, 1, 1, 5, 1, 'green');
       v.walls(3, 15, 7, 6, 6, 4, 'green', (i, j, k) => (k === 3 ? 'yellow' : 'green'));
       v.box(4, 16, 5, 4, 6, 4, 'yellow'); v.box(5, 17, 3, 2, 10, 1, 'lyellow');
@@ -1070,7 +1071,7 @@ const hof = [
     for (let i = 0; i < 26; i++) { if (i >= 10 && i <= 12) continue; v.box(i, 1, 1, 2, 1, 2, STONE(i, 0, 1, 3)); }
     for (let j = 1; j < 6; j++) for (const xx of [10, 11, 12]) v.set(xx, 0, j, 'tan');
     tree2(v, 23, 9, 1, { trunk: 4, r: 2.3, fruit: 'red' }); tree2(v, 1, 17, 1, { trunk: 3, r: 2 });
-    bench(v, 15, 3, 1, 3, 'white', 'white'); figure(v, 15, 3, 4, 'blue', 'dblue', 'white');
+    bench(v, 15, 3, 1, 3, 'white', 'white'); figure(v, 15, 3, 4, 'blue', 'dblue', 'white', 2, { outfit: 3, acc: 'white', bottom: 1 });
     blooms(v, [[4, 4], [5, 4], [6, 4], [14, 4], [19, 4], [20, 4], [4, 5], [21, 5]], 1, ['red', 'pink', 'yellow', 'white', 'purple']);
     v.part('sheep', 24, 17, 1, 'white', { w: 1, d: 2, h: 3, free: true });
     tufts(v, [[0, 8], [25, 3], [24, 13], [8, 18]], 1);
@@ -1185,7 +1186,7 @@ const burg = [
   { id: 'katapult', n: 'Katapult', o: 'Burg Löwenstein', f: 'Ein Trebuchet konnte 100 kg schwere Steine über 300 m weit schleudern.', b() {
     const v = V(); patch(v, 0, 0, 16, 18, 0, 'green', 'tan', 'lime', 5);
     // Fahrgestell: zwei Achsen mit Holzrädern, Längsbalken, Querbalken
-    v.sub('Fahrgestell', () => { axle(v, 4, 3, 1, 8, 'dbrown', 'dbrown'); axle(v, 4, 12, 1, 8, 'dbrown', 'dbrown'); });
+    v.sub('Fahrgestell', () => { axle(v, 4, 3, 1, 8, 'dbrown', 'dbrown', 2, true); axle(v, 4, 12, 1, 8, 'dbrown', 'dbrown', 2, true); });
     v.box(4, 2, 1, 13, 4, 3, 'brown'); v.box(11, 2, 1, 13, 4, 3, 'brown');
     v.box(4, 2, 8, 1, 7, 1, 'dbrown'); v.box(4, 11, 8, 2, 7, 1, 'dbrown'); v.box(4, 8, 8, 1, 7, 1, 'dbrown');
     // A-Rahmen: schräge Streben (Treppe) zur Achse oben
@@ -1387,7 +1388,7 @@ const autos = [
     const v = V(); patch(v, 0, 0, 14, 22, 0, 'lgray', 'dgray', 'lgray', 4, 1.3); v.smooth(0, 0, 14, 22, 0);
     for (let j = 0; j < 22; j++) { v.set(0, 0, j, 'green'); v.set(13, 0, j, 'green'); }
     const x = 4, z = 3, W = 6, L = 16, y = 1;
-    v.sub('Fahrgestell', () => { axle(v, x, z + 2, y, W, 'white', 'black'); axle(v, x, z + L - 4, y, W, 'white', 'black'); });
+    v.sub('Fahrgestell', () => { axle(v, x, z + 2, y, W, 'white', 'black', 0, true); axle(v, x, z + L - 4, y, W, 'white', 'black', 0, true); });
     v.box(x, z, W, L, y + 3, 1, 'black');
     // Trittbretter
     for (const xx of [x - 1, x + W]) v.box(xx, z + 5, 1, 6, y + 4, 1, 'black');
@@ -1402,17 +1403,17 @@ const autos = [
     // Fahrgastraum: Türen, Sitze (Leder), Lenkrad, Windschutzscheibe
     v.walls(x, z + 7, W, 7, y + 4, 4, 'dred', (i, j, k) => (k === 3 ? 'silver' : 'dred'));
     v.box(x + 1, z + 8, W - 2, 5, y + 4, 2, 'dred');
-    v.box(x + 1, z + 8, W - 2, 2, y + 6, 1, 'tan'); v.box(x + 1, z + 10, W - 2, 1, y + 6, 3, 'tan');
+    v.box(x + 1, z + 9, W - 2, 1, y + 6, 1, 'tan'); v.box(x + 1, z + 10, W - 2, 1, y + 6, 3, 'tan');
     v.box(x + 1, z + 11, W - 2, 2, y + 6, 1, 'tan'); v.box(x + 1, z + 12, W - 2, 1, y + 7, 3, 'tan');
     v.box(x + 1, z + 7, W - 2, 1, y + 8, 3, 'tclear'); v.box(x, z + 7, 1, 1, y + 8, 3, 'silver'); v.box(x + W - 1, z + 7, 1, 1, y + 8, 3, 'silver');
-    v.part('round', x + 1, z + 8, y + 7, 'black', { w: 1, d: 1, h: 1, free: true });
+    v.box(x + 1, z + 7, W - 2, 1, y + 7, 1, 'black'); // Armaturenbrett
     // Heck mit Reserverad und gefaltetem Verdeck
     v.box(x, z + 14, W, 1, y + 4, 4, 'dred'); v.box(x + 1, z + 13, W - 2, 1, y + 8, 1, 'black'); v.smooth(x + 1, z + 13, W - 2, 1, y + 8);
     v.box(x, z + L - 1, W, 1, y + 4, 1, 'silver'); v.box(x, z + L - 1, W, 1, y + 5, 2, 'dred'); v.set(x, y + 6, z + L - 1, 'tred'); v.set(x + W - 1, y + 6, z + L - 1, 'tred');
     v.box(x + 2, z + L - 1, 2, 1, y + 7, 1, 'dred'); v.box(x + 2, z + L - 1, 2, 1, y + 5, 1, 'white');
-    figure(v, x + 1, z + 9, y + 6, 'white', 'tan', 'brown');
+    figure(v, x + 1, z + 9, y + 7, 'white', 'tan', 'brown', 2, { seat: true, hat: 1, acc: 'dred' });
     // Reserveräder auf den Trittbrettern, Kühlerfigur, Hupe
-    v.part('wheel', x - 1, z + 5, y + 5, 'white', { w: 1, d: 2, h: 4, free: true }); v.part('wheel', x + W, z + 5, y + 5, 'white', { w: 1, d: 2, h: 4, free: true });
+    wheel(v, x - 1, z + 5, y + 5, 'white', { spoke: true }); wheel(v, x + W, z + 5, y + 5, 'white', { spoke: true });
     v.part('round', x + 2.5, z + 1, y + 9, 'silver', { w: 1, d: 1, h: 1, free: true }); v.part('cone', x + 2.5, z + 1, y + 10, 'gold', { w: 1, d: 1, h: 1, free: true });
     tree2(v, 1, 19, 1, { trunk: 3, r: 1.6 }); rug(v, 9, 19, 3, 3, 'red', 'white'); v.part('crate', 10, 20, 2, 'brown', { w: 1, d: 1, h: 2, free: true });
     // Straßenrand: Laterne, Zielflagge, Zuschauer
@@ -1431,7 +1432,7 @@ const autos = [
   { id: 'feuerwehr', n: 'Feuerwehrauto', o: 'Feuerwache 1', f: 'Ein großes Löschfahrzeug hat bis zu 4.000 Liter Wasser an Bord – das reicht für die ersten Minuten.', b() {
     const v = V(); road(v, 0, 0, 16, 28); walk(v, 16, 0, 5, 28, 'x0');
     const x = 4, z = 3, W = 8, L = 22, y = 1;
-    v.sub('Fahrgestell', () => { axle(v, x, z + 2, y, W, 'silver', 'dgray'); axle(v, x, z + 15, y, W, 'silver', 'dgray'); axle(v, x, z + 18, y, W, 'silver', 'dgray'); });
+    v.sub('Fahrgestell', () => { axle(v, x, z + 2, y, W, 'silver', 'dgray', 2); axle(v, x, z + 15, y, W, 'silver', 'dgray', 2); axle(v, x, z + 18, y, W, 'silver', 'dgray', 2); });
     v.box(x, z, W, L, y + 3, 1, 'black');
     // Fahrerhaus mit großen Scheiben, Blaulicht, Kühlergrill
     v.box(x, z, W, 1, y + 4, 1, 'silver'); v.box(x + 1, z, W - 2, 1, y + 5, 2, 'black'); v.set(x, y + 5, z, 'tyellow'); v.set(x + W - 1, y + 5, z, 'tyellow');
@@ -1454,7 +1455,7 @@ const autos = [
     for (let j = z + 4; j < z + 20; j += 2) v.box(x + 3, j, 2, 1, y + 18, 1, 'white');
     v.part('round', x + 3, z + 14, y + 14, 'dgray', { w: 2, d: 2, h: 3, free: true });
     // Feuerwehrleute, Hydrant, Kegel, Schlauch
-    figure(v, 17, 6, 2, 'dblue', 'dblue', 'none'); figure(v, 18, 14, 2, 'dblue', 'dblue', 'none', 1);
+    figure(v, 17, 6, 2, 'red', 'dblue', 'red', 2, { outfit: 6, hat: 2 }); figure(v, 18, 14, 2, 'red', 'dblue', 'red', 1, { outfit: 6, hat: 2, mouth: 2 });
     v.part('round', 17, 21, 2, 'red', { w: 1, d: 1, h: 3, free: true }); v.part('dome', 17, 21, 5, 'red', { w: 1, d: 1, h: 1, free: true });
     for (let j = 21; j < 26; j++) v.set(16, 1, j, 'white');
     cone2(v, 1, 2, 1); cone2(v, 1, 26, 1); cone2(v, 14, 26, 1);
@@ -1470,7 +1471,7 @@ const autos = [
     // Straßensperre, Kegel, Polizisten, Ampel
     v.box(15, 4, 1, 1, 2, 3, 'white'); v.box(18, 4, 1, 1, 2, 3, 'white'); v.box(15, 4, 4, 1, 5, 2, 'red'); v.set(16, 5, 4, 'white'); v.set(17, 6, 4, 'white');
     cone2(v, 1, 1, 1); cone2(v, 2, 19, 1); cone2(v, 12, 1, 1);
-    figure(v, 15, 9, 2, 'blue', 'dblue', 'none'); figure(v, 11, 6, 1, 'blue', 'dblue', 'none', 1);
+    figure(v, 15, 9, 2, 'blue', 'dblue', 'dblue', 2, { outfit: 9, hat: 1, acc: 'dblue' }); figure(v, 11, 6, 1, 'blue', 'dblue', 'dblue', 1, { outfit: 9, hat: 1, acc: 'dblue' });
     for (let k = 0; k < 5; k++) v.part('round', 17, 15, 2 + k * 3, 'dgray', { w: 1, d: 1, h: 3, free: true });
     v.box(16, 15, 3, 1, 17, 1, 'dgray'); v.box(16, 15, 1, 1, 18, 5, 'black'); v.set(16, 19, 15, 'tred'); v.set(16, 21, 15, 'tgreen');
     trashCan(v, 17, 19, 2);
@@ -1487,7 +1488,7 @@ const autos = [
   { id: 'bus', n: 'Stadtbus', o: 'Linie 7', f: 'Ein Gelenkbus kann bis zu 150 Fahrgäste befördern.', b() {
     const v = V(); road(v, 0, 0, 13, 32); walk(v, 13, 0, 7, 32, 'x0');
     const x = 3, z = 3, W = 7, L = 26, y = 1;
-    v.sub('Fahrgestell', () => { axle(v, x, z + 3, y, W, 'silver', 'dgray'); axle(v, x, z + 19, y, W, 'silver', 'dgray'); });
+    v.sub('Fahrgestell', () => { axle(v, x, z + 3, y, W, 'silver', 'dgray', 2); axle(v, x, z + 19, y, W, 'silver', 'dgray', 2); });
     v.box(x, z, W, L, y + 3, 1, 'dgray');
     v.box(x, z, W, 1, y + 4, 1, 'black'); v.box(x, z + L - 1, W, 1, y + 4, 1, 'black');
     // Karosserie gelb mit Fensterband, Türen rechts (Gehwegseite)
@@ -1501,12 +1502,12 @@ const autos = [
       return 'yellow';
     });
     v.box(x + 1, z + 1, W - 2, L - 2, y + 4, 2, 'dgray');
-    for (let j = z + 3; j < z + L - 2; j += 3) for (const i of [x + 1, x + W - 3]) { v.box(i, j, 2, 1, y + 6, 2, 'blue'); v.box(i, j + 1, 2, 1, y + 6, 5, 'blue'); }
+    for (let j = z + 4; j < z + L - 2; j += 3) for (const i of [x + 1, x + W - 3]) { v.box(i, j, 2, 1, y + 6, 2, 'blue'); v.box(i, j + 1, 2, 1, y + 6, 5, 'blue'); }
     v.box(x, z, W, L, y + 16, 1, 'white'); v.smooth(x, z, W, L, y + 16);
     v.box(x + 1, z, W - 2, 1, y + 13, 2, 'black'); v.box(x + 2, z, 3, 1, y + 14, 1, 'torange');
     v.set(x, y + 6, z, 'tyellow'); v.set(x + W - 1, y + 6, z, 'tyellow'); v.set(x, y + 6, z + L - 1, 'tred'); v.set(x + W - 1, y + 6, z + L - 1, 'tred');
     v.box(x + 2, z + 8, 3, 4, y + 17, 2, 'lgray'); v.box(x + 2, z + 16, 3, 3, y + 17, 2, 'lgray');
-    figure(v, x + 1, z + 1, y + 6, 'blue', 'dblue', 'black');
+    figure(v, x + 1, z + 1, seat(v, x + 1, z + 1, y + 6, 'dgray', 1, 5), 'blue', 'dblue', 'dblue', 2, { outfit: 1, hat: 1, acc: 'yellow', seat: true });
     // Haltestelle mit Wartehäuschen, Fahrplan, Fahrgästen
     v.box(15, 8, 5, 1, 2, 12, 'tclear'); v.box(15, 8, 1, 4, 2, 12, 'dgray'); v.box(19, 8, 1, 4, 2, 12, 'dgray');
     v.box(14, 7, 7, 6, 14, 1, 'dgray'); v.box(14, 7, 7, 6, 15, 1, 'white'); v.smooth(14, 7, 7, 6, 15);
@@ -1521,16 +1522,17 @@ const autos = [
     const v = V(); walk(v, 0, 0, 8, 22); sandy(v, 8, 0, 16, 22, 0, 6); v.box(7, 0, 1, 22, 1, 1, 'white');
     for (let j = 0; j < 22; j++) if (j % 3 === 0) v.set(7, 1, j, 'lgray');
     const x = 10, z = 3, W = 8, L = 16, y = 1;
-    v.sub('Fahrgestell', () => { axle(v, x, z + 2, y, W, 'white', 'dgray'); axle(v, x, z + 12, y, W, 'white', 'dgray'); });
+    v.sub('Fahrgestell', () => { axle(v, x, z + 2, y, W, 'white', 'dgray', 1); axle(v, x, z + 12, y, W, 'white', 'dgray', 1); });
     v.box(x, z, W, L, y + 3, 1, 'dgray');
     // Fahrerhaus vorne: Kühler, Scheinwerfer, Motorhaube, Windschutzscheibe, Dach
     v.box(x, z, W, 1, y + 4, 1, 'silver'); v.box(x + 1, z, W - 2, 1, y + 5, 2, 'silver'); v.set(x, y + 5, z, 'tyellow'); v.set(x + W - 1, y + 5, z, 'tyellow');
     v.box(x, z + 1, W, 4, y + 4, 4, 'pink'); v.box(x, z, W, 1, y + 7, 1, 'pink'); v.box(x, z + 1, W, 2, y + 8, 1, 'pink'); v.smooth(x, z + 1, W, 2, y + 8);
     for (let i = 0; i < W; i++) v.part('slope', x + i, z + 3, y + 8, 'tclear', { w: 1, d: 2, r: 0 });
     for (const xx of [x, x + W - 1]) v.box(xx, z + 5, 1, 1, y + 8, 3, 'tclear');
-    v.box(x + 1, z + 5, W - 2, 1, y + 8, 2, 'black');
-    v.box(x, z + 4, W, 2, y + 11, 1, 'pink'); v.smooth(x, z + 4, W, 2, y + 11);
-    figure(v, x + 1, z + 5, y + 4, 'white', 'dpink', 'brown', 2);
+    v.box(x + 1, z + 4, W - 2, 1, y + 4, 4, null); v.box(x + 1, z + 4, W - 2, 1, y + 4, 1, 'black'); // Fußraum
+    v.box(x, z + 3, W, 2, y + 11, 1, 'pink'); for (const xx of [x, x + W - 1]) v.set(xx, y + 11, z + 5, 'tclear');
+    v.box(x, z + 4, W, 2, y + 12, 1, 'pink'); v.smooth(x, z + 4, W, 2, y + 12);
+    figure(v, x + 1, z + 5, seat(v, x + 1, z + 5, y + 4, 'white', 1, 5), 'white', 'dpink', 'brown', 2, { outfit: 3, acc: 'pink', mouth: 2, seat: true });
     // Verkaufsaufbau: weiß mit rosa Streifen, Verkaufsfenster zur Promenade (links), Theke, Markise
     const bz = z + 6, BL = L - 6;
     v.walls(x, bz, W, BL, y + 4, 15, 'white', (i, j, k) => {
@@ -1542,7 +1544,7 @@ const autos = [
     for (const [j, c] of [[2, 'pink'], [3, 'lyellow'], [4, 'brown'], [5, 'lime'], [6, 'white'], [7, 'coral']]) v.part('round', x + 1, bz + j, y + 9, c, { w: 1, d: 1, h: 1, free: true });
     for (const j of [3, 6]) { v.part('round', x - 1, bz + j, y + 9, 'nougat', { w: 1, d: 1, h: 2, free: true }); v.part('round', x - 1, bz + j, y + 11, j === 3 ? 'pink' : 'lyellow', { w: 1, d: 1, h: 1, free: true }); }
     v.box(x + 3, bz + 2, 3, 6, y + 4, 9, 'lgray'); v.box(x + 3, bz + 2, 1, 6, y + 13, 1, 'silver');
-    figure(v, x + 1, bz + 4, y + 9, 'pink', 'white', 'orange', 1);
+    figure(v, x + 2, bz + 4, y + 9, 'pink', 'white', 'orange', 1, { outfit: 3, acc: 'pink', mouth: 2 });
     v.box(x - 2, bz + 1, 3, 8, y + 15, 1, 'pink');
     for (let j = 1; j < 9; j++) v.part('slope', x - 2, bz + j, y + 16, j % 2 ? 'white' : 'dpink', { w: 1, d: 2, r: 3 });
     v.box(x, bz, W, BL, y + 19, 1, 'white'); v.box(x, bz, W, BL, y + 20, 1, 'pink');
@@ -1573,7 +1575,7 @@ const autos = [
     for (let i = 1; i < 15; i++) v.set(i, 0, 22, (i % 2) ? 'black' : 'white');
     for (let i = 1; i < 15; i++) v.set(i, 0, 23, (i % 2) ? 'white' : 'black');
     const x = 5, z = 3, W = 6, y = 1;
-    v.sub('Fahrgestell', () => { axle(v, x, z + 3, y, W, 'silver', 'black'); axle(v, x, z + 14, y, W, 'silver', 'black'); });
+    v.sub('Fahrgestell', () => { axle(v, x, z + 3, y, W, 'silver', 'black', 2); axle(v, x, z + 14, y, W, 'silver', 'black', 3); });
     // Unterboden, Nase mit Frontflügel
     v.box(x + 1, z, W - 2, 17, y + 3, 1, 'black');
     v.box(x - 2, z, W + 4, 2, y + 4, 1, 'red'); v.box(x - 2, z, 1, 2, y + 5, 2, 'red'); v.box(x + W + 1, z, 1, 2, y + 5, 2, 'red');
@@ -1581,11 +1583,10 @@ const autos = [
     // Seitenkästen, Cockpit mit Fahrer und Halo, Airbox
     v.box(x, z + 6, W, 10, y + 4, 3, 'red'); v.box(x - 1, z + 8, 1, 5, y + 4, 2, 'red'); v.box(x + W, z + 8, 1, 5, y + 4, 2, 'red');
     v.box(x, z + 6, W, 10, y + 7, 1, 'red');
-    v.box(x + 2, z + 7, 2, 3, y + 7, 1, 'black');
+    v.box(x + 2, z + 7, 2, 3, y + 4, 4, null); v.box(x + 2, z + 8, 2, 1, y + 4, 1, 'black'); v.box(x + 2, z + 9, 2, 1, y + 4, 4, 'black'); // Cockpit mit Sitz
     v.box(x + 2, z + 10, 2, 3, y + 8, 3, 'red'); v.box(x + 2, z + 10, 2, 1, y + 10, 1, 'black');
     v.box(x + 1, z + 7, 1, 1, y + 8, 2, 'black'); v.box(x + 4, z + 7, 1, 1, y + 8, 2, 'black'); v.box(x + 1, z + 7, 4, 1, y + 10, 1, 'black');
-    figure(v, x + 2, z + 8, y + 4, 'red', 'red', 'none');
-    v.part('dome', x + 2.5, z + 8, y + 13, 'white', { w: 1, d: 1, h: 1, free: true });
+    figure(v, x + 2, z + 8, y + 5, 'red', 'red', 'white', 2, { outfit: 6, hat: 2, seat: true });
     // Heckflügel auf Stützen
     v.box(x + 2, z + 14, 2, 3, y + 8, 6, 'red');
     v.box(x - 1, z + 15, W + 2, 2, y + 14, 1, 'black'); v.box(x - 1, z + 15, W + 2, 1, y + 15, 1, 'red'); v.box(x - 1, z + 15, 1, 2, y + 15, 2, 'red'); v.box(x + W, z + 15, 1, 2, y + 15, 2, 'red');
@@ -1618,10 +1619,10 @@ const autos = [
     v.part('round', x + 2, z + 1, 6, 'dgray', { w: 7, d: 7, h: 1, free: true });
     v.box(x + 1, z + 1, 9, 9, 7, 6, 'yellow'); v.box(x + 1, z + 8, 9, 2, 13, 3, 'yellow'); v.box(x + 1, z + 9, 9, 1, 7, 6, 'dgray');
     v.walls(x + 1, z + 1, 4, 5, 13, 9, 'yellow', (i, j, k) => (k >= 1 && k <= 7 && !((i === 0 || i === 3) && (j === 0 || j === 4)) ? 'tclear' : 'yellow'));
-    v.box(x + 2, z + 3, 2, 2, 13, 3, 'black'); v.box(x + 1, z + 1, 4, 5, 22, 1, 'yellow'); v.smooth(x + 1, z + 1, 4, 5, 22);
+    v.box(x + 1, z + 1, 4, 5, 22, 1, 'yellow'); v.smooth(x + 1, z + 1, 4, 5, 22);
     v.part('round', x + 2, z + 3, 23, 'orange', { w: 1, d: 1, h: 1, free: true }); v.part('dome', x + 2, z + 3, 24, 'torange', { w: 1, d: 1, h: 1, free: true });
     v.box(x + 8, z + 7, 1, 1, 16, 6, 'dgray');
-    figure(v, x + 2, z + 3, 16, 'orange', 'dblue', 'none', 2);
+    figure(v, x + 2, z + 3, seat(v, x + 2, z + 3, 13, 'black', 2, 4), 'orange', 'dblue', 'yellow', 2, { outfit: 6, hat: 2, seat: true });
     // Ausleger steigt nach vorne, Stiel geht hinunter zur Schaufel im Erdhaufen
     {
       for (let s = 0; s < 6; s++) v.box(x + 6, z + 1 - s, 2, 2, 13 + s * 3, 3, 'yellow');
@@ -1637,17 +1638,17 @@ const autos = [
     figure(v, 2, 18, 1, 'yellow', 'dblue', 'none', 1); figure(v, 1, 9, 1, 'orange', 'dblue', 'yellow', 1);
     // Kipplaster wartet auf die nächste Schaufel
     const tx = 19, tz = 6;
-    v.sub('Kipplaster', () => { axle(v, tx, tz + 2, 1, 5, 'silver', 'dgray'); axle(v, tx, tz + 10, 1, 5, 'silver', 'dgray'); axle(v, tx, tz + 13, 1, 5, 'silver', 'dgray'); });
+    v.sub('Kipplaster', () => { axle(v, tx, tz + 2, 1, 5, 'silver', 'dgray', 1); axle(v, tx, tz + 10, 1, 5, 'silver', 'dgray', 1); axle(v, tx, tz + 13, 1, 5, 'silver', 'dgray', 1); });
     v.box(tx, tz, 5, 16, 4, 1, 'black');
     v.box(tx, tz, 5, 1, 5, 1, 'silver'); v.set(tx, 6, tz, 'tyellow'); v.set(tx + 4, 6, tz, 'tyellow');
     v.box(tx, tz + 1, 5, 4, 5, 4, 'orange'); v.box(tx, tz, 5, 1, 6, 3, 'orange');
-    v.walls(tx, tz + 1, 5, 4, 9, 5, 'orange', (i, j, k) => (k >= 1 && k <= 3 && (j === 0 || ((i === 0 || i === 4) && j < 3)) && !(j === 0 && (i === 0 || i === 4)) ? 'tclear' : 'orange'));
-    v.box(tx + 1, tz + 2, 3, 2, 9, 2, 'black'); v.box(tx, tz + 1, 5, 4, 14, 1, 'orange'); v.part('round', tx + 2, tz + 2, 15, 'torange', { w: 1, d: 1, h: 1, free: true });
+    v.walls(tx, tz + 1, 5, 4, 9, 9, 'orange', (i, j, k) => (k >= 2 && k <= 6 && (j === 0 || ((i === 0 || i === 4) && j < 3)) && !(j === 0 && (i === 0 || i === 4)) ? 'tclear' : 'orange'));
+    v.box(tx, tz + 1, 5, 4, 18, 1, 'orange'); v.part('round', tx + 2, tz + 2, 19, 'torange', { w: 1, d: 1, h: 1, free: true });
     v.box(tx, tz + 6, 5, 10, 5, 1, 'dgray');
     v.walls(tx, tz + 6, 5, 10, 6, 6, 'yellow', (i, j, k) => (k === 5 ? 'dgray' : 'yellow'));
     v.box(tx + 1, tz + 7, 3, 8, 6, 5, 'dtan');
     for (let i = 1; i < 4; i++) for (let j = 7; j < 15; j++) if (HS(i, j) > 0.4) v.box(tx + i, tz + j, 1, 1, 11, 1 + (HS(j, i) > 0.6 ? 1 : 0), HS(i * 2, j) > 0.5 ? 'brown' : 'dtan');
-    figure(v, tx + 1, tz + 3, 9, 'blue', 'dblue', 'none');
+    figure(v, tx + 1, tz + 3, seat(v, tx + 1, tz + 3, 9, 'black', 1, 0), 'blue', 'dblue', 'yellow', 2, { seat: true, outfit: 6, hat: 2 });
     return fin(v);
   } },
   { id: 'lkw', n: 'Sattelzug', o: 'Autobahn A7', f: 'Ein Sattelzug darf in Deutschland 40 Tonnen wiegen und 16,5 Meter lang sein.', b() {
@@ -1655,21 +1656,22 @@ const autos = [
     for (let j = 0; j < 44; j += 6) { v.part('round', 16, j, 1, 'white', { w: 1, d: 1, h: 3, free: true }); v.part('round', 16, j, 4, 'black', { w: 1, d: 1, h: 1, free: true }); }
     const x = 3, W = 8, y = 1;
     // Zugmaschine
-    v.sub('Zugmaschine', () => { axle(v, x, 3, y, W, 'silver', 'dgray'); axle(v, x, 10, y, W, 'silver', 'dgray'); });
+    v.sub('Zugmaschine', () => { axle(v, x, 3, y, W, 'silver', 'dgray', 2); axle(v, x, 10, y, W, 'silver', 'dgray', 2); });
     v.box(x, 1, W, 12, y + 3, 1, 'black');
     v.box(x, 1, W, 1, y + 4, 1, 'silver'); v.box(x + 1, 1, W - 2, 1, y + 5, 3, 'dgray'); v.set(x, y + 5, 1, 'tyellow'); v.set(x + W - 1, y + 5, 1, 'tyellow');
     v.box(x, 2, W, 5, y + 4, 4, 'blue'); v.box(x, 1, 1, 1, y + 5, 3, 'blue'); v.box(x + W - 1, 1, 1, 1, y + 5, 3, 'blue');
-    v.walls(x, 1, W, 6, y + 8, 12, 'blue', (i, j, k) => (k >= 2 && k <= 5 && (j === 0 || (j < 3 && (i === 0 || i === W - 1))) && !(j === 0 && (i === 0 || i === W - 1)) ? 'tclear' : k === 8 ? 'white' : 'blue'));
-    v.box(x + 1, 2, W - 2, 4, y + 8, 2, 'black');
+    v.walls(x, 1, W, 6, y + 8, 12, 'blue', (i, j, k) => (k >= 3 && k <= 9 && (j === 0 || (j < 4 && (i === 0 || i === W - 1))) && !(j === 0 && (i === 0 || i === W - 1)) ? 'tclear' : k === 10 ? 'white' : 'blue'));
+    v.box(x + 1, 2, W - 2, 4, y + 8, 1, 'black');
     v.box(x, 1, W, 6, y + 20, 1, 'blue'); v.box(x + 1, 2, W - 2, 3, y + 21, 3, 'blue'); v.smooth(x + 1, 2, W - 2, 3, y + 23);
     v.box(x + 1, 1, W - 2, 1, y + 21, 1, 'tyellow');
     for (const xx of [x - 1, x + W]) v.box(xx, 2, 1, 1, y + 13, 3, 'black');
     v.box(x, 7, 2, 2, y + 4, 9, 'silver'); v.box(x + W - 1, 7, 1, 1, y + 4, 18, 'silver');
     v.box(x + 2, 8, 4, 4, y + 4, 1, 'dgray');
-    figure(v, x + 2, 3, y + 8, 'white', 'dblue', 'black');
+    figure(v, x + 1, 3, seat(v, x + 1, 3, y + 9, 'dgray', 2, 6), 'white', 'dblue', 'black', 2, { seat: true, outfit: 1, acc: 'blue', hat: 1 });
+    { const sy = seat(v, x + 4, 3, y + 9, 'dgray', 2, 6); v.part('round', x + 4, 3, sy, 'tan', { w: 1, d: 1, h: 2, free: true }); }
     // Auflieger mit Plane, drei Achsen, Stützbeine
     v.sub('Auflieger', () => {
-      for (const za of [33, 36, 39]) axle(v, x, za, y, W, 'silver', 'dgray');
+      for (const za of [33, 36, 39]) axle(v, x, za, y, W, 'silver', 'dgray', 2);
       v.box(x, 31, W, 11, y + 3, 1, 'dgray');
       v.box(x + 1, 16, 1, 1, 1, 5, 'dgray'); v.box(x + W - 2, 16, 1, 1, 1, 5, 'dgray');
       v.box(x, 10, W, 32, y + 5, 1, 'dgray');
@@ -1715,7 +1717,7 @@ const bahn = [
     // Führerhaus mit Fenstern und Dach
     v.walls(x + 1, 14, 6, 6, y + 6, 11, 'black', (i, j, k) => (k >= 4 && k <= 7 && ((j === 0 && i > 0 && i < 5 && i !== 2 && i !== 3) || ((i === 0 || i === 5) && j > 0 && j < 4)) ? 'tclear' : k === 2 ? 'red' : 'black'));
     v.box(x, 13, 8, 8, y + 17, 1, 'black'); v.box(x + 1, 14, 6, 6, y + 18, 1, 'dred'); v.smooth(x + 1, 14, 6, 6, y + 18);
-    figure(v, x + 3, 17, y + 6, 'dblue', 'dblue', 'black');
+    figure(v, x + 3, 17, y + 6, 'dblue', 'dblue', 'dblue', 2, { outfit: 1, hat: 1, acc: 'red' });
     // Tender mit Kohle und Wasserkasten
     v.box(x + 1, 21, 6, 10, y + 4, 1, 'red'); v.walls(x + 1, 21, 6, 10, y + 5, 8, 'black', (i, j, k) => (k === 7 ? 'red' : k === 2 ? 'red' : 'black'));
     v.box(x + 2, 22, 4, 8, y + 5, 8, 'black');
@@ -1827,7 +1829,7 @@ const bahn = [
     // Ausstattung: Bänke, Uhr, Laternen, Gepäck, Reisende, Fahrkartenautomat
     bench(v, 4, 12, 4, 3, 'brown', 'black'); bench(v, 26, 12, 4, 3, 'brown', 'black');
     v.box(20, 12, 1, 1, 4, 6, 'red'); v.box(20, 12, 1, 1, 10, 1, 'black');
-    figure(v, 12, 10, 4, 'red', 'dblue', 'brown'); figure(v, 17, 9, 4, 'yellow', 'black', 'black', 3); figure(v, 28, 10, 4, 'dblue', 'dblue', 'white');
+    figure(v, 12, 10, 4, 'red', 'dblue', 'brown'); figure(v, 17, 9, 4, 'yellow', 'black', 'black', 3); figure(v, 28, 10, 4, 'dblue', 'dblue', 'red', 2, { outfit: 1, hat: 1, acc: 'red' });
     v.part('crate', 14, 10, 5, 'brown', { w: 1, d: 1, h: 2, free: true });
     tree2(v, 1, 19, 1, { trunk: 3, r: 2.2 }); tree2(v, 30, 19, 1, { trunk: 3, r: 2.2 });
     blooms(v, [[5, 22], [6, 22], [27, 22], [28, 22], [4, 15], [29, 15]], 1, ['red', 'yellow', 'pink']);
@@ -1854,7 +1856,7 @@ const bahn = [
     // Stellwerk-Häuschen, wartendes Auto, Radfahrer
     v.box(18, 18, 5, 5, 1, 1, 'dgray'); v.walls(18, 18, 5, 5, 2, 8, 'tan', (i, j, k) => (k >= 3 && k <= 5 && i > 0 && i < 4 && j === 0 ? 'tclear' : 'tan'));
     v.box(17, 17, 7, 7, 10, 1, 'dred'); v.box(18, 18, 5, 5, 11, 1, 'dred');
-    const r = sedan(v, 1, 15, 1, 5, 8, 'blue', { axles: [16, 20], cab0: 3, cab1: 6, hub: 'lgray' });
+    const r = sedan(v, 1, 15, 1, 5, 8, 'blue', { axles: [16, 20], cab0: 3, cab1: 6, hub: 'lgray', ws: 0 });
     figure(v, 20, 6, 1, 'green', 'dblue', 'brown', 1);
     tree2(v, 2, 3, 1, { trunk: 3, r: 2 }); tree2(v, 21, 1, 1, { trunk: 2, r: 1.6 });
     tufts(v, [[0, 22], [6, 20], [23, 15], [5, 7]], 1);
@@ -1889,7 +1891,7 @@ const bahn = [
     v.box(x + 1, 4, 6, 2, y + 8, 3, 'white');
     v.box(x + 1, 46, 6, 1, y + 5, 10, 'white');
     v.box(x + 3, 30, 2, 2, y + 16, 1, 'dgray'); v.box(x + 3, 31, 1, 1, y + 17, 2, 'dgray'); v.box(x + 2, 31, 4, 1, y + 19, 1, 'dgray');
-    figure(v, x + 3, 7, y + 6, 'red', 'dblue', 'black');
+    figure(v, x + 3, 7, y + 6, 'dblue', 'dblue', 'red', 2, { outfit: 1, hat: 1, acc: 'red' });
     // Bahnsteig mit Anzeiger und Reisenden
     v.box(13, 6, 3, 38, 1, 4, 'lgray'); v.box(13, 6, 1, 38, 5, 1, 'white');
     for (const j of [12, 34]) { for (let k = 0; k < 3; k++) v.part('round', 14, j, 5 + k * 3, 'dgray', { w: 1, d: 1, h: 3, free: true }); v.box(14, j - 1, 1, 3, 14, 2, 'dblue'); v.set(14, 15, j, 'white'); }
@@ -1980,7 +1982,7 @@ const zimmer = [
     v.box(3, 2, 8, 6, 8, 1, 'brown');
     v.part('round', 6, 4, 9, 'white', { w: 2, d: 2, h: 1, free: true }); v.part('round', 6, 4, 10, 'red', { w: 1, d: 1, h: 1, free: true }); v.part('round', 7, 5, 10, 'yellow', { w: 1, d: 1, h: 1, free: true }); v.part('round', 7, 4, 10, 'lime', { w: 1, d: 1, h: 1, free: true });
     for (const [cx, cz, back] of [[1, 4, 'x0'], [12, 4, 'x1']]) { v.box(cx, cz, 2, 2, 1, 4, 'nougat'); v.box(cx, cz, 2, 2, 5, 1, 'nougat'); v.box(back === 'x0' ? cx : cx + 1, cz, 1, 2, 6, 6, 'nougat'); }
-    figure(v, 10, 8, 1, 'white', 'dblue', 'black', 2); v.part('round', 1, 13, 10, 'red', { w: 1, d: 1, h: 2, free: true }); pot(v, 16, 6, 1);
+    figure(v, 10, 8, 1, 'white', 'dblue', 'black', 2, { outfit: 3, hat: 3, acc: 'red', mouth: 2 }); v.part('round', 1, 13, 10, 'red', { w: 1, d: 1, h: 2, free: true }); pot(v, 16, 6, 1);
     return fin(v);
   } },
   { id: 'sofa', n: 'Sofa mit Stehlampe', o: 'Wohnzimmer', f: 'Das Wort Sofa kommt aus dem Arabischen „suffa“ – eine gepolsterte Bank.', b() {
@@ -2122,12 +2124,12 @@ const zimmer = [
     v.box(1, 2, 3, 2, 1, 1, 'white'); v.box(1, 2, 1, 2, 2, 1, 'tblue');
     v.part('round', 11, 10, 10, 'red', { w: 1, d: 1, h: 2, free: true });
     rug(v, 3, 1, 11, 6, 'teal', 'black');
-    figure(v, 7, 3, 7, 'black', 'dblue', 'orange', 2);
+    figure(v, 7, 4, 7, 'black', 'dblue', 'orange', 2, { seat: true, mouth: 2 });
     // Neon-Herz an der Wand, Regal mit Spielen und Figuren, Mini-Kühlschrank, Pflanze
     for (const [i, k] of [[10, 18], [11, 19], [12, 18], [13, 19], [14, 18], [10, 17], [14, 17], [11, 16], [13, 16], [12, 15], [12, 17], [11, 17], [13, 17], [11, 18], [13, 18], [12, 16]]) v.set(i, k, 13, 'tred');
     v.box(15, 1, 2, 4, 1, 1, 'white'); v.box(16, 1, 1, 4, 2, 15, 'white'); for (const k of [6, 11, 16]) v.box(15, 1, 2, 4, k, 1, 'white');
     for (let j = 1; j < 5; j++) { v.box(15, j, 1, 1, 2, 3, ['red', 'blue', 'green', 'yellow'][j - 1]); v.box(15, j, 1, 1, 7, 2 + (j % 2), ['purple', 'orange', 'dpink', 'teal'][j - 1]); }
-    figure(v, 15, 1, 12, 'red', 'blue', 'black', 1);
+    v.part('round', 15, 2, 12, 'gold', { w: 1, d: 1, h: 2, free: true }); v.part('cone', 15, 2, 14, 'gold', { w: 1, d: 1, h: 1, free: true }); // Pokal
     v.box(1, 9, 2, 2, 1, 6, 'white'); v.set(1, 4, 9, 'lgray'); pot(v, 1, 12, 1);
     return fin(v);
   } },

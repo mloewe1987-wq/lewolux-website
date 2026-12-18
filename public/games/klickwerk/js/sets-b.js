@@ -1,5 +1,5 @@
 // Klickwerk – Sets Teil B: Garten, Weltraum, Wahrzeichen, Winter, Meer, Dinos
-import { V, base, discX, discZ, tree, fir, fig, house, crenel, crenelRing, car, flowers, bushes, fence, water, rock } from './kit.js';
+import { V, wheel, base, discX, discZ, tree, fir, fig, house, crenel, crenelRing, car, flowers, bushes, fence, water, rock } from './kit.js';
 
 
 /* Hilfen für Tiere: Ketten aus überlappenden Steinen (Schwanz/Hals) und Farbe auf die Oberfläche malen */
@@ -34,7 +34,7 @@ function swapXZ(v) {
   const cells = new Map(), tile = new Set(), subOf = new Map();
   for (const [k, c] of v.cells) { const [x, y, z] = un(k), nk = v.k(z, y, x); cells.set(nk, c); if (v.tile.has(k)) tile.add(nk); if (v.subOf.has(k)) subOf.set(nk, v.subOf.get(k)); }
   v.cells = cells; v.tile = tile; v.subOf = subOf;
-  v.parts.forEach((p) => { [p.x, p.z] = [p.z, p.x]; if (p.t === 'wheel' || p.t === 'window' || p.t === 'door' || p.t === 'fence' || p.t === 'fig' || p.t === 'sail' || p.t === 'flag' || p.t === 'ladder' || p.t === 'lattice') p.r = (p.r + 1) % 4; else [p.w, p.d] = [p.d, p.w]; });
+  v.parts.forEach((p) => { [p.x, p.z] = [p.z, p.x]; if (p.t === 'wheel' || p.t === 'window' || p.t === 'door' || p.t === 'fence' || p.t === 'fig' || ['fl', 'ft', 'fh', 'fr', 'al', 'at', 'ah', 'ar', 'axle', 'rim', 'tire'].includes(p.t) || p.t === 'sail' || p.t === 'flag' || p.t === 'ladder' || p.t === 'lattice') p.r = (p.r + 1) % 4; else [p.w, p.d] = [p.d, p.w]; });
   return v;
 }
 /** Wasser (ohne Glätten – erst am Ende tileTops) */
@@ -102,7 +102,7 @@ const garten = [
     for (const x of [2, 7]) { v.box(x + 1, 5, 2, 1, 2, 1, 'brown'); v.part('flower', x + 1, 5, 3, 'red', { h: 1 }); v.part('flower', x + 2, 5, 3, 'yellow', { h: 1 }); }
     // Regentonne, Gartenzwerg, Bank auf der Terrasse
     v.part('barrel', 11, 6, 1, 'brown', { w: 1, d: 1, h: 6 }); v.part('round', 11, 7, 1, 'dgreen', { w: 1, d: 1, h: 3 });
-    fig(v, 0, 4, 1, 'blue', 'brown', 'white'); v.part('cone', 0.5, 4, 10, 'red', { w: 1, d: 1, h: 3, free: true });
+    fig(v, 0, 4, 1, 'blue', 'brown', 'red', { hat: 5, acc: 'white' });
     v.box(8, 3, 1, 1, 2, 2, 'dbrown'); v.box(10, 3, 1, 1, 2, 2, 'dbrown'); v.box(8, 3, 3, 1, 4, 1, 'brown');
     // Gemüsebeet: Kohl, Möhren, Salat in Reihen
     v.box(12, 1, 5, 7, 1, 1, 'dbrown');
@@ -332,7 +332,7 @@ const weltraum = [
     v.part('rock', 0, 15, 1, 'dbrown', { w: 2, d: 2, h: 2 }); v.part('rock', 14, 1, 1, 'dred', { w: 2, d: 3, h: 3 }); v.part('rock', 1, 0, 1, 'nougat', { w: 1, d: 1, h: 1 });
     const X0 = 3, Z0 = 2;
     // 6 Räder an Wippen-Fahrwerk (Rocker-Bogie): Räder stehen auf dem Boden, Achsen in den Schwingen
-    for (const z of [Z0, Z0 + 5, Z0 + 10]) for (const x of [X0 - 1, X0 + 10]) v.part('wheel', x, z, 1, 'lgray', { w: 1, d: 2, h: 4, free: true });
+    for (const z of [Z0, Z0 + 5, Z0 + 10]) for (const x of [X0 - 1, X0 + 10]) wheel(v, x, z, 1, 'lgray');
     for (const x of [X0, X0 + 9]) {
       v.box(x, Z0, 1, 12, 3, 1, 'dgray');                       // Schwinge auf Achshöhe
       v.box(x, Z0 + 3, 1, 1, 4, 3, 'dgray'); v.box(x, Z0 + 8, 1, 1, 4, 3, 'dgray'); // Streben zum Körper
@@ -427,7 +427,7 @@ const weltraum = [
     v.part('dish', LX + 3, LZ + 3, 18, 'white', { w: 2, d: 2, h: 2, free: true });
     // Mondauto: vier Räder an Achsen, Sitze, Antenne, Kamera
     const RX = 2, RZ = 3;
-    for (const z of [RZ, RZ + 5]) { v.part('wheel', RX - 1, z, 1, 'lgray', { w: 1, d: 2, h: 4, free: true }); v.part('wheel', RX + 4, z, 1, 'lgray', { w: 1, d: 2, h: 4, free: true }); }
+    for (const z of [RZ, RZ + 5]) { wheel(v, RX - 1, z, 1, 'lgray'); wheel(v, RX + 4, z, 1, 'lgray'); }
     v.box(RX, RZ, 4, 7, 3, 1, 'dgray'); v.box(RX, RZ, 4, 7, 4, 1, 'lgray');
     v.box(RX, RZ + 2, 4, 1, 5, 2, 'black'); v.box(RX, RZ + 4, 4, 1, 5, 2, 'black'); v.box(RX, RZ + 3, 4, 1, 5, 1, 'blue');
     v.box(RX, RZ, 4, 1, 5, 1, 'gold'); v.part('round', RX + 3, RZ, 6, 'lgray', { w: 1, d: 1, h: 3, free: true }); v.part('dish', RX + 2.5, RZ - 0.5, 9, 'white', { w: 2, d: 2, h: 1, free: true });
@@ -516,7 +516,7 @@ const welt = [
     // Marsfeld: Bäume, Wasserbecken, Spaziergänger, Laternen
     for (const [x, z] of [[0, 0], [20, 0], [0, 20], [20, 20]]) tree(v, x, z, 1, { trunk: 2, r: 1.4 });
     v.box(7, 0, 8, 2, 1, 1, 'lgray'); v.box(8, 0, 6, 1, 1, 1, 'azure');
-    fig(v, 4, 4, 1, 'red', 'dblue', 'black'); fig(v, 16, 3, 1, 'yellow', 'black', 'brown'); fig(v, 14, 17, 1, 'blue', 'dgray', 'orange');
+    fig(v, 1, 13, 1, 'red', 'dblue', 'black'); fig(v, 19, 8, 1, 'yellow', 'black', 'brown', { bottom: 1, mouth: 2 }); fig(v, 14, 17, 1, 'blue', 'dgray', 'orange');
     for (const [x, z] of [[3, 9], [18, 12]]) v.part('lamp', x, z, 1, 'black', { h: 12 });
     return tileTops(v, 0, 0, 22, 22, (x, y, z, c) => y <= 1 && (c === 'tan' || c === 'azure' || c === 'lgray'));
   } },
@@ -538,7 +538,7 @@ const welt = [
     v.hollow();
     // rote Telefonzelle, Laterne, Besucher, Themse-Ufer
     v.box(-2, 0, 2, 2, 1, 9, 'red'); v.box(-2, 0, 2, 1, 3, 5, 'tclear'); v.box(-2, 0, 2, 2, 10, 1, 'red'); v.part('dome', -2, 0, 11, 'red', { w: 2, d: 2, h: 1 });
-    v.part('lamp', 12, 1, 1, 'black', { h: 12 }); fig(v, 10, 0, 1, 'blue', 'dgray', 'brown'); fig(v, 0, 1, 1, 'black', 'black', 'black'); v.part('cone', 0.5, 1, 10, 'black', { w: 1, d: 1, h: 3, free: true });
+    v.part('lamp', 12, 1, 1, 'black', { h: 12 }); fig(v, 10, 0, 1, 'blue', 'dgray', 'brown'); fig(v, 0, 1, 1, 'dblue', 'black', 'black', { hat: 6, outfit: 9, acc: 'dblue' });
     v.box(-3, 11, 18, 1, 1, 2, 'lgray');
     return tileTops(v, -3, 0, 15, 14, (x, y, z, c) => y === 0 && (z < 3 || z > 11) || y === 3 && c === 'lgray');
   } },
@@ -708,7 +708,7 @@ const winter = [
     for (const [x, z, c] of [[1, 1, 'red'], [10, 2, 'blue'], [2, 10, 'gold'], [11, 10, 'green']]) { v.box(x, z, 2, 2, 1, 3, c); v.box(x, z, 2, 2, 4, 1, 'white'); }
     v.hollow();
     // Marktplatz: Kinder, Laternen, Bank mit Schnee, Glühweinbecher
-    fig(v, -2, 3, 1, 'red', 'dblue', 'yellow'); fig(v, 14, 6, 1, 'green', 'dgray', 'brown'); fig(v, 4, -2, 1, 'blue', 'black', 'orange'); v.part('cone', 4.5, -2, 10, 'red', { w: 1, d: 1, h: 3, free: true });
+    fig(v, -2, 3, 1, 'red', 'dblue', 'yellow'); fig(v, 14, 6, 1, 'green', 'dgray', 'brown'); fig(v, 4, -2, 1, 'blue', 'black', 'red', { hat: 5, acc: 'white', mouth: 2 });
     for (const [x, z] of [[-3, -2], [16, -2], [-3, 15], [16, 15]]) v.part('lamp', x, z, 1, 'black', { h: 12 });
     v.box(-2, 12, 1, 1, 1, 2, 'black'); v.box(1, 12, 1, 1, 1, 2, 'black'); v.box(-2, 12, 4, 2, 3, 1, 'brown'); v.box(-2, 12, 4, 2, 4, 1, 'white');
     return tileTops(v, -3, -2, 17, 16, (x, y, z, c) => y === 0 && (c === 'white') || y === 4 && c === 'white');
@@ -747,7 +747,7 @@ const winter = [
     v.box(1, S + 14, 10, 2, 12, 6, 'red'); v.box(1, S + 14, 10, 2, 18, 1, 'gold'); v.box(1, S + 15, 10, 1, 19, 3, 'red'); v.box(1, S + 15, 10, 1, 22, 1, 'gold');
     v.box(2, S + 10, 8, 4, 6, 3, 'dred'); v.box(2, S + 10, 8, 4, 9, 1, 'white');
     // Weihnachtsmann mit Mütze
-    fig(v, 4, S + 11, 10, 'red', 'red', 'white'); v.part('cone', 4.5, S + 11, 19, 'red', { w: 1, d: 1, h: 3, free: true }); v.part('round', 4.5, S + 11, 22, 'white', { w: 1, d: 1, h: 1, free: true });
+    fig(v, 4, S + 11, 10, 'red', 'red', 'red', { hat: 5, acc: 'white', mouth: 2 });
     // Geschenkesack und Pakete mit Schleifen
     v.ell(6.5, 4.2, S + 6.5, 2.2, 1.8, 2, 'brown', (i, y) => (y > 13 ? 'dbrown' : 'brown')); v.box(6, S + 6, 1, 1, 14, 3, 'gold');
     for (const [x, z, c, r] of [[2, S + 5, 'blue', 'gold'], [2, S + 8, 'green', 'red'], [3, S + 7, 'yellow', 'red']]) { v.box(x, z, 2, 2, x === 3 ? 9 : 6, 3, c); v.set(x, x === 3 ? 12 : 9, z, r); v.set(x + 1, x === 3 ? 12 : 9, z + 1, r); }
@@ -775,7 +775,7 @@ const winter = [
     for (const x of [1, 5, 8, 11, 12]) v.part('round', x, 2, 8, ['tred', 'tyellow', 'tgreen', 'tblue', 'tyellow'][x % 5], { w: 1, d: 1, h: 1 });
     for (const [x, c] of [[2, 'red'], [4, 'nougat'], [6, 'pink'], [9, 'gold']]) v.part('round', x, 2, 8, c, { w: 1, d: 1, h: 2 });
     fir(v, -1, -1, 1, { levels: 2, star: 'gold' });
-    fig(v, 6, 4, 1, 'red', 'dgray', 'white');
+    fig(v, 6, 6, 1, 'red', 'dgray', 'white', { outfit: 3, hat: 4, acc: 'red' });
     // Glühweinbecher auf der Theke, Lebkuchenherzen, Kunden, Laterne
     for (const x of [3, 10]) v.part('round', x, 2, 8, 'red', { w: 1, d: 1, h: 2 });
     for (const x of [5, 7, 9]) v.part('tile', x, 3, 8, x === 7 ? 'nougat' : 'red', { w: 1, d: 1, h: 1, free: true });
@@ -890,7 +890,7 @@ const meer = [
     }
     v.part('flag', 8, 30, 17, 'black', { w: 1, d: 1, h: 12, free: true });
     v.box(6, 30, 4, 2, 13, 3, 'dbrown'); v.box(7, 30, 2, 2, 16, 1, 'brown'); v.part('lamp', 6, 31, 16, 'black', { h: 6, free: true });
-    fig(v, 6, 12, 10, 'red', 'black', 'black'); fig(v, 7, 25, 10, 'white', 'dblue', 'red');
+    fig(v, 6, 12, 10, 'red', 'black', 'black', { hat: 1, acc: 'gold', mouth: 2 }); fig(v, 7, 25, 10, 'white', 'dblue', 'red');
     // Kanonen an Deck, Fässer, Schatztruhe, Anker
     for (const z of [12, 15, 21, 24]) for (const x of [4, 11]) { v.part('round', x, z, 10, 'black', { w: 1, d: 1, h: 2 }); }
     v.part('barrel', 9, 27, 10, 'brown', { w: 1, d: 1, h: 3 }); v.part('barrel', 9, 28, 10, 'brown', { w: 1, d: 1, h: 3 }); v.part('barrel', 5, 6, 10, 'brown', { w: 1, d: 1, h: 3 });

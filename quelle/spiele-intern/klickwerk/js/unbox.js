@@ -53,6 +53,7 @@ function sideArt(o, w = 512, h = 160) {
 function shade(hex, f) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, gg = (n >> 8) & 255, b = n & 255; const m = f < 0 ? 0 : 255, k = Math.abs(f); r = Math.round(r + (m - r) * k); gg = Math.round(gg + (m - gg) * k); b = Math.round(b + (m - b) * k); return `rgb(${r},${gg},${b})`; }
 const cardboard = new THREE.MeshStandardMaterial({ color: 0xc89a62, roughness: 0.9 });
 const cardIn = new THREE.MeshStandardMaterial({ color: 0xb5864f, roughness: 0.95, side: THREE.BackSide });
+const cardFloor = new THREE.MeshStandardMaterial({ color: 0xc89a62, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -16 });
 const hidden = new THREE.MeshBasicMaterial({ visible: false });
 
 /* ================= KARTON ================= */
@@ -68,6 +69,8 @@ export function makeBox(o) {
   const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), [sideM, sideM, hidden, cardboard, frontM, sideM]);
   body.position.y = H / 2; body.castShadow = true; body.receiveShadow = true; g.add(body);
   const inner = new THREE.Mesh(new THREE.BoxGeometry(W - 0.12, H - 0.06, D - 0.12), [cardIn, cardIn, hidden, cardIn, cardIn, cardIn]); inner.position.y = H / 2 + 0.03; g.add(inner);
+  // fester, undurchsichtiger Kartonboden innen (vorher schien die Matte durch)
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.14, D - 0.14), cardFloor); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.16; floor.receiveShadow = true; floor.renderOrder = 1; g.add(floor);
   // Deckel mit Scharnier an der Rückseite
   const hinge = new THREE.Group(); hinge.position.set(0, H, -D / 2); g.add(hinge);
   const lid = new THREE.Mesh(new THREE.BoxGeometry(W + 0.14, 0.16, D + 0.14), [sideM, sideM, new THREE.MeshStandardMaterial({ map: topT, roughness: 0.5 }), cardboard, sideM, sideM]);
@@ -80,13 +83,16 @@ export function makeBox(o) {
   const t2 = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.4, 0.02), tapeM); t2.position.set(0, -0.6, 0.2); tape.add(t2);
   g.add(tape);
   // Tüten im Karton
-  const bags = o.bags.map((n, i) => { const b = makeBag(n, o.bagParts[i], { name: o.name, color: o.color }); b.position.set(-W / 2 + 1.6 + (i % 3) * 2.8, 0.5, -D / 2 + 1.8 + Math.floor(i / 3) * 1.2); b.rotation.y = (i % 2 ? 0.2 : -0.15); b.visible = false; g.add(b); return b; });
+  const nb = o.bags.length, cols = Math.max(1, Math.min(nb, Math.ceil(Math.sqrt(nb * W / D * 0.6)))), rows = Math.ceil(nb / cols), cw = (W - 1) / cols, cd = (D - 1) / rows, bs = Math.min(1, cw / 2.8, cd / 1.25);
+  const bags = o.bags.map((n, i) => { const b = makeBag(n, o.bagParts[i], { name: o.name, color: o.color }); b.scale.setScalar(bs); b.position.set(-W / 2 + 0.5 + cw * ((i % cols) + 0.5), 0.5 * bs + 0.12, -D / 2 + 0.5 + cd * (Math.floor(i / cols) + 0.5)); b.rotation.y = (i % 2 ? 0.2 : -0.15); g.add(b); return b; });
   S.root.add(g);
   // reinfallen
   g.position.y = 9; g.rotation.y = -0.5;
   anim(0.7, (t) => { g.position.y = 9 * (1 - ease(t)) + Math.sin(t * Math.PI) * 0.0; g.rotation.y = -0.5 * (1 - ease(t)); }, () => { SFX.box(); haptic(20); anim(0.25, (t) => { g.scale.set(1 + Math.sin(t * Math.PI) * 0.04, 1 - Math.sin(t * Math.PI) * 0.06, 1 + Math.sin(t * Math.PI) * 0.04); }); });
   const xs = o.bagSpots.map((v) => v.x), zs = o.bagSpots.map((v) => v.z);
-  frame({ x0: Math.min(o.cx - W / 2, ...xs) - 2, x1: o.cx + W / 2 + 1, z0: Math.min(o.cz - D / 2, ...zs) - 2, z1: Math.max(o.cz + D / 2, ...zs) + 2, y1: H * 2 }, { zoom: 0.8 });
+  // erst nur den Karton zeigen (auch bei Riesen-Sets groß im Bild), beim Ausschütten weiter heraus
+  frame({ x0: o.cx - W / 2 - 2, x1: o.cx + W / 2 + 2, z0: o.cz - D / 2 - 2, z1: o.cz + D / 2 + 2, y1: H * 2 }, { zoom: 0.8 });
+  const frameAll = () => frame({ x0: Math.min(o.cx - W / 2, ...xs) - 2, x1: o.cx + W / 2 + 1, z0: Math.min(o.cz - D / 2, ...zs) - 2, z1: Math.max(o.cz + D / 2, ...zs) + 2, y1: H * 2 }, { zoom: 0.8 });
   S.orbit.tPhi = 0.92; S.orbit.tTheta = 0.35; S.orbit.auto = 0;
   let opened = false;
   const api = {
@@ -102,8 +108,9 @@ export function makeBox(o) {
       SFX.box();
       anim(0.75, (t) => { const e = t < 0.8 ? ease(t / 0.8) * 1.08 : 1.08 - (t - 0.8) / 0.2 * 0.08; hinge.rotation.x = -2.05 * e; });
       await wait(650);
-      // Tüten springen heraus
-      bags.forEach((b) => { b.visible = true; });
+      // Tüten liegen sichtbar im Karton, dann springen sie heraus
+      await wait(800);
+      setTimeout(frameAll, 1400);
       for (let i = 0; i < bags.length; i++) {
         const b = bags[i], tgt = o.bagSpots[i];
         const p0 = new THREE.Vector3(); b.getWorldPosition(p0); S.root.attach(b);

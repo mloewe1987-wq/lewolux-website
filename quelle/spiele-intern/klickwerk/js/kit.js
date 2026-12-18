@@ -3,6 +3,17 @@ import { Vox } from './voxel.js';
 
 export const V = () => new Vox();
 
+/** Rad zum Selberbauen: Achse (Halter + Stab) → Felge → Reifen, alle an derselben Stelle. x/z wie früher das 1×2-Rad,
+ *  größere Räder bleiben mittig (z wird verschoben) und stehen mit der Unterkante auf y. o: s Größe 0–4, spoke Speichenfelge, r */
+const WS = [2, 2, 3, 3, 4], WHH = [4, 5, 6, 8, 9];
+export function wheel(v, x, z, y, hub = 'lgray', o = {}) {
+  const s = o.s || 0, d = WS[s], q = { w: 1, d, h: WHH[s], r: o.r || 0, free: true, v: s };
+  const zz = (o.r || 0) % 2 ? z : z - (d - 2) / 2, xx = (o.r || 0) % 2 ? x - (d - 2) / 2 : x;
+  v.part('axle', xx, zz, y, o.axleC || 'dgray', q);
+  v.part('rim', xx, zz, y, hub, { ...q, v: s + (o.spoke ? 10 : 0) });
+  v.part('tire', xx, zz, y, 'black', q);
+  return v;
+}
 /** Grundplatte */
 export function base(v, w, d, c = 'green', x = 0, z = 0) { v.box(x, z, w, d, 0, 1, c); return v; }
 
@@ -58,10 +69,25 @@ export function fir(v, x, z, y, o = {}) {
   else v.box(x, z, 1, 1, yy, 2, c);
   return yy + 2;
 }
-/** Spielfigur (ein Teil, 2 breit, 1 tief, ca. 3,5 Steine hoch) – schaut zur Vorderseite */
+/** Spielfigur zum Selberbauen: 4 Teile (Beine, Oberkörper, Kopf, Haare/Mütze), schaut zur Vorderseite.
+ * o: outfit (0 schlicht, 1 Uniform, 3 Schürze, 5 Latzhose, 6 Einsatzanzug, 8 Kittel, 9 Polizei), acc = Akzentfarbe (Krawatte …),
+ *    bottom (0 Hose, 1 Rock), hat (0 Haare, 1 Schirmmütze, 2 Helm, 3 Kochmütze, 4 Wollmütze), mouth (0 Lächeln, 2 lachend, 3 „o“), r */
 export function fig(v, x, z, y, shirt = 'red', legs = 'dblue', hair = 'dbrown', o = {}) {
-  v.part('fig', x, z, y, shirt, { w: 2, d: 1, h: 9, r: 2, c2: legs, c3: hair || 'none', free: true });
+  figure(v, 'f', x, z, y, { c: shirt, c2: legs, c3: hair, c4: o.acc || 'red', outfit: o.outfit || 0, bottom: o.seat ? 3 : o.bottom || 0, hs: o.hat || 0, face: 10 * (o.mouth || 0), skin: 'lyellow', r: o.r ?? 2 });
   return v;
+}
+/** Sitz (Sitzfläche + Lehne) für eine sitzende Figur, Blick nach -z: Fläche 2×1 bei x,z auf Höhe y (h Platten), Lehne dahinter.
+ *  Rückgabe: Sitzhöhe (y für fig(..., { seat: true })) */
+export function seat(v, x, z, y, c = 'dgray', h = 2, back = 5) { v.box(x, z, 2, 1, y, h, c); if (back) v.box(x, z + 1, 2, 1, y, h + back, c); return y + h; }
+/** gemeinsamer Teil für klassische ('f') und Anime-Figuren ('a') */
+export function figure(v, fam, x, z, y, f) {
+  // sitzend (bottom 3): Beine-Teil nur 1 Platte hoch, y = Sitzfläche; alles darüber rückt 2 Platten tiefer
+  const sit = f.bottom === 3, lh = sit ? 1 : 3;
+  const P = (t, dy, c, oo) => v.part(fam + t, x, z, y + dy, c, { w: 2, d: 1, h: { l: lh, t: 3, h: 2, r: 1 }[t], r: f.r ?? 2, free: true, ...oo });
+  P('l', 0, f.c2, { v: f.bottom || 0 });
+  P('t', lh, f.c, { c2: f.c2, c4: f.c4, v: f.outfit || 0 });
+  P('h', lh + 3, f.skin, { c4: f.eye || f.c4, v: f.face || 0 });
+  if (f.c3 && f.c3 !== 'none') P('r', lh + 5, f.c3, { c4: f.c4, v: f.hs || 0 });
 }
 /** Haus mit Fenster-Elementen, Tür und Satteldach */
 export function house(v, x, z, w, d, y, o = {}) {
@@ -121,14 +147,14 @@ export function car(v, x, z, y, L, w, body, o = {}) {
   v.box(x + 1, c0, w - 2, z + cab1 - c0, y + 6, 2, o.seat || 'black');
   v.box(x, c0 - 1 < z + cab0 + 1 ? z + cab0 + 1 : c0, w, z + cab1 - c0 + 1, y + 6 + ch, 1, roof); v.smooth(x, c0, w, z + cab1 - c0 + 1, y + 6 + ch);
   // Räder (rollen in z)
-  for (const zz of wz) { v.part('wheel', x - 1, zz, y, o.hub || 'lgray', { w: 1, d: 2, h: 4, free: true }); v.part('wheel', x + w, zz, y, o.hub || 'lgray', { w: 1, d: 2, h: 4, free: true }); }
+  for (const zz of wz) { wheel(v, x - 1, zz, y, o.hub || 'lgray', { s: o.ws ?? 1 }); wheel(v, x + w, zz, y, o.hub || 'lgray', { s: o.ws ?? 1 }); }
   return y + 7 + ch;
 }
 /** Lok-/Waggon-Fahrgestell mit Rädern entlang z */
 export function bogie(v, x, z, y, L, w = 4) {
   v.box(x, z, w, L, y + 2, 1, 'black');
   const n = Math.max(2, Math.floor(L / 3));
-  for (let i = 0; i < n; i++) { const zz = z + 1 + Math.round(i * (L - 3) / (n - 1)); v.part('wheel', x - 1, zz, y, 'dgray', { w: 1, d: 2, h: 4, free: true }); v.part('wheel', x + w, zz, y, 'dgray', { w: 1, d: 2, h: 4, free: true }); }
+  for (let i = 0; i < n; i++) { const zz = z + 1 + Math.round(i * (L - 3) / (n - 1)); wheel(v, x - 1, zz, y, 'dgray'); wheel(v, x + w, zz, y, 'dgray'); }
   return y + 3;
 }
 /** Gleis entlang z */

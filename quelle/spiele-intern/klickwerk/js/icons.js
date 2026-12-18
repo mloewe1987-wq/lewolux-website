@@ -33,8 +33,8 @@ export function partIcon(p) {
   if (ICONS.has(k)) return ICONS.get(k);
   init();
   const q = { ...p, x: 0, y: 0, z: 0, r: p.w < p.d ? 1 : 0 };
-  if (p.t === 'slope' || p.t === 'cheese' || p.t === 'wheel' || p.t === 'door' || p.t === 'fence' || p.t === 'arch') q.r = 0;
-  const g = partMesh(q);
+  if (p.t === 'slope' || p.t === 'cheese' || p.t === 'wheel' || p.t === 'axle' || p.t === 'rim' || p.t === 'tire' || p.t === 'door' || p.t === 'fence' || p.t === 'arch') q.r = 0;
+  const g = partMesh(q, { solid: true });
   const url = shoot(g, 112, 1, 1.05, 1.3, 1.08);
   ICONS.set(k, url);
   return url;

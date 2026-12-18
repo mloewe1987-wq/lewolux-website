@@ -416,3 +416,44 @@ body.pad .ghint .mtxt { display: none; }
   .build .tl { font-size: 15px; padding: 4px 18px; }
   body:has(.screen.build) #toasts { top: calc(275px + var(--sat)); }
 }
+
+/* ---------- Master-Set: Kachel und Geschenk ---------- */
+.gcard.master { background: linear-gradient(160deg, #fff 0%, #ffe3f1 100%); box-shadow: 0 4px 0 #f2a6c8, 0 0 0 2px #ff5fa2 inset; }
+.gcard.master .rar { background: linear-gradient(90deg, #ff5fa2, #ffb648); color: #fff; }
+.gcard.mlocked .gimg { position: relative; }
+.gimg.blur img, .mblur .bx-art img { filter: blur(3px) brightness(.85); }
+.gcard.mlocked em { background: #ffe0ef; color: #b3236a; font-weight: 700; }
+.giftLayer { background: radial-gradient(circle at 50% 40%, rgba(255, 95, 162, .55), rgba(20, 10, 40, .88)); display: flex; align-items: center; justify-content: center; }
+.giftL { text-align: center; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(92vw, 520px); }
+.giftL .gh { font-size: 26px; margin: 0; text-shadow: 0 3px 0 rgba(0,0,0,.25); }
+.giftL .gp { margin: 0; opacity: .9; }
+.gift { position: relative; width: 190px; height: 190px; margin: 26px auto 10px; animation: gshake 1.4s ease-in-out infinite; }
+.g-body { position: absolute; left: 15px; right: 15px; bottom: 0; height: 120px; background: var(--sc, #ff5fa2); border-radius: 10px; box-shadow: inset 0 -12px 0 rgba(0,0,0,.15); }
+.g-rib { position: absolute; left: 50%; top: 0; bottom: 0; width: 26px; margin-left: -13px; background: #ffd34d; }
+.g-lid { position: absolute; left: 4px; right: 4px; top: 40px; height: 40px; background: var(--sc, #ff5fa2); border-radius: 8px; z-index: 2; box-shadow: inset 0 -8px 0 rgba(0,0,0,.18); transition: transform .7s cubic-bezier(.3,1.6,.5,1), opacity .7s; }
+.g-lid::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 26px; margin-left: -13px; background: #ffd34d; }
+.g-bow { position: absolute; left: 50%; top: -34px; width: 80px; height: 40px; margin-left: -40px; }
+.g-bow::before, .g-bow::after { content: ''; position: absolute; top: 4px; width: 38px; height: 32px; border: 9px solid #ffd34d; border-radius: 50% 50% 10% 50%; }
+.g-bow::before { left: 0; transform: rotate(-20deg); } .g-bow::after { right: 0; transform: scaleX(-1) rotate(-20deg); }
+@keyframes gshake { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-5deg) scale(1.03); } 80% { transform: rotate(5deg) scale(1.03); } 90% { transform: rotate(-3deg); } }
+.greveal, .giftL .g2 { display: none; }
+.giftL.opened .gift { animation: none; }
+.giftL.opened .g-lid { transform: translateY(-160px) rotate(-25deg); opacity: 0; }
+.giftL.opened .gift { animation: gout .6s .35s forwards; }
+@keyframes gout { to { transform: scale(.2); opacity: 0; height: 0; margin: 0; } }
+.giftL.opened .greveal { display: block; animation: gin .6s .55s both cubic-bezier(.3,1.5,.5,1); }
+.giftL.opened .greveal h2 { font-size: 28px; color: #ffd34d; margin: 8px 0 2px; text-shadow: 0 3px 0 rgba(0,0,0,.3); }
+.giftL.opened .g1 { display: none; } .giftL.opened .g2 { display: flex; gap: 10px; justify-content: center; }
+@keyframes gin { from { transform: scale(.3) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.greveal .box.big { margin: 0 auto; }
+
+/* Teile-Zähler in der Bau-Ansicht */
+.build .brow { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.bcount { font-size: 12px; font-weight: 800; background: rgba(255,255,255,.75); border-radius: 10px; padding: 1px 7px; color: #5a3d22; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bcount em { font-style: normal; }
+.bcount.pulse { animation: bcp .35s ease-out; }
+.bcount.gold { background: linear-gradient(90deg, #ffd34d, #f5a623); color: #5a3300; box-shadow: 0 0 10px rgba(255, 200, 60, .8); }
+@keyframes bcp { 40% { transform: scale(1.14); } }
+@media (min-width: 900px) { .bcount { font-size: 14px; padding: 2px 9px; } }
+.giftL .btn:not(.y) { color: #5a3d22; }
+.gcard.mlocked .gimg::after { content: '?'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: 900; color: rgba(255, 95, 162, .85); text-shadow: 0 2px 0 #fff; }

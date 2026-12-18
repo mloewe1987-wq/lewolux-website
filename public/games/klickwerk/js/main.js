@@ -147,6 +147,33 @@ function home() {
   ui.appendChild(el); fillThumbs(el);
   if (!P.seen.intro) intro();
   tickHome();
+  setTimeout(checkMasterGift, 650);
+}
+/** Master-Geschenk zeigen, sobald der Startbildschirm frei ist */
+function checkMasterGift() {
+  const sid = G.masterPending()[0];
+  if (!sid || T.screen !== 'home' || topLayer() || !P.seen.intro) return;
+  masterGift(sid);
+}
+function masterGift(sid) {
+  const sr = SERIES.find((s) => s.id === sid), id = sr.master, st = SET[id];
+  SFX.level(); haptic(30);
+  const l = layer(`<div class="giftL" style="--sc:${sr.c}">
+    <h2 class="gh">Serie „${sr.n}“ komplett!</h2><p class="gp">Du hast alle ${sr.sets.length} Sets gebaut. Hier ist dein Geschenk …</p>
+    <div class="gift" id="gbox"><div class="g-lid"><i class="g-bow"></i></div><div class="g-body"><i class="g-rib"></i></div></div>
+    <div class="greveal">${boxCard(id, { cls: 'big' })}<h2>Master-Set freigeschaltet!</h2><p>${st.n} · ${G.parts(id)} Teile</p></div>
+    <div class="row g1"><button class="btn y huge" id="gopen" data-nav data-default>🎁 Geschenk öffnen</button></div>
+    <div class="row g2"><button class="btn" id="glater" data-nav>Später</button><button class="btn y" id="gbuild" data-nav data-default>Jetzt bauen</button></div>
+  </div>`, 'giftLayer');
+  l.dataset.back = 'no';
+  fillThumbs(l);
+  $('#gopen', l).onclick = () => {
+    if (!G.claimMaster(sid)) return;
+    $('.giftL', l).classList.add('opened'); SFX.done(); haptic(50); confetti(); setTimeout(confetti, 450);
+    $('#gopen', l).removeAttribute('data-default');
+  };
+  $('#glater', l).onclick = () => { closeLayer(l); home(); };
+  $('#gbuild', l).onclick = () => { ui.querySelectorAll('.layer').forEach((x) => x.remove()); openBox(id); };
 }
 let homeTimer = 0;
 function tickHome() {
@@ -298,7 +325,7 @@ function startBuild(id, resume, bags) {
   hud = h(`<div class="screen build">
     <header class="bh">
       <button class="ibtn" id="pause" aria-label="Pause" data-nav>☰</button>
-      <div class="bi"><b>${st.n}</b><span id="bstep"></span><span class="bpb"><i id="bpbar"></i></span></div>
+      <div class="bi"><b>${st.n}</b><span class="brow"><span id="bstep"></span><span class="bcount" id="bcount">🧱 <em id="bcn">0</em> / ${fmt(G.parts(id))}</span></span><span class="bpb"><i id="bpbar"></i></span></div>
       <button class="ibtn" id="hint" aria-label="Tipp" data-nav>💡</button>
       <button class="ibtn" id="cam" aria-label="Kamera" data-nav>🎯</button>
     </header>
@@ -310,7 +337,7 @@ function startBuild(id, resume, bags) {
   builder = new Builder(id, {
     tray: $('#tray', hud), marker: $('#marker'), startStep: P.build ? P.build.step : 0,
     progress: () => updHud(), stepDone: (s) => { P.build.step = s; P.build.done = builder.partsDone; G.partPlaced(0); G.save(); },
-    bagDone: (b) => bagOverlay(b), done: () => finished(id),
+    bagDone: (b) => bagOverlay(b), done: () => { updHud(); const bc = $('#bcount', hud); if (bc) { $('#bcn', hud).textContent = fmt(G.parts(id) && builder ? builder.total : 0); bc.classList.add('gold'); } setTimeout(() => { if (builder) finished(id); }, 700); },
     tapHint: () => { if (!P.seen.drag) { P.seen.drag = 1; G.save(); } toast('Zieh das Teil mit dem Finger auf den leuchtenden Platz', '👆'); },
     subDone: (n) => toast(`${n} fertig – wird aufgesetzt!`, '🧩'),
   });
@@ -382,6 +409,11 @@ function updHud() {
   $('#tlabel', hud).textContent = b.subName ? `Unterbau: ${b.subName}` : 'Teile für diesen Schritt';
   hud.classList.toggle('subm', !!b.subName);
   $('#bpbar', hud).style.width = (done / tot * 100) + '%';
+  // Teile-Zähler: verbaut / gesamt (inkl. Figurenteile), kurzer Puls beim Hochzählen, golden bei 100 %
+  const bc = $('#bcount', hud), bn = $('#bcn', hud);
+  if (bc && bn) { const shown = +bn.dataset.n || 0; bn.textContent = fmt(done); bn.dataset.n = done; $('#bcount', hud).lastChild.textContent = ' / ' + fmt(tot);
+    if (done > shown) { bc.classList.remove('pulse'); void bc.offsetWidth; bc.classList.add('pulse'); }
+    bc.classList.toggle('gold', done >= tot); }
   if (bowls && !activeRip && b.cur) {
     bowls.sync(restOfBag(b));
     // Teile-Leiste passend zu den Schälchen einfärben
@@ -461,7 +493,7 @@ function levelUp(lv) {
   const l = layer(`<div class="panel lvup"><div class="ph">Level ${lv}!</div><div class="lvbig">${lv}</div><p>+${50 + lv * 10} Münzen</p>
     ${opened.length ? `<p class="new">Neue Serie im Shop: ${opened.map((s) => s.ic + ' <b>' + s.n + '</b>').join(', ')}</p>` : ''}
     <button class="btn y" data-back data-nav data-default>Super!</button></div>`, 'modal');
-  $('[data-back]', l).onclick = () => { closeLayer(l); refreshTop(); };
+  $('[data-back]', l).onclick = () => { closeLayer(l); refreshTop(); setTimeout(checkMasterGift, 300); };
   confetti();
 }
 function confetti() {
@@ -505,11 +537,19 @@ function seriesDetail(sid) {
       const lab = { done: '✓ Gebaut', building: '▶ Weiterbauen', owned: '📦 Im Karton', next: '★ Als Nächstes', locked: s.special ? '🏆 Event' : (open ? G.price(st.id) + ' 🪙' : '🔒') }[ss];
       return `<button class="gcard ${ss}" data-id="${st.id}" data-nav><div class="gimg" data-thumb="${st.id}" data-dark="${ss === 'done' || ss === 'owned' || ss === 'building' || ss === 'next' || open ? '0' : '1'}"></div>
         <span class="rar r-${G.rarity(st.id)}">${G.rarity(st.id)}</span><b>${st.n}</b><small>${G.parts(st.id)} Teile</small><em>${lab}</em></button>`;
-    }).join('')}</div></div>`, 'sheetL');
+    }).join('')}${s.master ? masterTile(s, pr) : ''}</div></div>`, 'sheetL');
   fillThumbs(l);
   $('[data-back]', l).onclick = () => closeLayer(l);
+  const mg = $('#mgift', l); if (mg) mg.onclick = (e) => { e.stopPropagation(); ui.querySelectorAll('.layer').forEach((x) => x.remove()); masterGift(sid); };
   const sg = $('#sgot', l); if (sg) sg.onclick = () => { if (G.claimSeries(sid)) { SFX.coin(); confetti(); toast('Serie komplett! +500', '👑'); closeLayer(l); seriesDetail(sid); refreshTop(); } };
-  l.querySelectorAll('.gcard').forEach((b) => b.onclick = () => { SFX.tap(); setInfo(b.dataset.id); });
+  l.querySelectorAll('.gcard:not(#mgift)').forEach((b) => b.onclick = () => { SFX.tap(); setInfo(b.dataset.id); });
+}
+/** Kachel für das Master-Set: gesperrt mit Fortschritt und verschwommener Silhouette, sonst wie ein normales Set */
+function masterTile(s, pr) {
+  const id = s.master, st = SET[id];
+  if (G.masterUnlocked(s.id)) { const ss = setState(id); return `<button class="gcard master ${ss}" data-id="${id}" data-nav><div class="gimg" data-thumb="${id}"></div><span class="rar r-UR">MASTER</span><b>${st.n}</b><small>${G.parts(id)} Teile</small><em>${{ done: '✓ Gebaut', building: '▶ Weiterbauen', owned: '🎁 Geschenk – bauen!' }[ss] || '🎁 Geschenk'}</em></button>`; }
+  const ready = pr.n >= pr.of;
+  return `<button class="gcard master mlocked" ${ready ? 'id="mgift"' : `data-id="${id}"`} data-nav><div class="gimg blur" data-thumb="${id}" data-dark="1"></div><span class="rar r-UR">MASTER</span><b>Master-Set ???</b><small>${G.parts(id)} Teile</small><em>${ready ? '🎁 Geschenk öffnen!' : `🔒 ${pr.n}/${pr.of} gebaut`}</em></button>`;
 }
 /** Set-Infokarte mit passenden Aktionen */
 function setInfo(id) {
@@ -518,13 +558,15 @@ function setInfo(id) {
   let act = '';
   if (ss === 'done') act = `<button class="btn" id="view" data-nav>Ansehen</button><button class="btn y" id="go" data-nav data-default>Nochmal bauen</button>`;
   else if (ss === 'owned' || ss === 'next' || ss === 'building') act = `<button class="btn y" id="go" data-nav data-default>${ss === 'building' ? 'Weiterbauen' : 'Jetzt bauen'}</button>`;
+  else if (st.master) act = `<p class="hint">🎁 Bau alle ${sr.sets.length} Sets der Serie „${sr.n}“ – dann bekommst du dieses Master-Set geschenkt (${G.seriesProgress(sr.id).n}/${sr.sets.length} gebaut).</p>`;
   else if (sr.special) act = `<p class="hint">Gibt es als Belohnung in Events.</p>`;
   else if (open) act = `<button class="btn y" id="buy" data-nav data-default ${P.coins < pr ? 'disabled' : ''}>Kaufen · ${fmt(pr)} 🪙</button>`;
   else act = `<p class="hint">🔒 Serie öffnet ab Level ${G.SERIES_LVL[st.s]} – oder warte, bis das Set in deiner Karriere dran ist.</p>`;
-  const l = layer(`<div class="panel sinfo">${boxCard(id, { cls: 'big' + (ss === 'locked' && !open ? ' shadowed' : '') })}
+  const hide = st.master && ss === 'locked';
+  const l = layer(`<div class="panel sinfo">${boxCard(id, { cls: 'big' + ((ss === 'locked' && !open) || hide ? ' shadowed' : '') + (hide ? ' mblur' : '') })}
     <p class="so">${st.o}</p><div class="fact sm"><b>Wusstest du?</b><p>${st.f}</p></div>
     <div class="row">${act}</div><button class="x" data-back aria-label="Schließen">✕</button></div>`, 'modal');
-  l.querySelectorAll('[data-thumb]').forEach((d) => { d.dataset.dark = ss === 'locked' && !open ? '1' : '0'; });
+  l.querySelectorAll('[data-thumb]').forEach((d) => { d.dataset.dark = (ss === 'locked' && !open) || hide ? '1' : '0'; });
   fillThumbs(l);
   $('[data-back]', l).onclick = () => closeLayer(l);
   const go = $('#go', l); if (go) go.onclick = () => { ui.querySelectorAll('.layer').forEach((x) => x.remove()); openBox(id); };
@@ -538,7 +580,7 @@ function setInfo(id) {
 
 /* ================= SHOP ================= */
 function shop() {
-  const pool = SETS.filter((s) => !s.edition && G.seriesOpen(s.s) && !P.done[s.id] && !P.owned[s.id] && G.nextCareer() !== s.id);
+  const pool = SETS.filter((s) => !s.edition && !s.master && G.seriesOpen(s.s) && !P.done[s.id] && !P.owned[s.id] && G.nextCareer() !== s.id);
   // Tagesangebote: 3 Sets mit Rabatt
   const d = G.today(); let hs = 0; for (const c of d) hs = (hs * 31 + c.charCodeAt(0)) >>> 0;
   const deals = pool.length ? [0, 1, 2].map((i) => pool[(hs + i * 7919) % pool.length]).filter((v, i, a) => a.indexOf(v) === i) : [];

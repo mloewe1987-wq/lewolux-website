@@ -8,7 +8,7 @@ function fresh() {
   return { v: 1, name: 'Baumeister', av: 0, lvl: 1, xp: 0, coins: 120, career: 0, owned: {}, done: {}, build: null, display: null,
     stats: { parts: 0, sets: 0, time: 0 }, daily: {}, spinAt: 0, login: { day: 0, last: '' }, puzzle: { n: 0, pieces: 0, done: 0 },
     pass: { season: seasonId(), stars: 0, got: [] }, week: { id: weekId(), n: 0, got: false }, seriesGot: {}, ach: {},
-    set: { sfx: true, music: true, easy: false }, creations: [], seen: {} };
+    set: { sfx: true, music: true, easy: false }, creations: [], seen: {}, masterGot: {} };
 }
 function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return Object.assign(fresh(), s); } catch (e) { /* */ }
@@ -27,8 +27,8 @@ export const rewardCoins = (id) => Math.round(parts(id) * 0.55 + 15);
 export const xpNeed = (l) => 120 + (l - 1) * 90;
 
 /* Karriere: alle normalen Sets nach Größe, kleine zuerst (Serien gemischt) */
-export const CAREER = SETS.filter((s) => !s.edition).slice().sort((a, b) => (parts(a.id) + (hash(a.id) % 40)) - (parts(b.id) + (hash(b.id) % 40))).map((s) => s.id);
-export const SERIES_LVL = { kueste: 1, newyork: 1, winter: 1, hof: 2, zimmer: 2, autos: 3, garten: 3, bahn: 4, burg: 5, weltraum: 6, meer: 7, dinos: 8, welt: 9, editionen: 99 };
+export const CAREER = SETS.filter((s) => !s.edition && !s.master).slice().sort((a, b) => (parts(a.id) + (hash(a.id) % 40)) - (parts(b.id) + (hash(b.id) % 40))).map((s) => s.id);
+export const SERIES_LVL = { kueste: 1, newyork: 1, winter: 1, hof: 2, zimmer: 2, autos: 3, garten: 3, bahn: 4, burg: 5, weltraum: 6, meer: 7, dinos: 8, welt: 9, anime: 3, editionen: 99 };
 export const seriesOpen = (sid) => P.lvl >= (SERIES_LVL[sid] || 1);
 export const nextCareer = () => CAREER[Math.min(P.career, CAREER.length - 1)];
 
@@ -92,8 +92,8 @@ export function grant(r) {
 export function dailyFree() {
   const d = today();
   if (P.daily.d !== d) {
-    const pool = SETS.filter((s) => !s.edition && parts(s.id) < 260 && !P.done[s.id] && !P.owned[s.id]);
-    const src = pool.length ? pool : SETS.filter((s) => !s.edition);
+    const pool = SETS.filter((s) => !s.edition && !s.master && parts(s.id) < 260 && !P.done[s.id] && !P.owned[s.id]);
+    const src = pool.length ? pool : SETS.filter((s) => !s.edition && !s.master);
     P.daily = { d, id: src[hash(d) % src.length].id, got: false }; save();
   }
   return P.daily;
@@ -131,7 +131,7 @@ export function spin() {
   i = Math.min(i, WHEEL.length - 1);
   const w = WHEEL[i]; P.spinAt = Date.now();
   let setId = null;
-  if (w.t === 'joker') { const pool = SETS.filter((s) => !s.edition && !P.done[s.id] && !P.owned[s.id] && parts(s.id) < 300); setId = pool.length ? pool[Math.floor(Math.random() * pool.length)].id : null; if (setId) P.owned[setId] = 1; else P.coins += 300; }
+  if (w.t === 'joker') { const pool = SETS.filter((s) => !s.edition && !s.master && !P.done[s.id] && !P.owned[s.id] && parts(s.id) < 300); setId = pool.length ? pool[Math.floor(Math.random() * pool.length)].id : null; if (setId) P.owned[setId] = 1; else P.coins += 300; }
   else grant(w);
   save();
   return { i, w, setId };
@@ -143,7 +143,7 @@ export const puzzleReward = () => PUZZLES[P.puzzle.n % PUZZLES.length];
 export function claimPuzzle() { if (P.puzzle.pieces < 9) return null; const id = puzzleReward(); P.puzzle.pieces = 0; P.puzzle.n++; if (!P.done[id]) P.owned[id] = 1; P.coins += 200; save(); return id; }
 
 /* ---------- Wochen-Event ---------- */
-const WEEK_SERIES = ['burg', 'kueste', 'hof', 'autos', 'garten', 'bahn', 'zimmer', 'weltraum', 'meer', 'dinos', 'newyork', 'welt', 'winter'];
+const WEEK_SERIES = ['burg', 'kueste', 'hof', 'autos', 'garten', 'bahn', 'zimmer', 'weltraum', 'meer', 'dinos', 'newyork', 'welt', 'winter', 'anime'];
 export function weekTask() {
   const id = weekId();
   if (P.week.id !== id) P.week = { id, n: 0, got: false };
@@ -158,6 +158,18 @@ export function claimWeek() { const w = weekTask(); if (w.got || w.n < w.need) r
 /* ---------- Serien-Belohnung ---------- */
 export function seriesProgress(sid) { const s = SERIES.find((x) => x.id === sid); const n = s.sets.filter((x) => P.done[x.id]).length; return { n, of: s.sets.length }; }
 export function claimSeries(sid) { const pr = seriesProgress(sid); if (pr.n < pr.of || P.seriesGot[sid]) return null; P.seriesGot[sid] = 1; P.coins += 500; addXp(400); save(); return true; }
+
+/* ---------- Master-Sets: alle Sets einer Serie gebaut → großes Bauprojekt als Geschenk ---------- */
+export const masterOf = (sid) => { const s = SERIES.find((x) => x.id === sid); return s && s.master ? s.master : null; };
+export const masterUnlocked = (sid) => !!(P.masterGot && P.masterGot[sid]);
+/** Serien, deren Master-Geschenk bereitliegt (alle Sets gebaut, noch nicht geöffnet) */
+export function masterPending() { return SERIES.filter((s) => s.master && !masterUnlocked(s.id) && s.sets.every((x) => P.done[x.id])).map((s) => s.id); }
+export function claimMaster(sid) {
+  if (!masterPending().includes(sid)) return null;
+  P.masterGot = P.masterGot || {}; P.masterGot[sid] = 1;
+  const id = masterOf(sid); if (!P.done[id]) P.owned[id] = 1;
+  save(); return id;
+}
 
 /* ---------- Erfolge ---------- */
 export const ACH = [

@@ -65,7 +65,7 @@ export class Vox {
   /** Sonderteil hinzufügen, belegt Zellen */
   part(t, x, z, y, c, o = {}) {
     const p = { t, x, z, y, c, w: o.w || 1, d: o.d || 1, h: o.h ?? 3, r: o.r || 0 };
-    if (o.c2) p.c2 = o.c2; if (o.c3) p.c3 = o.c3; if (this.curSub) p.sub = this.curSub;
+    if (o.c2) p.c2 = o.c2; if (o.c3) p.c3 = o.c3; if (o.c4) p.c4 = o.c4; if (o.v) p.v = o.v; if (this.curSub) p.sub = this.curSub;
     const fw = p.r % 2 ? p.d : p.w, fd = p.r % 2 ? p.w : p.d;
     if (!o.free) for (let i = 0; i < fw; i++) for (let j = 0; j < fd; j++) for (let k = 0; k < Math.max(1, Math.round(p.h)); k++) {
       this.cells.delete(this.k(x + i, y + k, z + j));
@@ -134,6 +134,7 @@ export class Vox {
    * wenn sie nur als „Tropfen“ unter einem getragenen Teil hängen. So liegt jedes Teil wie beim echten Bauen auf. */
   toParts() {
     this.fixLog = { del: 0, pil: 0 };
+    this.settleFigures();
     let parts = this.decompose();
     for (let it = 0; it < (globalThis.KW_NOFIX ? 0 : 40); it++) {
       const bad = unsupportedCells(parts);
@@ -142,6 +143,33 @@ export class Vox {
       parts = this.decompose();
     }
     return parts;
+  }
+  /** Figuren, die in Steinen/Teilen stecken würden, ein Stück zur Seite stellen (nächster freier Platz mit Halt darunter) */
+  settleFigures() {
+    const FT = { fl: 1, ft: 1, fh: 1, fr: 1, al: 1, at: 1, ah: 1, ar: 1 }, SOFT = { flower: 1, plant: 1, bush: 1, leaf: 1, sail: 1, flag: 1, umbrella: 1 };
+    const groups = new Map();
+    for (const p of this.parts) if (FT[p.t]) { const k = p.x + ',' + p.z + ',' + (p.t[0]); let g = groups.get(k); if (!g) groups.set(k, (g = [])); g.push(p); }
+    const others = this.parts.filter((p) => !FT[p.t] && !SOFT[p.t]);
+    const box = (p) => { const fw = p.r % 2 ? p.d : p.w, fd = p.r % 2 ? p.w : p.d; return [p.x, p.z, p.x + fw, p.z + fd, p.y, p.y + p.h]; };
+    for (const g of groups.values()) {
+      const legs = g.find((p) => p.t === 'fl' || p.t === 'al'); if (!legs) continue;
+      const y0 = Math.min(...g.map((p) => p.y)), y1 = Math.max(...g.map((p) => p.y + p.h));
+      const [bx0, bz0, bx1, bz1] = box(legs);
+      const free = (dx, dz, dy = 0) => {
+        const Y0 = y0 + dy, Y1 = y1 + dy;
+        for (let x = Math.floor(bx0 + dx + 0.01); x < Math.ceil(bx1 + dx - 0.01); x++) for (let z = Math.floor(bz0 + dz + 0.01); z < Math.ceil(bz1 + dz - 0.01); z++) for (let y = Y0; y < Y1; y++) if (this.cells.has(this.k(x, y, z))) return false;
+        for (const q of others) { const [a, b, c, d, e, f] = box(q); if (e < Y1 && f > Y0 && a < bx1 + dx - 0.05 && c > bx0 + dx + 0.05 && b < bz1 + dz - 0.05 && d > bz0 + dz + 0.05) return false; }
+        if (Y0 <= 0) return true;
+        for (let x = Math.floor(bx0 + dx + 0.01); x < Math.ceil(bx1 + dx - 0.01); x++) for (let z = Math.floor(bz0 + dz + 0.01); z < Math.ceil(bz1 + dz - 0.01); z++) { const k = this.k(x, Y0 - 1, z); if (this.cells.has(k)) { this.tile.delete(k); return true; } }
+        return false;
+      };
+      if (free(0, 0)) continue;
+      const up = [1, 2, 3].find((dy) => free(0, 0, dy));
+      if (up) { g.forEach((p) => { p.y += up; }); (globalThis.KW_SETTLE || []).push('hoch'); continue; }
+      const cand = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [2, 0], [-2, 0], [0, 2], [0, -2], [2, 1], [-2, 1], [2, -1], [-2, -1], [3, 0], [-3, 0], [0, 3], [0, -3]];
+      const hit = cand.find(([dx, dz]) => free(dx, dz));
+      if (hit) { g.forEach((p) => { p.x += hit[0]; p.z += hit[1]; }); (globalThis.KW_SETTLE || []).push('seite'); }
+    }
   }
   /** hängende Zellen reparieren: Tropfen löschen, sonst Säule unter die tiefste Zelle */
   fixStatics(bad, parts) {
@@ -356,7 +384,7 @@ export function supportedSet(parts) {
       const nb = new Set(); cellsOf(s, (k) => { const l = grid.get(k); if (l) for (const j of l) if (j !== i && sup.has(j)) nb.add(j); });
       for (const j of nb) {
         const q = S[j], pq = parts[j];
-        if (restsOn(s, q) || ((LATERAL.has(p.t) && q.y0 <= s.y0 + E) || pq.t === 'wheel' || (p.t === 'sail' && pq.t === 'hbar')) && sideTouch(s, q)) { sup.add(i); ch = true; break; }
+        if (restsOn(s, q) || ((LATERAL.has(p.t) && q.y0 <= s.y0 + E) || WSUP.has(pq.t) || (p.t === 'sail' && pq.t === 'hbar')) && sideTouch(s, q)) { sup.add(i); ch = true; break; }
       }
     }
     if (!ch) break;
@@ -374,7 +402,10 @@ export function sideTouch(a, b) { return Math.min(a.y1, b.y1) - Math.max(a.y0, b
 // runde Teile: Kreis; Höhe in Platten. top/bot = Radius der Auflagefläche oben/unten
 const CIRC = { round: 1, cone: 1, dome: 1, lantern: 1, rtile: 1, barrel: 1, leaf: 1, bar: 1, lamp: 1, flower: 1, plant: 1, bush: 1, roomlamp: 1, umbrella: 1, dish: 1, flag: 1 };
 /** seitlich befestigte Teile (Fenster, Türen, Leitern, Fahnen, Stangen …) */
-export const LATERAL = new Set(['door', 'window', 'ladder', 'wheel', 'flag', 'rotor', 'sail', 'hbar', 'lattice', 'fence', 'barrel']);
+/** Räder: Achse (Halter + Stab) → Felge → Reifen; wer seitlich an Achse/Reifen anliegt, ist gehalten (Fahrgestell) */
+export const WH = new Set(['wheel', 'axle', 'rim', 'tire']);
+const WSUP = new Set(['wheel', 'axle', 'tire']);
+export const LATERAL = new Set(['door', 'window', 'ladder', 'wheel', 'rim', 'tire', 'flag', 'rotor', 'sail', 'hbar', 'lattice', 'fence', 'barrel']);
 export function pshape(p) {
   const fw = p.r % 2 ? p.d : p.w, fd = p.r % 2 ? p.w : p.d, cx = p.x + fw / 2, cz = p.z + fd / 2, t = p.t;
   const s = { cx, cz, x0: p.x, x1: p.x + fw, z0: p.z, z1: p.z + fd, y0: p.y, y1: p.y + p.h, top: p.y + p.h };
@@ -436,12 +467,15 @@ export function dependencies(parts) {
       if (yo < 0.5) continue;
       const touch = () => ovl(s, 'full', q, 'full', 0.06) > 0.03;
       // Wandteil an tragendem Teil: Träger zuerst
-      if (LATERAL.has(p.t) && p.t !== 'wheel' && !LATERAL.has(pq.t) && q.y0 <= s.y0 + E && touch()) pre[i].add(j);
+      if (p.t === 'rim' && pq.t === 'axle' && touch()) pre[i].add(j);
+      else if (p.t === 'tire' && pq.t === 'rim' && touch()) pre[i].add(j);
+      else if (WH.has(p.t) && WH.has(pq.t)) continue;
+      else if (LATERAL.has(p.t) && p.t !== 'wheel' && !WH.has(p.t) && !LATERAL.has(pq.t) && q.y0 <= s.y0 + E && touch()) pre[i].add(j);
       // Netz/Segel hängt an einer Querstange
       else if (p.t === 'sail' && pq.t === 'hbar' && touch()) pre[i].add(j);
       // Rad mit Achse: Rad zuerst, dann das Fahrgestell daran
-      else if (pq.t === 'wheel' && p.t !== 'wheel' && q.y0 <= s.y0 + E && touch()) pre[i].add(j);
-      else if (p.t === 'wheel' && !LATERAL.has(pq.t) && q.y0 < s.y0 - E && touch()) pre[i].add(j);
+      else if (WH.has(pq.t) && !WH.has(p.t) && q.y0 <= s.y0 + E && touch()) pre[i].add(j);
+      else if ((p.t === 'wheel' || p.t === 'axle') && !LATERAL.has(pq.t) && q.y0 < s.y0 - E && touch()) pre[i].add(j);
     }
   }
   return pre;
@@ -504,13 +538,15 @@ export function planSteps(parts) {
   const flush = () => { if (cur.length) { cur.sub = curS || null; steps.push(cur); } cur = []; curIdx = new Set(); };
   for (const { p, s } of seq) {
     const i = idx.get(p), dep = [...pre[i]].some((j) => curIdx.has(j));
-    if (cur.length && (s !== curS || dep || cur.length >= per || (p.y !== curY && cur.length >= 2) || p.y - curY > 3)) flush();
+    // Teile eines Schritts liegen nah beieinander (Kamera kann den Platz zeigen)
+    const far = total >= 2500 && cur.length && Math.abs(p.x - cur[0].x) + Math.abs(p.z - cur[0].z) > 12;
+    if (cur.length && (s !== curS || dep || far || cur.length >= per || (p.y !== curY && cur.length >= 2) || p.y - curY > 3)) flush();
     if (!cur.length) { curY = p.y; curS = s; }
     cur.push(p); curIdx.add(i);
   }
   flush();
   // Tüten (nie mitten in einem Unterbau trennen)
-  const bagCount = Math.max(1, Math.min(12, Math.round(total / (total < 120 ? 40 : total < 400 ? 70 : 110))));
+  const bagCount = Math.max(1, Math.min(total >= 1800 ? 24 : 12, Math.round(total / (total < 120 ? 40 : total < 400 ? 70 : 110))));
   const target = total / bagCount;
   const bags = []; let acc = 0, bag = [];
   steps.forEach((s, si) => {
@@ -519,6 +555,14 @@ export function planSteps(parts) {
     if (!inSub && acc >= target * (bags.length + 1) && bags.length < bagCount - 1) { bags.push(bag); bag = []; }
   });
   if (bag.length) bags.push(bag);
+  // Mindestgröße: Tüten mit zu wenigen Teilen (z. B. nur 2 Scheinwerfer) mit dem Nachbarn zusammenlegen – nie mitten in einem Unterbau
+  const MIN = total < 60 ? 0 : Math.min(20, Math.floor(total / 4));
+  const cnt = (b) => b.reduce((a, s) => a + s.length, 0);
+  for (let i = 0; i < bags.length && bags.length > 1; i++) {
+    if (cnt(bags[i]) >= MIN) continue;
+    const j = i === 0 ? 1 : (i === bags.length - 1 || cnt(bags[i - 1]) <= cnt(bags[i + 1]) ? i - 1 : i + 1);
+    const a = Math.min(i, j); bags.splice(a, 2, bags[a].concat(bags[a + 1])); i = -1;
+  }
   return { steps, bags, total };
 }
 
