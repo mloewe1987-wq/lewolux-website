@@ -104,7 +104,7 @@ img.th.dark.ok { opacity: .9; }
 .ph { font-size: 26px; margin: -2px 0 10px; color: var(--wood2); padding: 0 36px; text-wrap: balance; line-height: 1.1; }
 .panel p { margin: 8px 0; font-size: 15px; line-height: 1.35; font-weight: 600; }
 .panel p b { font-weight: 900; }
-.btn { background: #fff; border-radius: 16px; padding: 12px 18px; font-size: 16px; box-shadow: 0 4px 0 #cdb58e, 0 6px 12px rgba(0, 0, 0, .12); min-height: 48px; }
+.btn { background: #fff; border-radius: 16px; padding: 12px 18px; font-size: 16px; box-shadow: 0 4px 0 #cdb58e, 0 6px 12px rgba(0, 0, 0, .12); min-height: 48px; color: var(--ink); }
 .btn.y { background: linear-gradient(180deg, #ffd84a, var(--y)); box-shadow: 0 4px 0 #a86f00, 0 6px 14px rgba(120, 80, 0, .3); color: #4a2d00; }
 .btn.red { background: #ffe1dd; color: #a01a10; box-shadow: 0 4px 0 #e0a59e; }
 .btn.sm { padding: 6px 12px; min-height: 36px; font-size: 14px; }
