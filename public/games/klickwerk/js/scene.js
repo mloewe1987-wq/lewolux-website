@@ -69,8 +69,13 @@ export function initScene(canvas) {
   plinth.receiveShadow = true; plinth.castShadow = true; plinth.visible = false; scene.add(plinth);
 
   const root = new THREE.Group(); scene.add(root);
+  // Overlay-Szene (z. B. Schalen-Ablage am Bildrand): wird nach dem Modell mit frischem Tiefenpuffer gezeichnet,
+  // eigenes Licht relativ zur Kamera, kein Schnitt, keine Schatten
+  const hud = new THREE.Scene(); hud.environment = scene.environment;
+  hud.add(new THREE.HemisphereLight(0xfff4e0, 0x6b4a2e, 0.7));
+  const hudSun = new THREE.DirectionalLight(0xfff0d8, 2.1); hud.add(hudSun); hud.add(hudSun.target);
 
-  Object.assign(S, { renderer, scene, camera, sun, root, table, matM, plinth,
+  Object.assign(S, { renderer, scene, camera, sun, root, table, matM, plinth, hud, hudSun, lateTickers: new Set(),
     cut: { on: false, y: 1e4, tY: 1e4, plane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e4) },
     orbit: { theta: 0.75, phi: 1.02, dist: 40, tTheta: 0.75, tPhi: 1.02, tDist: 40, target: new THREE.Vector3(), tTarget: new THREE.Vector3(), auto: 0, minD: 6, maxD: 160 },
     tickers: new Set(), w: 1, h: 1, frameSize: 20, vs: { cur: 0, tgt: 0, applied: 0 } });
@@ -83,9 +88,21 @@ export function initScene(canvas) {
     const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = Math.max(last, now);
     for (const f of S.tickers) f(dt, now);
     updateCamera(dt);
+    for (const f of S.lateTickers) f(dt, now);
     renderer.render(scene, camera);
+    if (hud.children.length > 3) renderHud();
   });
   return S;
+}
+const _hv = new THREE.Vector3();
+function renderHud() {
+  const r = S.renderer, cam = S.camera, cp = r.clippingPlanes, au = r.autoClear, su = r.shadowMap.autoUpdate;
+  // Licht von oben-links-vorn, bezogen auf die Kamera (gleichbleibende Optik beim Drehen)
+  S.hudSun.position.copy(_hv.set(-6, 9, 8).applyQuaternion(cam.quaternion).add(cam.position).addScaledVector(cam.getWorldDirection(_hv.clone()), 4));
+  S.hudSun.target.position.copy(cam.position).addScaledVector(cam.getWorldDirection(_hv), 12); S.hudSun.target.updateMatrixWorld();
+  r.autoClear = false; r.clippingPlanes = []; r.shadowMap.autoUpdate = false;
+  r.clearDepth(); r.render(S.hud, cam);
+  r.autoClear = au; r.clippingPlanes = cp; r.shadowMap.autoUpdate = su;
 }
 export function resize() {
   const w = innerWidth, h = innerHeight; S.w = w; S.h = h;

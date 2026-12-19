@@ -281,6 +281,20 @@ function restOfBag(b) {
   }
   return out;
 }
+/** freier Bildbereich für die Schälchen (Pixel): unter der Kopfleiste, über der Teile-Leiste (Handy) */
+let viewCache = null;
+function bowlView() {
+  const now = performance.now();
+  if (viewCache && now - viewCache.t < 250 && viewCache.w === S.w && viewCache.h === S.h) return viewCache.r;
+  const r = { left: 0, right: S.w, top: 0, bottom: S.h };
+  if (hud) {
+    const bh = $('.bh', hud); if (bh) r.top = bh.getBoundingClientRect().bottom;
+    const tw = $('.trayw', hud);
+    if (tw && !WIDE.matches) { const tr = tw.getBoundingClientRect(); if (tr.height > 0 && tr.top > S.h * 0.5) r.bottom = tr.top; }
+  }
+  viewCache = { t: now, w: S.w, h: S.h, r };
+  return r;
+}
 /** Tüten, die auf dem Platz der Schälchen liegen, rutschen weiter nach links */
 function avoidBowls(animate) {
   if (!bowls) return;
@@ -303,6 +317,10 @@ function makeBowls(b, parts) {
   // Hochformat (Handy): schmaler, dafür mehrere Reihen – sonst ragen die äußeren Schalen links/rechts aus dem Bild
   const bb = b.m.bb, wide = Math.max(bb.x1 - bb.x0, 8) + 6, nb = new Bowls(parts, bowlAnchor(bb), S.camera.aspect < 1 ? Math.min(wide, 11) : wide);
   nb.selFn = () => (builder === b && b.selKey && !activeRip ? b.selKey.split(':')[3] : null);
+  // Ablage am Bildrand: nur beim Bauen (nicht während eine Tüte aufgerissen wird); freier Bereich zwischen Kopfleiste und Teile-Leiste
+  nb.dockOK = () => builder === b && T.screen === 'build' && !activeRip;
+  nb.view = bowlView;
+  nb.occ = () => (builder === b ? b.occUpdate() : null);
   return nb;
 }
 
@@ -381,7 +399,9 @@ function bowlKey(b, bw) {
 
 let bowlDrag = null;
 addEventListener('pointerdown', (e) => {
-  if (e.pointerType !== 'mouse' || e.button !== 0 || e.target !== cv || T.screen !== 'build' || !builder || activeRip || builder.waiting || builder.drag) return;
+  if (e.button !== 0 || e.target !== cv || T.screen !== 'build' || !builder || activeRip || builder.waiting || builder.drag) return;
+  // Touch: nur aus der Ablage am Bildrand (dort wird nicht gedreht); Maus: immer
+  if (e.pointerType !== 'mouse' && !(bowls && bowls.dock.t > 0.5)) return;
   const bw = bowlAt(e.clientX, e.clientY); if (!bw) return;
   const k = bowlKey(builder, bw);
   if (!k) { if (bw.left > 0) toast('Diese Farbe brauchst du erst später', '🥣'); return; }
