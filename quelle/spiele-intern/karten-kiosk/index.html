@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#a87848">
+<title>Karten-Kiosk | Lewolux Kids</title>
+<meta name="description" content="Handyspiel für Kinder: ein kleiner Fußballkarten-Laden im Knetfiguren-Stil. Regal auffüllen, Kunden bedienen, Päckchen aufreißen, Karten im Album sammeln, Doppelte verkaufen oder tauschen und den Laden ausbauen. Shop-Simulator und Sammelkarten-Spiel.">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<div id="probe"></div>
+<div id="fond"></div>
+<div id="buehne">
+  <div id="laden"></div>
+  <div id="hud">
+    <div id="geld" class="tafel"><b id="geldZahl">0</b></div>
+    <button id="stufe" class="tafel" data-f="stufe" aria-label="Laden-Stufe"><span id="stufeStern"><b id="stufeZahl">1</b></span><i id="balken"><u id="balkenVoll"></u></i></button>
+    <button id="geschenk" class="rund" data-f="geschenk" aria-label="Tagesgeschenk" hidden></button>
+    <button id="zahnrad" class="rund" data-f="zahnrad" aria-label="Einstellungen"><svg viewBox="0 0 48 48" width="34"><path fill="#6b4526" d="M20 3h8l1.500 6 4.500 1.900 5.300-3.200 5.600 5.600-3.200 5.300L43.600 23l1.400 1v5l-6.500 2-1.900 4.500 3.200 5.300-5.600 5.600-5.300-3.200L24.500 45h-5L18 38.500 13.500 36.600l-5.300 3.200-5.600-5.600 3.200-5.300L4 24.500 3 20l6-1.500L10.900 14 7.700 8.700l5.600-5.600L18.500 6z"/><circle cx="24" cy="24" r="8" fill="#e6c594"/></svg></button>
+  </div>
+  <div id="leiste"></div>
+  <div id="blaetter"></div>
+  <canvas id="fx"></canvas>
+  <div id="flug"></div>
+  <div id="banner"></div>
+  <div id="hand"></div>
+  <div id="start"><h1>Karten-<br>Kiosk</h1><button id="los" data-f="los" aria-label="Spielen" disabled><svg viewBox="0 0 100 100" width="100%"><path d="M36 24L78 50L36 76Z" fill="#fff8e4" stroke="#fff8e4" stroke-width="10" stroke-linejoin="round"/></svg></button></div>
+</div>
+<noscript>Bitte JavaScript einschalten.</noscript>
+<script>
+// Ein Baustein lädt nicht (kein Netz): großer Knopf statt ewig grauem Startknopf
+function kkFehler() {
+  if (document.getElementById('netz')) return; var d = document.createElement('div'); d.id = 'netz';
+  d.innerHTML = '<p>Kein Internet?<br>Gleich nochmal!</p><button id="nochmal" aria-label="Nochmal laden">↻</button>'; document.body.appendChild(d);
+  document.getElementById('nochmal').onclick = function () { location.reload(); };
+}
+</script>
+<script type="module" src="app.js" onerror="kkFehler()"></script>
+</body>
+</html>

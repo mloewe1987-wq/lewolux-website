@@ -1,6 +1,17 @@
 # Inhalte der Website: Spiele, Software, FAQ
 # ratio = Seitenverhältnis des Spiels im Browser (RPG Maker MZ Standard: 816/624). Hochkant-Spiele z. B. 9/16.
 GAMES = [
+ dict(id="karten-kiosk", group="kinder", orient="any", ratio="16/9", scene="kritzel", demo="none", accent="#f0b429", src="spiele-intern/karten-kiosk", nodl=True,
+  title="Karten-Kiosk", short="Karten-Kiosk", tagline="Dein eigener Laden für lustige Fußballkarten!",
+  desc="Kinderspiel ohne Werbung: Führe deinen eigenen Fußballkarten-Laden im Knet-Look. Fülle das Regal auf, gib den Kunden das richtige Päckchen und reiß selbst Päckchen auf. Sammle 200 lustige Karten von zehn verrückten Teams, verkaufe Doppelte in der Vitrine und baue deinen Laden aus. Einfach mit einem Finger, fast ohne Lesen spielbar.",
+  genres=["Kinder","Laden","Sammelkarten"], cats="family", status="Neu",
+  plats=["web","mobile"], tech=["HTML5","Web Audio"],
+  story="Im Karten-Kiosk stehen die Kinder Schlange: Alle wollen Päckchen mit lustigen Fußballkarten! Du füllst das Regal, bedienst deine Kunden und sammelst selbst mit. Finde die Bolzplatz-Bande, Tierische Kicker, Piraten, Monster, Roboter und viele mehr, bis dein Album voll ist.",
+  controls=[["Regal füllen","Leeres Fach antippen"],["Kunden bedienen","Denkblase anschauen und das passende Päckchen antippen"],["Päckchen aufreißen","Mit dem Finger darüber wischen"]],
+  features=["200 Karten von 10 Teams in fünf Seltenheiten, dazu geheime epische Karten","Päckchen aufreißen mit Garantie auf seltene Karten","Vitrine zum Verkaufen und Tauschtisch für Doppelte","Laden ausbauen: neue Teams, mehr Platz, Deko und ein Roboter als Helfer","Nur ganze Münzen und kleine Zahlen, kein Verlieren und kein Zeitdruck","Seite für Eltern, ohne Werbung und ohne echtes Geld"],
+  shots=["Der Karten-Kiosk mit Kunden","Das Album mit lustigen Fußballern","Eine seltene Karte im Päckchen"],
+  reel=["Family","Verkaufen, sammeln, tauschen","Dein eigener Kartenladen."],
+  download=dict(file="downloads/karten-kiosk.html", format="Online im Browser spielen, kein Download nötig")),
  dict(id="tortenschlacht", group="kinder", orient="any", ratio="16/9", scene="kritzel", demo="none", accent="#ff8a5c", src="spiele-intern/tortenschlacht", nodl=True,
   title="Tortenschlacht durch die Zeit", short="Tortenschlacht", tagline="Sahne statt Schwerter: eine Zeitreise voller Torten!",
   desc="Kinderspiel ohne Werbung: Schick deine Bande los und sahne die frechen Waschbären mit Torten, Kissen und Seifenblasen ein. Reise durch 10 Zeitalter von der Dino-Zeit bis in den Weltraum, mach deine Figuren in der Werkstatt stärker und zieh deinem Kind lustige Hüte, Brillen und Umhänge an. Alles vorgelesen.",
@@ -363,6 +374,12 @@ DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2
 
 # SEO: Seitentitel (max. ~60 Zeichen), Meta-Beschreibung (~150 Zeichen), Langtext für die Spielseite
 SEO = {
+ "karten-kiosk": dict(
+  title="Karten-Kiosk – Fußballkarten-Spiel für Kinder kostenlos",
+  meta="Karten-Kiosk: Kinder führen einen Laden für Fußballkarten, reißen Päckchen auf und sammeln 200 lustige Karten. Ohne Werbung, kostenlos im Browser, ab 5.",
+  long=["<strong>Karten-Kiosk</strong> ist ein einfaches Laden-Spiel für Kinder ab 5 Jahren aus <strong>Lewolux Kids</strong>. Alles sieht aus wie aus Knete gebaut: der Laden, die Kunden und die 200 lustigen Fußballer auf den Karten.",
+        "Ein leeres Fach antippen füllt das Regal auf. Jeder Kunde zeigt in der Denkblase, welches <strong>Päckchen</strong> er möchte. Ein Tipp darauf, und es ist verkauft. Mit den Münzen reißt man selbst Päckchen auf und klebt neue Karten ins <strong>Album</strong>. Doppelte kommen in die <strong>Vitrine</strong> oder auf den <strong>Tauschtisch</strong>.",
+        "Mit jedem zufriedenen Kunden wächst der Laden: neue Teams, größere Fächer, Deko und ein kleiner Roboter, der mithilft. Es gibt nur ganze Münzen und kleine Zahlen, kein Verlieren und keinen Zeitdruck. Alle Karten sind frei erfunden. Kostenlos, ohne Werbung, ohne Käufe, auf Handy, Tablet und PC, auch mit Controller."]),
  "tortenschlacht": dict(
   title="Tortenschlacht durch die Zeit – Kinderspiel kostenlos",
   meta="Tortenschlacht durch die Zeit: Kinder schicken ihre Bande los und sahnen freche Waschbären mit Torte ein. 10 Zeitalter, Verkleiden, ohne Werbung, ab 5.",
@@ -561,6 +578,11 @@ NEWS = [
 # c1/c2 = Farben der Karte, emoji = großes Symbol, age = Altersempfehlung
 # Spiele in dieser Liste werden im Kids-Modus NICHT gesperrt; alle anderen Spiele schon.
 KIDS = [
+ dict(id="karten-kiosk", title="Karten-Kiosk", emoji="🃏", c1="#f0b429", c2="#3f9a3a", age="ab 5 Jahren",
+  line="Verkaufe und sammle lustige Fußballkarten",
+  learn="Zuordnen, Zählen mit kleinen Zahlen, Planen und Sparen",
+  say="Karten-Kiosk! Verkaufe Päckchen und sammle lustige Fußballkarten.",
+  crowd=1),
  dict(id="tortenschlacht", title="Tortenschlacht durch die Zeit", emoji="🎂", c1="#ff8a5c", c2="#ffd45c", age="ab 5 Jahren",
   line="Sahne die frechen Waschbären mit Torte ein",
   learn="Planen und Taktik, Zählen mit Keksen, Ausdauer",
