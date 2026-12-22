@@ -1,11 +1,13 @@
-// Töne: sfx/*.mp3, sonst eigene WebAudio-Klänge. Musik ist ein leises selbst erzeugtes Klimpern.
+// Töne: sfx/*.mp3, sonst eigene WebAudio-Klänge. Musik: sfx/musik.mp3 (selbst erzeugt, musik/bau.py), nahtlose Schleife; bis sie geladen ist, leises Klimpern.
 const DATEIEN = ['kasse', 'muenze1', 'muenze2', 'plopp1', 'plopp2', 'tada1', 'tada2', 'funkel1', 'funkel2', 'wusch', 'boing', 'tipp', 'knack'];
-let AC = null, haupt = null, puffer = {}, an = true, musikAn = true, takt = 0, naechste = 0, timer = 0;
+let AC = null, haupt = null, puffer = {}, an = true, musikAn = true, takt = 0, naechste = 0, timer = 0, mGain = null, mPuffer = null, mQuelle = null, mZiel = 0;
+const MUSIK_LAUT = 0.34, MUSIK_DAUER = 32 * 4 * 60 / 112;   // Lautstärke und genaue Länge der Schleife in Sekunden
 export function start() {
   if (!AC) {
-    try { AC = new (window.AudioContext || window.webkitAudioContext)(); haupt = AC.createGain(); haupt.gain.value = 1; const b = AC.createDynamicsCompressor(); b.threshold.value = -8; b.ratio.value = 8; haupt.connect(b); b.connect(AC.destination); } catch { AC = null; return; }
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); haupt = AC.createGain(); haupt.gain.value = 1.5; mGain = AC.createGain(); mGain.gain.value = 0; const b = AC.createDynamicsCompressor(); b.threshold.value = -8; b.ratio.value = 8; haupt.connect(b); b.connect(AC.destination); mGain.connect(AC.destination); } catch { AC = null; return; }
     DATEIEN.forEach(n => fetch(`sfx/${n}.mp3`).then(r => (r.ok ? r.arrayBuffer() : Promise.reject())).then(b => AC.decodeAudioData(b)).then(d => { puffer[n] = d; }).catch(() => {}));
   }
+  if (!mPuffer) { mPuffer = 'lädt'; fetch('sfx/musik.mp3').then(r => (r.ok ? r.arrayBuffer() : Promise.reject())).then(b => AC.decodeAudioData(b)).then(d => { mPuffer = d; }).catch(() => { mPuffer = 'fehlt'; }); }
   if (AC.state !== 'running' && !document.hidden) AC.resume().catch(() => {});
   if (!timer) timer = setInterval(musik, 120);
 }
@@ -34,9 +36,15 @@ export function fanfare(s) {
 }
 const LEITER = [262, 294, 330, 392, 440, 523, 587, 659], MELODIE = [0, 2, 4, 2, 5, 4, 2, -1, 1, 3, 5, 3, 4, 2, 1, -1, 0, 2, 4, 5, 7, 5, 4, -1, 3, 4, 3, 1, 2, 1, 0, -1], TEIL_B = [4, -1, 4, 5, 7, -1, 5, 4, 3, -1, 3, 4, 5, -1, 4, 3, 2, -1, 2, 3, 4, -1, 3, 2, 1, 2, 3, 1, 0, -1, 0, -1], TEIL_C = [0, 0, 2, 2, 4, 4, 2, -1, 5, 5, 4, 4, 2, 2, 1, -1, 3, 3, 5, 5, 7, 7, 5, -1, 4, 2, 3, 1, 0, 2, 0, -1], FOLGE = [MELODIE, MELODIE, TEIL_B, MELODIE, TEIL_C], BASS = [131, 165, 175, 196];
 function musik() {
+  if (mPuffer && mPuffer.duration) {
+    const soll = an && musikAn;
+    if (soll && !mQuelle) { mQuelle = AC.createBufferSource(); mQuelle.buffer = mPuffer; mQuelle.loop = true; mQuelle.loopStart = Math.max(0, Math.min(0.06, mPuffer.duration - MUSIK_DAUER)); mQuelle.loopEnd = mQuelle.loopStart + Math.min(MUSIK_DAUER, mPuffer.duration - mQuelle.loopStart); mQuelle.connect(mGain); mQuelle.start(0, mQuelle.loopStart); }
+const z = soll ? (spricht ? MUSIK_LAUT * .35 : MUSIK_LAUT) : 0;
+    if (z !== mZiel) { mZiel = z; const t = AC.currentTime; mGain.gain.cancelScheduledValues(t); mGain.gain.setValueAtTime(mGain.gain.value, t); mGain.gain.linearRampToValueAtTime(z, t + (z ? .7 : .15)); } return;
+  }
   if (!an || !musikAn || !AC || AC.state !== 'running') { naechste = 0; return; }
   if (naechste < AC.currentTime) naechste = AC.currentTime + 0.05;
-  const l = stimme.paused ? 0.035 : 0.012;
+  const l = spricht ? 0.012 : 0.035;
   while (naechste < AC.currentTime + 0.3) {
     const m = FOLGE[(takt >> 5) % 5][takt % 32]; if (m >= 0) note(LEITER[m], naechste, 0.35, l, 'triangle');
     if (takt % 4 === 0) note(BASS[(takt >> 3) % 4], naechste, 0.6, l * 1.2);
@@ -45,7 +53,9 @@ function musik() {
 }
 // Stimmen-Haken: spielt voice/<id>.mp3, wenn vorhanden, sonst still.
 const stimme = new Audio(); const stumm = new Set(); let letzte = '';
-stimme.onerror = () => { if (letzte) stumm.add(letzte); };
+let spricht = false;   // nur wenn wirklich eine Stimme läuft (fehlt die Datei, bleibt die Musik laut)
+stimme.onplaying = () => { spricht = true; }; stimme.onended = stimme.onpause = () => { spricht = false; };
+stimme.onerror = () => { spricht = false; if (letzte) stumm.add(letzte); };
 export function sag(id) {
   if (!an || !AC || stumm.has(id) || document.hidden) return;
   letzte = id; stimme.src = `voice/${id}.mp3`; stimme.volume = 1; stimme.play().catch(() => {});
