@@ -503,7 +503,7 @@ function zeigeOptionen() {
 function zeigeInfo() {
   oeffneBlatt('info', 'filz', e => {
     xKnopf(e, 'info'); titel(e, null, 'Für Eltern'); const c = D.chance, t = el('div', 'mittext elterntext', e);
-    t.textContent = `Kein echtes Geld, keine Werbung, keine Anmeldung. Der Spielstand liegt nur auf diesem Gerät.\n\nWas im Päckchen steckt, ist Zufall. Chance je Karte: Normal ${c[1]} %, Selten ${c[2]} %, Super ${c[3]} %, Gold ${c[4]} %, Regenbogen ${c[5]} %.\n\nSicher dabei: spätestens im ${D.garantieSuper}. Päckchen eine Super-Karte, im ${D.garantieRegenbogen}. eine Regenbogen-Karte. Glitzer-Päckchen kosten nur Spiel-Münzen und bringen spätestens beim ${D.glitzer.garantie}. Mal eine epische Karte.`;
+    t.textContent = `Kein echtes Geld, keine Werbung, keine Anmeldung. Der Spielstand liegt nur auf diesem Gerät.\n\nWas im Päckchen steckt, ist Zufall. Chance je Karte: Normal ${c[1]} %, Selten ${c[2]} %, Super ${c[3]} %, Gold ${c[4]} %, Regenbogen ${c[5]} %.\n\nSicher dabei: spätestens im ${D.garantieSuper}. Päckchen eine Super-Karte, im ${D.garantieRegenbogen}. eine Regenbogen-Karte. Glitzer-Päckchen kosten nur Spiel-Münzen. Epische Karten sind sehr selten: ${String(+(D.glitzer.chance * 100).toFixed(2)).replace(".", ",")} % je Glitzer-Päckchen, spätestens im ${D.glitzer.garantie}.`;
     const k = el('button', 'taste', e, 'Neu anfangen'); lege(k, B / 2 - 110, H - 92, 220, 62); k.style.fontSize = '22px'; knopf(k, 'o-neu', zeigeEltern);
   });
 }

@@ -9,8 +9,8 @@ export const DATEN = {
   garantieSuper: 5,                             // spätestens jedes 5. Päckchen Super oder besser
   garantieRegenbogen: 40,                       // spätestens jedes 40. Päckchen Regenbogen
   pechNeu: 2,                                   // nach 2 Päckchen ohne neue Karte kommt sicher eine neue
-  epischProPack: 0.02,                          // Chance je normalem Päckchen auf eine epische Karte
-  glitzer: { preis: 30, abStufe: 3, chance: 0.12, garantie: 5 }, // Glitzer-Päckchen: 1 Super sicher; das 1. bringt sicher eine epische Karte, danach spätestens jedes 5.
+  epischProPack: 0.0005,                         // Chance je normalem Päckchen auf eine epische Karte
+  glitzer: { preis: 30, abStufe: 3, chance: 0.003, garantie: 250 }, // Glitzer-Päckchen: 1 Super sicher, extrem selten eine epische Karte (0,3 %, spätestens das 250.)
   neuBevorzugt: 5,                              // in den ersten 5 Päckchen je Team möglichst neue Karten
 
   schlangeMax: 3,

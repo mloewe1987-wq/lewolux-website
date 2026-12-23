@@ -207,7 +207,7 @@ export function erstelleSpiel({ teams, karten, daten: D, stand = null, zufall = 
       const offene = Array.from({ length: offen() }, (_, i) => i), luecke = offene.filter(i => proTeam[i].some(k => !S.karten[k.id])), w = luecke.length ? luecke : offene;
       nimm(gezogen, zieheKarte(w[Math.min(w.length - 1, Math.floor(zufall() * w.length))], zieheSeltenheit(ab), gezogen.map(g => g.karte.id)));
     }
-    if (S.glitzer === 0 || S.pechEpisch >= D.glitzer.garantie - 1 || zufall() < D.glitzer.chance) { episch(gezogen); S.pechEpisch = 0; } else S.pechEpisch++;
+    if (S.pechEpisch >= D.glitzer.garantie - 1 || zufall() < D.glitzer.chance) { episch(gezogen); S.pechEpisch = 0; } else S.pechEpisch++;
     S.glitzer++; S.packs++;
     gezogen.sort((a, b) => a.karte.s - b.karte.s);
     S.zug = { t: -1, k: gezogen.map(g => [g.karte.id, g.neu ? 1 : 0]) };

@@ -219,5 +219,7 @@ export const KARTEN = [
 export const EPISCH = { id: 'episch', name: 'Epische Karten', farbe: '#5a35b0', farbe2: '#ffd84a', symbol: '⭐' };
 export const EPISCHE_KARTEN = [
   {"id":"episch-01","team":"episch","nr":1,"name":"Michel","s":6,"kraft":10,"spruch":"Auf einem Bein? Na klar!"},
-  {"id":"episch-02","team":"episch","nr":2,"name":"Karl","s":6,"kraft":10,"spruch":"An mir kommt keiner vorbei!"}
+  {"id":"episch-02","team":"episch","nr":2,"name":"Karl","s":6,"kraft":10,"spruch":"An mir kommt keiner vorbei!"},
+  {"id":"episch-03","team":"episch","nr":3,"name":"Papa","s":6,"kraft":10,"spruch":"Noch ein Spiel, dann ins Bett!"},
+  {"id":"episch-04","team":"episch","nr":4,"name":"Die epischen 3","s":6,"kraft":10,"spruch":"Zusammen sind wir unschlagbar!"}
 ];
